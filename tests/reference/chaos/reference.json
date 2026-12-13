@@ -1,0 +1,267 @@
+{
+  "reference": "ChaosMagPy 0.16, independent original author MAT and SHC per exact release",
+  "versions": {
+    "chaosmagpy": "0.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "hdf5storage": "0.2.2",
+    "matplotlib": "3.11.2"
+  },
+  "external_import_warnings": [
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead.",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py"
+    },
+    {
+      "category": "UserWarning",
+      "message": "Missing ionospheric field coefficients: 'model_ion'",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/chaosmagpy/chaos.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\nAs an alternative, you can create a new view using np.reshape (with copy=False if needed).",
+      "source": "/home/user/gt-dataloader-stage5-20261205/envs/reference/lib/python3.12/site-packages/hdf5storage/marshallers.py",
+      "scope": "external MAT reader compatibility notification; core/static checked separately"
+    }
+  ],
+  "coefficient_atol_nt": 0.0001,
+  "field_atol_nt": 0.01,
+  "models": {
+    "7.18/core": {
+      "file": "CHAOS-7.18_core.npz",
+      "sha256": "5d995eb9bd0ffc2000d04d740c0e619f8b3c1904b2ae593476e58c330cb0e92f",
+      "mat_sha256": "ee80f37eebd957f1426d709bc4ec17b31494f123b3488da7293d8cbc93cf119a",
+      "shc_sha256": "7747b104cc52632395dd3241963058ad67cf935e006695043b074d14270b2e66",
+      "nmin": 1,
+      "nmax": 20,
+      "dates": 396,
+      "field_points": 192,
+      "mjd_endpoints": [
+        -1058.5000006650125,
+        8985.99999884253
+      ],
+      "mat_endpoint_extension_days_due_to_shc_printing": 6.650125214946456e-07
+    },
+    "7.18/static": {
+      "file": "CHAOS-7.18_static.npz",
+      "sha256": "f5b4ade04788f99537dfad653e9e6f027476d78fa3c4ba02666edd7d7e4d337c",
+      "mat_sha256": "ee80f37eebd957f1426d709bc4ec17b31494f123b3488da7293d8cbc93cf119a",
+      "shc_sha256": "4bb96e1a72b26eea336c1ed92c00ce13df3f3aad034c441100943f0c05de2149",
+      "nmin": 21,
+      "nmax": 185,
+      "dates": 1,
+      "field_points": 24,
+      "mjd_endpoints": null,
+      "mat_endpoint_extension_days_due_to_shc_printing": 0.0
+    },
+    "8.5/core": {
+      "file": "CHAOS-8.5_core.npz",
+      "sha256": "227a77f2d99fa1c14debf3fe6b086b22d025a65d5c3ccae09e6a676f42d7f630",
+      "mat_sha256": "166f0020ae9df62419886c1f770af18fbc4a78e164178db70cb1bcdef3530130",
+      "shc_sha256": "dac335cd429bb6f7010a00603b4b6e939c714c3b2172c176b3fc611bd4e97402",
+      "nmin": 1,
+      "nmax": 20,
+      "dates": 414,
+      "field_points": 192,
+      "mjd_endpoints": [
+        -1058.5000006650125,
+        9533.500000319988
+      ],
+      "mat_endpoint_extension_days_due_to_shc_printing": 6.649793249380309e-07
+    },
+    "8.5/static": {
+      "file": "CHAOS-8.5_static.npz",
+      "sha256": "3ac09949192f3b152ddba7232d5ab7a3ed1c4d05d4487cd37bbdbd4343989f61",
+      "mat_sha256": "166f0020ae9df62419886c1f770af18fbc4a78e164178db70cb1bcdef3530130",
+      "shc_sha256": "1a3f44527a3a91a2a2d9d6db623f7954bb2a32d3cbff7234db529cf3f53523b1",
+      "nmin": 21,
+      "nmax": 185,
+      "dates": 1,
+      "field_points": 24,
+      "mjd_endpoints": null,
+      "mat_endpoint_extension_days_due_to_shc_printing": 0.0
+    }
+  }
+}

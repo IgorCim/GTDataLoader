@@ -1,0 +1,181 @@
+{
+  "generator": "pinned unmodified ESA-VirES parser + compiled C Fourier2D + original loaders/model/Sun/dipole SH",
+  "commit": "fd99eec3feac1248c22079c74e4ea744925c5234",
+  "version": "0.15.1",
+  "coefficient_atol_nt": 1e-10,
+  "field_atol_nt": 0.01,
+  "products": {
+    "difi6": {
+      "raw_sha256": "52854e40c405659d0f90f1e19504a12b14b22a5df1ef2c436b120bf39918136f",
+      "reference_file": "difi6-eox-reference.npz",
+      "sha256": "66d7cd6a95dcf53edd31a6dad2ac097259a209033490677a2b275c381b6f7067",
+      "shapes": {
+        "nm": [
+          1368,
+          2
+        ],
+        "qs": [
+          1368,
+          5,
+          5,
+          2
+        ],
+        "gh": [
+          1368,
+          5,
+          5,
+          2
+        ],
+        "phase_cases": [
+          6,
+          3
+        ],
+        "primary_below": [
+          6,
+          1368
+        ],
+        "primary_above": [
+          6,
+          1368
+        ],
+        "induced_below": [
+          6,
+          1368
+        ],
+        "induced_above": [
+          6,
+          1368
+        ],
+        "coordinates": [
+          216,
+          3
+        ],
+        "mjd2000": [
+          216
+        ],
+        "f107": [
+          216
+        ],
+        "season": [
+          216
+        ],
+        "mut": [
+          216
+        ],
+        "field_primary": [
+          216,
+          3
+        ],
+        "field_induced": [
+          216,
+          3
+        ]
+      },
+      "field_points_per_component": 216,
+      "field_vector_order": "EOX geocentric spherical north/east/radial (up); nT"
+    },
+    "cm6-mio": {
+      "raw_sha256": "f4986e1af50c9aeb1bcfd197ffea9bfb694e894ef59b3e3f339d8b155f5a60f2",
+      "reference_file": "cm6-mio-eox-reference.npz",
+      "sha256": "25541d5461e55c3f14c6a5550edabc03f6af3a72e29b23021fde630adb6f5191",
+      "shapes": {
+        "nm": [
+          1368,
+          2
+        ],
+        "qs": [
+          1368,
+          5,
+          5,
+          2
+        ],
+        "gh": [
+          1368,
+          5,
+          5,
+          2
+        ],
+        "phase_cases": [
+          6,
+          3
+        ],
+        "primary_below": [
+          6,
+          1368
+        ],
+        "primary_above": [
+          6,
+          1368
+        ],
+        "induced_below": [
+          6,
+          1368
+        ],
+        "induced_above": [
+          6,
+          1368
+        ],
+        "coordinates": [
+          216,
+          3
+        ],
+        "mjd2000": [
+          216
+        ],
+        "f107": [
+          216
+        ],
+        "season": [
+          216
+        ],
+        "mut": [
+          216
+        ],
+        "field_primary": [
+          216,
+          3
+        ],
+        "field_induced": [
+          216,
+          3
+        ]
+      },
+      "field_points_per_component": 216,
+      "field_vector_order": "EOX geocentric spherical north/east/radial (up); nT"
+    }
+  },
+  "source_file_count": 152,
+  "phase_inputs": [
+    [
+      "2016-01-01T00:00:00Z",
+      0.0,
+      0.0
+    ],
+    [
+      "2016-02-29T12:34:56Z",
+      3.25,
+      70.0
+    ],
+    [
+      "2016-06-21T00:00:00Z",
+      6.0,
+      140.0
+    ],
+    [
+      "2015-09-23T23:59:59Z",
+      12.0,
+      240.0
+    ],
+    [
+      "2020-12-31T23:59:59Z",
+      23.999,
+      120.0
+    ],
+    [
+      "2017-03-20T00:00:00Z",
+      18.0,
+      180.0
+    ]
+  ],
+  "no_Loader_import": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "gtdataloader-publication-origin-v1",
+  "source_release": "0.11.0",
+  "source_commit": "62f44671a1bf614c6692e372df85db3688c53bb8",
+  "original_addon": "IgorCim/GTsimulation@be4bf16f3e699f721b26ca0c59a29e7c793ede82",
+  "change": "Independent publication snapshot preserving code, tests, documentation and authorship; external scientific corpus and its former Git history excluded",
+  "excluded_scientific_files": 70,
+  "originals_policy": "Original GT/addon and accepted Stage11 remain read-only"
+}

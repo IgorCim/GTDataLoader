@@ -1,0 +1,74 @@
+[
+  {
+    "name": "CHAOS-7.18_spline-coefficients.dat",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_spline-coefficients.dat",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_spline-coefficients.dat",
+    "size": 555841,
+    "sha256": "6048019495919a9c4d0c7649488a1c29dd8058ae05169616417f2ac39ac67d50",
+    "retrieved_at": "2026-12-05T13:44:32.469613+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-7.18_static.shc",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_static.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_static.shc",
+    "size": 823652,
+    "sha256": "4bb96e1a72b26eea336c1ed92c00ce13df3f3aad034c441100943f0c05de2149",
+    "retrieved_at": "2026-12-05T13:44:33.052881+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-7.18.mat",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18.mat",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18.mat",
+    "size": 1434162,
+    "sha256": "ee80f37eebd957f1426d709bc4ec17b31494f123b3488da7293d8cbc93cf119a",
+    "retrieved_at": "2026-12-05T13:44:33.404701+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-7.18_core.shc",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_core.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_core.shc",
+    "size": 1951112,
+    "sha256": "7747b104cc52632395dd3241963058ad67cf935e006695043b074d14270b2e66",
+    "retrieved_at": "2026-12-05T13:44:34.570238+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-8.5_static.shc",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/6d7237367d68b5363a9c630e157d9542/CHAOS-8.5_static.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/6d7237367d68b5363a9c630e157d9542/CHAOS-8.5_static.shc",
+    "size": 922298,
+    "sha256": "1a3f44527a3a91a2a2d9d6db623f7954bb2a32d3cbff7234db529cf3f53523b1",
+    "retrieved_at": "2026-12-05T13:44:36.242643+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-8.5_spline-coefficients.dat",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/bbcd3b0503d5a959b42c4aba3f7a4ba0/CHAOS-8.5_spline-coefficients.dat",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/bbcd3b0503d5a959b42c4aba3f7a4ba0/CHAOS-8.5_spline-coefficients.dat",
+    "size": 583631,
+    "sha256": "ff1805332fc9050d0932d4c43d26e88bea269a88e558369955b25d857a9d89e9",
+    "retrieved_at": "2026-12-05T13:44:37.932947+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-8.5_core.shc",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/d879cc3e7ac1bd7ee92e31a67a8d27d1/CHAOS-8.5_core.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/d879cc3e7ac1bd7ee92e31a67a8d27d1/CHAOS-8.5_core.shc",
+    "size": 2186115,
+    "sha256": "dac335cd429bb6f7010a00603b4b6e939c714c3b2172c176b3fc611bd4e97402",
+    "retrieved_at": "2026-12-05T13:44:38.230545+00:00",
+    "content_type": null
+  },
+  {
+    "name": "CHAOS-8.5.mat",
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/d6e664af116d216141471e2468fd3fcb/CHAOS-8.5.mat",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/d6e664af116d216141471e2468fd3fcb/CHAOS-8.5.mat",
+    "size": 1484364,
+    "sha256": "166f0020ae9df62419886c1f770af18fbc4a78e164178db70cb1bcdef3530130",
+    "retrieved_at": "2026-12-05T13:44:38.377213+00:00",
+    "content_type": "application/x-troff-man"
+  }
+]

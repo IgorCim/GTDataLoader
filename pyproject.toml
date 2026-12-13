@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77,<85"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gtdataloader"
+version = "0.11.1"
+description = "Standalone preparation of documented external inputs for GTsimulation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=2.1.3,<2.6"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Source = "https://github.com/IgorCim/GTDataLoader"
+Documentation = "https://github.com/IgorCim/GTDataLoader/blob/main/README.md"
+Issues = "https://github.com/IgorCim/GTDataLoader/issues"
+
+[project.optional-dependencies]
+atmosphere = ["pymsis>=0.13.0,<0.14"]
+mat = ["scipy>=1.18,<1.19"]
+test = ["pytest>=9,<10"]
+
+[project.scripts]
+gtdataloader = "gtdataloader.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["gtdataloader*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/legacy/tests", "tests/unit", "tests/integration"]
+filterwarnings = ["error"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+force-exclude = "/tests/legacy/"

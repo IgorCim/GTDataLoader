@@ -1,0 +1,788 @@
+{
+  "schema": "gtdataloader-external-test-data-v1",
+  "id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
+  "upstream_loader_commit": "62f44671a1bf614c6692e372df85db3688c53bb8",
+  "scope": "External test inputs and independent expected results; never shipped in Git, wheel, sdist or Actions artifacts",
+  "files": [
+    {
+      "path": "chaos/CHAOS-7.18_core.npz",
+      "sha256": "5d995eb9bd0ffc2000d04d740c0e619f8b3c1904b2ae593476e58c330cb0e92f",
+      "size": 2797802,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "chaos/CHAOS-7.18_core.shc",
+      "sha256": "7747b104cc52632395dd3241963058ad67cf935e006695043b074d14270b2e66",
+      "size": 1951112,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_core.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "chaos/CHAOS-7.18_static.npz",
+      "sha256": "f5b4ade04788f99537dfad653e9e6f027476d78fa3c4ba02666edd7d7e4d337c",
+      "size": 549194,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "chaos/CHAOS-7.18_static.shc",
+      "sha256": "4bb96e1a72b26eea336c1ed92c00ce13df3f3aad034c441100943f0c05de2149",
+      "size": 823652,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-7/CHAOS-7.18_static.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "chaos/CHAOS-8.5_core.npz",
+      "sha256": "227a77f2d99fa1c14debf3fe6b086b22d025a65d5c3ccae09e6a676f42d7f630",
+      "size": 2924666,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "chaos/CHAOS-8.5_core.shc",
+      "sha256": "dac335cd429bb6f7010a00603b4b6e939c714c3b2172c176b3fc611bd4e97402",
+      "size": 2186115,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/d879cc3e7ac1bd7ee92e31a67a8d27d1/CHAOS-8.5_core.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "chaos/CHAOS-8.5_static.npz",
+      "sha256": "3ac09949192f3b152ddba7232d5ab7a3ed1c4d05d4487cd37bbdbd4343989f61",
+      "size": 549194,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "chaos/CHAOS-8.5_static.shc",
+      "sha256": "1a3f44527a3a91a2a2d9d6db623f7954bb2a32d3cbff7234db529cf3f53523b1",
+      "size": 922298,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-8/_downloads/6d7237367d68b5363a9c630e157d9542/CHAOS-8.5_static.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/COV-OBS.x2-int",
+      "sha256": "6c588becf4e3896b07be80c3f24697d299432120a7f4ab1139a914395f9d2a17",
+      "size": 438934,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/COV-OBS.x2-int.shc",
+      "sha256": "4846045efc0d84735140bb44c8ace8ef1dff84d9c8bd388474e562d307782394",
+      "size": 1027620,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/LCS-1.shc",
+      "sha256": "68c0ae05641f4cc8ec339a36f2ae3a67995559e1628d638672a07001d8585986",
+      "size": 657666,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/LCS-1/LCS-1.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/MCO_CM6.shc",
+      "sha256": "b2a3a657fe55bb4e6dcc3d485b7bbd736cac45893f93925aa9bad54c7c54953d",
+      "size": 895456,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MCO_CM6.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/MLI_CM6.shc",
+      "sha256": "16d71472b582cae91c047e40fffd542f27484b399a65a425b246eeaac1105100",
+      "size": 317974,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MLI_CM6.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/SIFM.shc",
+      "sha256": "32e9713386c494dbf0969698fa27378bc9279d5e0b041bc80a35f299e50a5719",
+      "size": 161667,
+      "source_url": "https://www.spacecenter.dk/files/magnetic-models/SIFM/SIFM.shc",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "earth/controls/profile-1.npz",
+      "sha256": "f6b24d3a7b060c28a75a08fbd86732226a2196162105df7ec8f07edd62119e14",
+      "size": 1353141,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "earth/controls/profile-2.npz",
+      "sha256": "119ceb29fb3cc62bf568d79c6cdf99a11bf758361f0142353de4ef920bd6afbe",
+      "size": 117012,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "earth/controls/profile-3.npz",
+      "sha256": "b3a167f4ba99ff9e9d39e6e4ab74fb1a6fae5f9bc74125a75ef9a76f08e5ea5f",
+      "size": 446538,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "earth/controls/profile-4.npz",
+      "sha256": "4c9b093328eab332f5823db90baac8829a3b4a220f18654faab81c192d2e1a8e",
+      "size": 407159,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "earth/controls/profile-5.npz",
+      "sha256": "ea4f4f46594d05779d24ff3e4c696f368e8292273697e1f49ccf815fbbf0f1fd",
+      "size": 116705,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "earth/controls/profile-6.npz",
+      "sha256": "9111cb0ed914b4e0bbb3b18ba57aa63d71a76e78891c3f390a3946d0aeade561",
+      "size": 30941,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "igrf/IGRF13.SHC",
+      "sha256": "ab48914eb498faede82353ad8fbec773606c871279ceb9d9198816b47280e6f3",
+      "size": 19483,
+      "source_url": null,
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "igrf/IGRF14.SHC",
+      "sha256": "716f9fa7c531933e74447c345224721111061313dbeb9419f8f3fd7f0ba3e65b",
+      "size": 20322,
+      "source_url": null,
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "igrf/igrf13coeffs.txt",
+      "sha256": "460b8d8beb9b4df84febe4f0b639f0dd54dccfe8ff0970616287b015fa721425",
+      "size": 40639,
+      "source_url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf13coeffs.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "igrf/igrf14coeffs.txt",
+      "sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+      "size": 42411,
+      "source_url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "igrf/official-reference-grid.json",
+      "sha256": "e75f10127a0d5ad83ea62ef48c52aab476c1b4a98241aacfa11e489eba2f5015",
+      "size": 922230,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-1-gt-fields.npz",
+      "sha256": "b9b1196b076bc6b2abb4eb7d637eee5f32c5d5625d708416f07cc9f19cf67265",
+      "size": 1260,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-1.npz",
+      "sha256": "d2e23ac5bac5a0b05bbc9912311b6f64f28879f6c23a157bed349705c5d4915d",
+      "size": 46819,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-2-gt-fields.npz",
+      "sha256": "e96deba1f12ab8a67c4c91a9f8d18251e8c3fdda1b7a8c4442c5795ce14b0248",
+      "size": 1259,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-2.npz",
+      "sha256": "eb3a3a4e5fcf83517bde3db0e0d72dabe8d4639646fd8e8c792d05536910ff2a",
+      "size": 46735,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-3-gt-fields.npz",
+      "sha256": "def87becc49133547dab82d0208a7187023cd42677e4fbc8a58a4d8ef9d1bbca",
+      "size": 1261,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-3.npz",
+      "sha256": "30ef457b15b53db36656db021b6b7ddd277cf689320fdb2344eea57e5f9824c2",
+      "size": 46799,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-4-gt-fields.npz",
+      "sha256": "e434d3520dab6a9531594a0166af13a867f378b8d37cba7fe0714d8ceca32242",
+      "size": 1259,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-4.npz",
+      "sha256": "9ddb50c53f273e9ded83f8df1b0b5c9da3bb1124760921670dbb46d1f34b9ba9",
+      "size": 6984,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-5-gt-fields.npz",
+      "sha256": "0e095cc7647cb2c0dbac3e9b27e375ea4695424cf44331850c68b223e2179af7",
+      "size": 1262,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-5.npz",
+      "sha256": "5115dec81244f0d63251a2939c842a2af465bcdcc0ae8e11b599622f8a19d2f9",
+      "size": 366128,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-6-gt-fields.npz",
+      "sha256": "09b0072e8da2f6cc97d92049a1cefbc51699eee22967e8f94f1187f78810ca7c",
+      "size": 1259,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-6.npz",
+      "sha256": "1fd9692286fc90d5a67ec2e263531b93b1ace07bd32ea8f7bb39a61fb98b164a",
+      "size": 2918528,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-7-gt-fields.npz",
+      "sha256": "a841dadcecc367718e6d082623ea44d4def892fcfbc3dfef7ae682e173f444e8",
+      "size": 1260,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "jf12/case-7.npz",
+      "sha256": "2d49adcd407732baeff23fee4e0906438fdaf8fe976d053c656112a121008444",
+      "size": 6972,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "mio/MIO_CM6.DBL",
+      "sha256": "f4986e1af50c9aeb1bcfd197ffea9bfb694e894ef59b3e3f339d8b155f5a60f2",
+      "size": 2207209,
+      "source_url": null,
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "mio/SW_TEST_MIO_SHA_2D_XXXX_0701.txt",
+      "sha256": "52854e40c405659d0f90f1e19504a12b14b22a5df1ef2c436b120bf39918136f",
+      "size": 2210846,
+      "source_url": null,
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "mio/cm6-mio-eox-reference.npz",
+      "sha256": "25541d5461e55c3f14c6a5550edabc03f6af3a72e29b23021fde630adb6f5191",
+      "size": 1299360,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "mio/difi6-eox-reference.npz",
+      "sha256": "66d7cd6a95dcf53edd31a6dad2ac097259a209033490677a2b275c381b6f7067",
+      "size": 1245203,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/Cassini11_core.shc.txt",
+      "sha256": "9cd644154aae3984f43aef27ab6378b537714c8e0793a95e5b788524c6c3ae0e",
+      "size": 3767,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Saturn/Cassini11/Cassini11_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/Cassini11_gt_control.txt",
+      "sha256": "36bc25968009f4c0d5fd2a569ebad14d5cd8ad2cec77bb97516c1f56addf1457",
+      "size": 3938,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/Cassini11plus_core.shc.txt",
+      "sha256": "12a21123dad490f18aa42914438ca66088692d617f701c174fc00a0f1971e116",
+      "size": 4897,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Saturn/Cassini11plus/Cassini11plus_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/Cassini11plus_gt_control.txt",
+      "sha256": "bee586d125eff30ce46f6865f13ff37a7f19c89f08be3a277bcd1ff9a31bef0d",
+      "size": 5124,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/JRM09.MOD",
+      "sha256": "d1adf686913a4f084c088701513d437d2c38f23a965e4139f1801fd5e91b953b",
+      "size": 13451,
+      "source_url": "https://pds-ppi.igpp.ucla.edu/data/JNO-J-3-FGM-CAL-V1.0/DATA/MODEL/JRM09.MOD",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/JRM09_gt_control.txt",
+      "sha256": "51fe4d70ce06c48bb64891f9682a26054d9096d1b91b8cc33f5b48f7477d779b",
+      "size": 10086,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/JRM33.MOD",
+      "sha256": "1960a025ea38d8ee604fb69882b95484df55c31c2e5ba3d1c1ebd011af7170be",
+      "size": 30232,
+      "source_url": "https://pds-ppi.igpp.ucla.edu/data/JNO-J-3-FGM-CAL-V1.0/DATA/MODEL/JRM33.MOD",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/JRM33_gt_control.txt",
+      "sha256": "4f8d7f8205b707ce4856f32df6d489071668213e5ab31fe1594f9e9de605503c",
+      "size": 21475,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/Langlais2019.sh.gz",
+      "sha256": "3cad9e268f0673be1702f1df504a4cbcb8dba4480c7b3f629921911488fe247b",
+      "size": 84853,
+      "source_url": "https://zenodo.org/records/3876714/files/Langlais2019.sh.gz",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/Langlais2019_gt_control.txt",
+      "sha256": "a08565c6a6d8579e0bfcfc92065d3a2ec81bd15679be2443eb8794f706d61050",
+      "size": 391004,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/MBF_a_n_core.shc.txt",
+      "sha256": "0c4a709e88eefec16f40182c127b85d29e5347cfcd4362b71d0f5a3d959f7757",
+      "size": 604,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Mercury/MBF_a_n/MBF_a_n_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/MBF_a_n_gt_control.txt",
+      "sha256": "bd7c3d878c593eb451ee76b3c588f3c803eb3a8c1f47c97cbd50e25d3922dda7",
+      "size": 622,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/MagModel4_core.shc.txt",
+      "sha256": "84fccc4040aba15a2b38a80ef939bcd5d30d67958cc28c34bfa14b65d380c710",
+      "size": 347,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Ganymede/MagModel4/MagModel4_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/MagModel4_gt_control.txt",
+      "sha256": "9abb279caa4646572999c70093a7922abbc587f2089e7f0f57bc4986692cfc9e",
+      "size": 358,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/O8_core.shc.txt",
+      "sha256": "1664664229f6fe7b7626b6492c7185f947b83b64999744a603b4da8516a56c60",
+      "size": 2076,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Neptune/O8/O8_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/O8_gt_control.txt",
+      "sha256": "e3ac09c1b7e531ee2aa9921f0f1a6eb3e37de7f9a0871b53d93609807622e702",
+      "size": 2159,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/Q3_core.shc.txt",
+      "sha256": "41bd10015f2e51dc252fe6485855781999454e96c75ecce325c8f9fc1f8d426f",
+      "size": 635,
+      "source_url": "https://raw.githubusercontent.com/IgorCim/GTsimulation/be4bf16f3e699f721b26ca0c59a29e7c793ede82/src/gtsimulation/magnetic_field/magnetosphere/Uranus/Q3/Q3_core.shc.txt",
+      "role": "pinned_model_source"
+    },
+    {
+      "path": "planetary/Q3_gt_control.txt",
+      "sha256": "922e6d783c9181f7e8cce8bd37688f95420eb858176efe998e6c80c33d39d023",
+      "size": 652,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-1.npz",
+      "sha256": "f59b9f3a62869899119ba2f721bd8745e6bcbf7879cfa1bdd3e79328b45c349c",
+      "size": 7249,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-2.npz",
+      "sha256": "ca1de2dea5e2b523c37184b0a4415969d4df5f5cd65b0c3764ffcb7ced764920",
+      "size": 9443,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-3.npz",
+      "sha256": "851eedd056231f1d10833213d224a2012a84a1cf7ea6a520a9f2305fe1ad2fcd",
+      "size": 2400,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-4.npz",
+      "sha256": "dd739f39368d67a7548ec28ad601f24cef06a0b46b2e9ec462bad16f9848de53",
+      "size": 2434,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-5.npz",
+      "sha256": "f8ec34bb714aecc795110cbd7b70898e24a73422ef5d95c56ab5e613f1deeca6",
+      "size": 5214,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-6.npz",
+      "sha256": "d5bc90dd9a3c656449f858fa5d71f9da496c857fdbd370980fbc908c607d6c37",
+      "size": 5483,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-7.npz",
+      "sha256": "a408f83d63c108f08fbcc117756ace07a02b86a09cf21bf43817250e5715a3f3",
+      "size": 5258,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-8.npz",
+      "sha256": "ea008768894cd4d1174dc9abd4c21eda366ed943da8501c34415debbf391407d",
+      "size": 163987,
+      "source_url": null,
+      "role": "independent_reference"
+    },
+    {
+      "path": "planetary/controls/profile-9.npz",
+      "sha256": "59995d7f502616b9659571b972df59a035ffc18a71441617d8f7523754959617",
+      "size": 5161,
+      "source_url": null,
+      "role": "independent_reference"
+    }
+  ],
+  "historical_payload_hashes": [
+    {
+      "path": "tests/reference/chaos/CHAOS-7.18_core.npz",
+      "sha256": "5d995eb9bd0ffc2000d04d740c0e619f8b3c1904b2ae593476e58c330cb0e92f"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-7.18_core.shc",
+      "sha256": "7747b104cc52632395dd3241963058ad67cf935e006695043b074d14270b2e66"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-7.18_static.npz",
+      "sha256": "f5b4ade04788f99537dfad653e9e6f027476d78fa3c4ba02666edd7d7e4d337c"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-7.18_static.shc",
+      "sha256": "4bb96e1a72b26eea336c1ed92c00ce13df3f3aad034c441100943f0c05de2149"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-8.5_core.npz",
+      "sha256": "227a77f2d99fa1c14debf3fe6b086b22d025a65d5c3ccae09e6a676f42d7f630"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-8.5_core.shc",
+      "sha256": "dac335cd429bb6f7010a00603b4b6e939c714c3b2172c176b3fc611bd4e97402"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-8.5_static.npz",
+      "sha256": "3ac09949192f3b152ddba7232d5ab7a3ed1c4d05d4487cd37bbdbd4343989f61"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-8.5_static.shc",
+      "sha256": "1a3f44527a3a91a2a2d9d6db623f7954bb2a32d3cbff7234db529cf3f53523b1"
+    },
+    {
+      "path": "tests/reference/earth/COV-OBS.x2-int",
+      "sha256": "6c588becf4e3896b07be80c3f24697d299432120a7f4ab1139a914395f9d2a17"
+    },
+    {
+      "path": "tests/reference/earth/COV-OBS.x2-int.shc",
+      "sha256": "4846045efc0d84735140bb44c8ace8ef1dff84d9c8bd388474e562d307782394"
+    },
+    {
+      "path": "tests/reference/earth/LCS-1.shc",
+      "sha256": "68c0ae05641f4cc8ec339a36f2ae3a67995559e1628d638672a07001d8585986"
+    },
+    {
+      "path": "tests/reference/earth/MCO_CM6.shc",
+      "sha256": "b2a3a657fe55bb4e6dcc3d485b7bbd736cac45893f93925aa9bad54c7c54953d"
+    },
+    {
+      "path": "tests/reference/earth/MLI_CM6.shc",
+      "sha256": "16d71472b582cae91c047e40fffd542f27484b399a65a425b246eeaac1105100"
+    },
+    {
+      "path": "tests/reference/earth/SIFM.shc",
+      "sha256": "32e9713386c494dbf0969698fa27378bc9279d5e0b041bc80a35f299e50a5719"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-1.npz",
+      "sha256": "f6b24d3a7b060c28a75a08fbd86732226a2196162105df7ec8f07edd62119e14"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-2.npz",
+      "sha256": "119ceb29fb3cc62bf568d79c6cdf99a11bf758361f0142353de4ef920bd6afbe"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-3.npz",
+      "sha256": "b3a167f4ba99ff9e9d39e6e4ab74fb1a6fae5f9bc74125a75ef9a76f08e5ea5f"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-4.npz",
+      "sha256": "4c9b093328eab332f5823db90baac8829a3b4a220f18654faab81c192d2e1a8e"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-5.npz",
+      "sha256": "ea4f4f46594d05779d24ff3e4c696f368e8292273697e1f49ccf815fbbf0f1fd"
+    },
+    {
+      "path": "tests/reference/earth/controls/profile-6.npz",
+      "sha256": "9111cb0ed914b4e0bbb3b18ba57aa63d71a76e78891c3f390a3946d0aeade561"
+    },
+    {
+      "path": "tests/reference/igrf/IGRF13.SHC",
+      "sha256": "ab48914eb498faede82353ad8fbec773606c871279ceb9d9198816b47280e6f3"
+    },
+    {
+      "path": "tests/reference/igrf/IGRF14.SHC",
+      "sha256": "716f9fa7c531933e74447c345224721111061313dbeb9419f8f3fd7f0ba3e65b"
+    },
+    {
+      "path": "tests/reference/igrf/igrf13coeffs.txt",
+      "sha256": "460b8d8beb9b4df84febe4f0b639f0dd54dccfe8ff0970616287b015fa721425"
+    },
+    {
+      "path": "tests/reference/igrf/igrf14coeffs.txt",
+      "sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c"
+    },
+    {
+      "path": "tests/reference/igrf/official-reference-grid.json",
+      "sha256": "e75f10127a0d5ad83ea62ef48c52aab476c1b4a98241aacfa11e489eba2f5015"
+    },
+    {
+      "path": "tests/reference/jf12/case-1-gt-fields.npz",
+      "sha256": "b9b1196b076bc6b2abb4eb7d637eee5f32c5d5625d708416f07cc9f19cf67265"
+    },
+    {
+      "path": "tests/reference/jf12/case-1.npz",
+      "sha256": "d2e23ac5bac5a0b05bbc9912311b6f64f28879f6c23a157bed349705c5d4915d"
+    },
+    {
+      "path": "tests/reference/jf12/case-2-gt-fields.npz",
+      "sha256": "e96deba1f12ab8a67c4c91a9f8d18251e8c3fdda1b7a8c4442c5795ce14b0248"
+    },
+    {
+      "path": "tests/reference/jf12/case-2.npz",
+      "sha256": "eb3a3a4e5fcf83517bde3db0e0d72dabe8d4639646fd8e8c792d05536910ff2a"
+    },
+    {
+      "path": "tests/reference/jf12/case-3-gt-fields.npz",
+      "sha256": "def87becc49133547dab82d0208a7187023cd42677e4fbc8a58a4d8ef9d1bbca"
+    },
+    {
+      "path": "tests/reference/jf12/case-3.npz",
+      "sha256": "30ef457b15b53db36656db021b6b7ddd277cf689320fdb2344eea57e5f9824c2"
+    },
+    {
+      "path": "tests/reference/jf12/case-4-gt-fields.npz",
+      "sha256": "e434d3520dab6a9531594a0166af13a867f378b8d37cba7fe0714d8ceca32242"
+    },
+    {
+      "path": "tests/reference/jf12/case-4.npz",
+      "sha256": "9ddb50c53f273e9ded83f8df1b0b5c9da3bb1124760921670dbb46d1f34b9ba9"
+    },
+    {
+      "path": "tests/reference/jf12/case-5-gt-fields.npz",
+      "sha256": "0e095cc7647cb2c0dbac3e9b27e375ea4695424cf44331850c68b223e2179af7"
+    },
+    {
+      "path": "tests/reference/jf12/case-5.npz",
+      "sha256": "5115dec81244f0d63251a2939c842a2af465bcdcc0ae8e11b599622f8a19d2f9"
+    },
+    {
+      "path": "tests/reference/jf12/case-6-gt-fields.npz",
+      "sha256": "09b0072e8da2f6cc97d92049a1cefbc51699eee22967e8f94f1187f78810ca7c"
+    },
+    {
+      "path": "tests/reference/jf12/case-6.npz",
+      "sha256": "1fd9692286fc90d5a67ec2e263531b93b1ace07bd32ea8f7bb39a61fb98b164a"
+    },
+    {
+      "path": "tests/reference/jf12/case-7-gt-fields.npz",
+      "sha256": "a841dadcecc367718e6d082623ea44d4def892fcfbc3dfef7ae682e173f444e8"
+    },
+    {
+      "path": "tests/reference/jf12/case-7.npz",
+      "sha256": "2d49adcd407732baeff23fee4e0906438fdaf8fe976d053c656112a121008444"
+    },
+    {
+      "path": "tests/reference/mio/MIO_CM6.DBL",
+      "sha256": "f4986e1af50c9aeb1bcfd197ffea9bfb694e894ef59b3e3f339d8b155f5a60f2"
+    },
+    {
+      "path": "tests/reference/mio/SW_TEST_MIO_SHA_2D_XXXX_0701.txt",
+      "sha256": "52854e40c405659d0f90f1e19504a12b14b22a5df1ef2c436b120bf39918136f"
+    },
+    {
+      "path": "tests/reference/mio/cm6-mio-eox-reference.npz",
+      "sha256": "25541d5461e55c3f14c6a5550edabc03f6af3a72e29b23021fde630adb6f5191"
+    },
+    {
+      "path": "tests/reference/mio/difi6-eox-reference.npz",
+      "sha256": "66d7cd6a95dcf53edd31a6dad2ac097259a209033490677a2b275c381b6f7067"
+    },
+    {
+      "path": "tests/reference/planetary/Cassini11_core.shc.txt",
+      "sha256": "9cd644154aae3984f43aef27ab6378b537714c8e0793a95e5b788524c6c3ae0e"
+    },
+    {
+      "path": "tests/reference/planetary/Cassini11_gt_control.txt",
+      "sha256": "36bc25968009f4c0d5fd2a569ebad14d5cd8ad2cec77bb97516c1f56addf1457"
+    },
+    {
+      "path": "tests/reference/planetary/Cassini11plus_core.shc.txt",
+      "sha256": "12a21123dad490f18aa42914438ca66088692d617f701c174fc00a0f1971e116"
+    },
+    {
+      "path": "tests/reference/planetary/Cassini11plus_gt_control.txt",
+      "sha256": "bee586d125eff30ce46f6865f13ff37a7f19c89f08be3a277bcd1ff9a31bef0d"
+    },
+    {
+      "path": "tests/reference/planetary/JRM09.MOD",
+      "sha256": "d1adf686913a4f084c088701513d437d2c38f23a965e4139f1801fd5e91b953b"
+    },
+    {
+      "path": "tests/reference/planetary/JRM09_gt_control.txt",
+      "sha256": "51fe4d70ce06c48bb64891f9682a26054d9096d1b91b8cc33f5b48f7477d779b"
+    },
+    {
+      "path": "tests/reference/planetary/JRM33.MOD",
+      "sha256": "1960a025ea38d8ee604fb69882b95484df55c31c2e5ba3d1c1ebd011af7170be"
+    },
+    {
+      "path": "tests/reference/planetary/JRM33_gt_control.txt",
+      "sha256": "4f8d7f8205b707ce4856f32df6d489071668213e5ab31fe1594f9e9de605503c"
+    },
+    {
+      "path": "tests/reference/planetary/Langlais2019.sh.gz",
+      "sha256": "3cad9e268f0673be1702f1df504a4cbcb8dba4480c7b3f629921911488fe247b"
+    },
+    {
+      "path": "tests/reference/planetary/Langlais2019_gt_control.txt",
+      "sha256": "a08565c6a6d8579e0bfcfc92065d3a2ec81bd15679be2443eb8794f706d61050"
+    },
+    {
+      "path": "tests/reference/planetary/MBF_a_n_core.shc.txt",
+      "sha256": "0c4a709e88eefec16f40182c127b85d29e5347cfcd4362b71d0f5a3d959f7757"
+    },
+    {
+      "path": "tests/reference/planetary/MBF_a_n_gt_control.txt",
+      "sha256": "bd7c3d878c593eb451ee76b3c588f3c803eb3a8c1f47c97cbd50e25d3922dda7"
+    },
+    {
+      "path": "tests/reference/planetary/MagModel4_core.shc.txt",
+      "sha256": "84fccc4040aba15a2b38a80ef939bcd5d30d67958cc28c34bfa14b65d380c710"
+    },
+    {
+      "path": "tests/reference/planetary/MagModel4_gt_control.txt",
+      "sha256": "9abb279caa4646572999c70093a7922abbc587f2089e7f0f57bc4986692cfc9e"
+    },
+    {
+      "path": "tests/reference/planetary/O8_core.shc.txt",
+      "sha256": "1664664229f6fe7b7626b6492c7185f947b83b64999744a603b4da8516a56c60"
+    },
+    {
+      "path": "tests/reference/planetary/O8_gt_control.txt",
+      "sha256": "e3ac09c1b7e531ee2aa9921f0f1a6eb3e37de7f9a0871b53d93609807622e702"
+    },
+    {
+      "path": "tests/reference/planetary/Q3_core.shc.txt",
+      "sha256": "41bd10015f2e51dc252fe6485855781999454e96c75ecce325c8f9fc1f8d426f"
+    },
+    {
+      "path": "tests/reference/planetary/Q3_gt_control.txt",
+      "sha256": "922e6d783c9181f7e8cce8bd37688f95420eb858176efe998e6c80c33d39d023"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-1.npz",
+      "sha256": "f59b9f3a62869899119ba2f721bd8745e6bcbf7879cfa1bdd3e79328b45c349c"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-2.npz",
+      "sha256": "ca1de2dea5e2b523c37184b0a4415969d4df5f5cd65b0c3764ffcb7ced764920"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-3.npz",
+      "sha256": "851eedd056231f1d10833213d224a2012a84a1cf7ea6a520a9f2305fe1ad2fcd"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-4.npz",
+      "sha256": "dd739f39368d67a7548ec28ad601f24cef06a0b46b2e9ec462bad16f9848de53"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-5.npz",
+      "sha256": "f8ec34bb714aecc795110cbd7b70898e24a73422ef5d95c56ab5e613f1deeca6"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-6.npz",
+      "sha256": "d5bc90dd9a3c656449f858fa5d71f9da496c857fdbd370980fbc908c607d6c37"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-7.npz",
+      "sha256": "a408f83d63c108f08fbcc117756ace07a02b86a09cf21bf43817250e5715a3f3"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-8.npz",
+      "sha256": "ea008768894cd4d1174dc9abd4c21eda366ed943da8501c34415debbf391407d"
+    },
+    {
+      "path": "tests/reference/planetary/controls/profile-9.npz",
+      "sha256": "59995d7f502616b9659571b972df59a035ffc18a71441617d8f7523754959617"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-7.18_static.npz",
+      "sha256": "0d5c1adf83ce35fe62068e0a6d07d246ca5d24c3eeecbd3ec87ae210a3107305"
+    },
+    {
+      "path": "tests/reference/chaos/CHAOS-8.5_static.npz",
+      "sha256": "a30703f06ac0834cbcb5da84dccd8d3320af33a0eb61676ec189cb33e3851da3"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+include LICENSE README.md CONTRIBUTING.md THIRD_PARTY_NOTICES.md pyproject.toml provenance.json publication-origin.json publication-rights.json test-data-manifest.json requirements-test.txt requirements-release.txt .gitignore .gitattributes
+recursive-include src *.py
+recursive-include docs *.md
+recursive-include docs/legal *.json *.txt
+recursive-include scripts *.py
+recursive-include tests *.py *.md
+include tests/suite-counts.json tests/core-profile.json
+include tests/reference/igrf/BGS-LICENCE.txt
+recursive-include .github/workflows *.yml
+recursive-include integrations *.patch *.md
+recursive-include validation *.json
+include tests/reference/chaos/reference.json
+include tests/reference/chaos/sources.json
+include tests/reference/earth/controls/reference.json
+include tests/reference/earth/source-identities.json
+include tests/reference/igrf/sources.json
+include tests/reference/jf12/gt-reference-provenance.json
+include tests/reference/jf12/reference-provenance.json
+include tests/reference/mio/eox-source-sha.json
+include tests/reference/mio/reference-provenance.json
+include tests/reference/planetary/controls/reference.json
+include tests/reference/planetary/source-identities.json
+global-exclude *.pyc *.pyo *.npy *.npz *.mat *.shc *.SHC *.DBL *.MOD *.gz *.bundle
+exclude tests/reference/igrf/official-reference-grid.json

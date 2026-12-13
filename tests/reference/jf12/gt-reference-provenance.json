@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "GT_version": "0.4.1",
+  "GT_module_sha256": "be5150877aecd1103f5b442f48d56c2add03c0ab7adc5672cbe7b68378778663",
+  "scope": "public original JF12mod; original GT-generated controls, not Loader; validates compatibility of chosen realization, not a new Galactic field model",
+  "products": [
+    {
+      "case": 1,
+      "filename": "case-1-gt-fields.npz",
+      "sha256": "b9b1196b076bc6b2abb4eb7d637eee5f32c5d5625d708416f07cc9f19cf67265",
+      "points": 13
+    },
+    {
+      "case": 2,
+      "filename": "case-2-gt-fields.npz",
+      "sha256": "e96deba1f12ab8a67c4c91a9f8d18251e8c3fdda1b7a8c4442c5795ce14b0248",
+      "points": 13
+    },
+    {
+      "case": 3,
+      "filename": "case-3-gt-fields.npz",
+      "sha256": "def87becc49133547dab82d0208a7187023cd42677e4fbc8a58a4d8ef9d1bbca",
+      "points": 13
+    },
+    {
+      "case": 4,
+      "filename": "case-4-gt-fields.npz",
+      "sha256": "e434d3520dab6a9531594a0166af13a867f378b8d37cba7fe0714d8ceca32242",
+      "points": 13
+    },
+    {
+      "case": 5,
+      "filename": "case-5-gt-fields.npz",
+      "sha256": "0e095cc7647cb2c0dbac3e9b27e375ea4695424cf44331850c68b223e2179af7",
+      "points": 13
+    },
+    {
+      "case": 6,
+      "filename": "case-6-gt-fields.npz",
+      "sha256": "09b0072e8da2f6cc97d92049a1cefbc51699eee22967e8f94f1187f78810ca7c",
+      "points": 13
+    },
+    {
+      "case": 7,
+      "filename": "case-7-gt-fields.npz",
+      "sha256": "a841dadcecc367718e6d082623ea44d4def892fcfbc3dfef7ae682e173f444e8",
+      "points": 13
+    }
+  ]
+}

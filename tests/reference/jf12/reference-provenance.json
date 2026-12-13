@@ -1,0 +1,134 @@
+{
+  "generator": "pinned original GT script evaluated with AST parameter overrides only; no Loader import",
+  "upstream_commit": "be4bf16f3e699f721b26ca0c59a29e7c793ede82",
+  "upstream_sha256": "5b177d3a4023c76af3d8b61a95583913eb8357d78609ab14f873635ade80b8f0",
+  "numpy": "2.5.5",
+  "cases": [
+    {
+      "case": 1,
+      "parameters": {
+        "seed": 0,
+        "grid": 16,
+        "box_size": 1.0,
+        "l_min": 0.125,
+        "l_max": 1.0,
+        "spectral_index": 1.6666666666666667
+      },
+      "filename": "case-1.npz",
+      "sha256": "d2e23ac5bac5a0b05bbc9912311b6f64f28879f6c23a157bed349705c5d4915d",
+      "array_shape": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "case": 2,
+      "parameters": {
+        "seed": 7,
+        "grid": 16,
+        "box_size": 0.5,
+        "l_min": 0.0625,
+        "l_max": 0.5,
+        "spectral_index": 1.6666666666666667
+      },
+      "filename": "case-2.npz",
+      "sha256": "eb3a3a4e5fcf83517bde3db0e0d72dabe8d4639646fd8e8c792d05536910ff2a",
+      "array_shape": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "case": 3,
+      "parameters": {
+        "seed": 123,
+        "grid": 16,
+        "box_size": 1.0,
+        "l_min": 0.25,
+        "l_max": 0.5,
+        "spectral_index": 2.0
+      },
+      "filename": "case-3.npz",
+      "sha256": "30ef457b15b53db36656db021b6b7ddd277cf689320fdb2344eea57e5f9824c2",
+      "array_shape": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "case": 4,
+      "parameters": {
+        "seed": 4294967295,
+        "grid": 8,
+        "box_size": 2.0,
+        "l_min": 0.5,
+        "l_max": 2.0,
+        "spectral_index": 1.0
+      },
+      "filename": "case-4.npz",
+      "sha256": "9ddb50c53f273e9ded83f8df1b0b5c9da3bb1124760921670dbb46d1f34b9ba9",
+      "array_shape": [
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "case": 5,
+      "parameters": {
+        "seed": 0,
+        "grid": 32,
+        "box_size": 1.0,
+        "l_min": 0.0625,
+        "l_max": 0.5,
+        "spectral_index": 3.0
+      },
+      "filename": "case-5.npz",
+      "sha256": "5115dec81244f0d63251a2939c842a2af465bcdcc0ae8e11b599622f8a19d2f9",
+      "array_shape": [
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "case": 6,
+      "parameters": {
+        "seed": 0,
+        "grid": 64,
+        "box_size": 1.0,
+        "l_min": 0.03125,
+        "l_max": 1.0,
+        "spectral_index": 1.6666666666666667
+      },
+      "filename": "case-6.npz",
+      "sha256": "1fd9692286fc90d5a67ec2e263531b93b1ace07bd32ea8f7bb39a61fb98b164a",
+      "array_shape": [
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "case": 7,
+      "parameters": {
+        "seed": 42,
+        "grid": 8,
+        "box_size": 0.1,
+        "l_min": 0.025,
+        "l_max": 0.08,
+        "spectral_index": 1.9
+      },
+      "filename": "case-7.npz",
+      "sha256": "2d49adcd407732baeff23fee4e0906438fdaf8fe976d053c656112a121008444",
+      "array_shape": [
+        8,
+        8,
+        8
+      ]
+    }
+  ]
+}

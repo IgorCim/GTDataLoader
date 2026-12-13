@@ -1,0 +1,71 @@
+{
+  "upstream": "https://github.com/IgorCim/GTsimulation",
+  "commit": "be4bf16f3e699f721b26ca0c59a29e7c793ede82",
+  "original_addon_version": "1.0.3",
+  "original_fetcher_sha256": "e411d25a3c3a0094881c7ba85b559e4705368a94a816e9a96f899e98c1de84d9",
+  "legacy_test_files": [
+    {
+      "path": "tests/legacy/tests/check_live.py",
+      "sha256": "0174206bf8cc9f19a30527a6f4f0b19227897c45b0ba5b911e1daf02ee32c375"
+    },
+    {
+      "path": "tests/legacy/tests/compare_nasa_download.py",
+      "sha256": "a0b98bf9b76d6fc0457ba80c7f19e7142e82ae749de18c6373de7ca75c3e22f6"
+    },
+    {
+      "path": "tests/legacy/tests/conftest.py",
+      "sha256": "c7a44917084ab5be17c826c11f4463677e8852325979f239edbbb19b658a8255"
+    },
+    {
+      "path": "tests/legacy/tests/run_visible_checks.py",
+      "sha256": "c0ed2cdfa5c5a95f6d06a301a2b707eb98fa518b372d360eab4385d78316d2f0"
+    },
+    {
+      "path": "tests/legacy/tests/test_atmosphere_inputs.py",
+      "sha256": "eb43dbae6e81fcbd680cb352f7c4cc7e3422ab213ce45dac46747f82bbcad919"
+    },
+    {
+      "path": "tests/legacy/tests/test_cache_contention.py",
+      "sha256": "07f3189f504d3d5a3a6cc6906b674cd488553672aa752403e32055234d910365"
+    },
+    {
+      "path": "tests/legacy/tests/test_celestrak_transport.py",
+      "sha256": "0480ba639680fcc962d9d20f1261169bce12d6ca52def36d8e6a373e8ede3493"
+    },
+    {
+      "path": "tests/legacy/tests/test_extended_contract.py",
+      "sha256": "98d60b134c76d3aa5211213acf74d84c433a6fe2c9def03c789fc0f1f9f54c94"
+    },
+    {
+      "path": "tests/legacy/tests/test_input_data.py",
+      "sha256": "46ec28555320be395abcf3dd59494bb78b7c03204781cd12376e7db6716c9265"
+    },
+    {
+      "path": "tests/legacy/tests/test_input_data_cli.py",
+      "sha256": "ef6faa8bd9402cf01e778bec7aee8448692e32d475d65ccb31f5e2f09b4fcb22"
+    },
+    {
+      "path": "tests/legacy/tests/test_input_recovery.py",
+      "sha256": "df6311a2214280c9546f8ee01307059225cd9f1f63e24c5afa75e0738e707a9f"
+    },
+    {
+      "path": "tests/legacy/tests/test_replay_contract.py",
+      "sha256": "27ac04104f05da2e830eb7540d76552acd47d3343def483fb0bc4a4459dbe68e"
+    },
+    {
+      "path": "tests/legacy/tests/test_standalone.py",
+      "sha256": "7d086bf4c98413931084bfc93c2c44f31403b5e6174a4c87d0740a1e67442aee"
+    },
+    {
+      "path": "tests/legacy/tests/test_ta15_inputs.py",
+      "sha256": "8cce8eeb6cb9c65a62049f105de8135b2138be68cb2baf35c6ab24c2885ab0fc"
+    },
+    {
+      "path": "tests/legacy/tests/test_visible_checks.py",
+      "sha256": "40929485915381f7793f8c327921253d02b733bc421e60e9595aceea94b98b1d"
+    }
+  ],
+  "test_adapter": "tests/legacy/fetcher.py is harness-only; original legacy test files are unchanged",
+  "scope": "Standalone modular port only; no scientific/policy changes and no GT source changes",
+  "reference_artifact": "Stage 0 working-tracked.zip, with SHA verification retained in stage reports"
+}

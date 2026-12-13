@@ -1,0 +1,126 @@
+{
+  "coefficient_atol_nt": 0.0002,
+  "field_atol_nt": 0.01,
+  "cm6_all_samples_fit_max_nt": 8.929834396404629e-05,
+  "cm6_independent_interval_polynomials_max_nt": 8.890151856723663e-05,
+  "cov_calendar_shc_vs_original_max_nt": 0.002559888751420658,
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "chaosmagpy": "0.16"
+  },
+  "expected_import_notifications": [
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    },
+    {
+      "category": "DeprecationWarning",
+      "message": "The chararray class is deprecated and will be removed in a future release. Use an ndarray with a string or bytes dtype instead."
+    }
+  ],
+  "products": [
+    {
+      "profile": 1,
+      "degree_range": [
+        1,
+        18
+      ],
+      "method": "CM6 published order-4 SV / integrated order-5 MF, half-year knots; independent SciPy QR",
+      "dates": 475,
+      "coefficients": 171000,
+      "field_points": 192,
+      "pole_notifications": 8,
+      "sha256": "f6b24d3a7b060c28a75a08fbd86732226a2196162105df7ec8f07edd62119e14"
+    },
+    {
+      "profile": 2,
+      "degree_range": [
+        14,
+        120
+      ],
+      "method": "author static SHC",
+      "dates": 1,
+      "coefficients": 14445,
+      "field_points": 24,
+      "pole_notifications": 2,
+      "sha256": "119ceb29fb3cc62bf568d79c6cdf99a11bf758361f0142353de4ef920bd6afbe"
+    },
+    {
+      "profile": 3,
+      "degree_range": [
+        1,
+        14
+      ],
+      "method": "author ChaosMagPy load_CovObs_txtfile / original B-splines",
+      "dates": 245,
+      "coefficients": 54880,
+      "field_points": 192,
+      "pole_notifications": 8,
+      "sha256": "b3a167f4ba99ff9e9d39e6e4ab74fb1a6fae5f9bc74125a75ef9a76f08e5ea5f"
+    },
+    {
+      "profile": 4,
+      "degree_range": [
+        1,
+        185
+      ],
+      "method": "author static SHC, all degrees",
+      "dates": 1,
+      "coefficients": 34595,
+      "field_points": 24,
+      "pole_notifications": 1,
+      "sha256": "4c9b093328eab332f5823db90baac8829a3b4a220f18654faab81c192d2e1a8e"
+    },
+    {
+      "profile": 5,
+      "degree_range": [
+        1,
+        13
+      ],
+      "method": "analytic linear SV from both author snapshots",
+      "dates": 67,
+      "coefficients": 13065,
+      "field_points": 192,
+      "pole_notifications": 8,
+      "sha256": "ea4f4f46594d05779d24ff3e4c696f368e8292273697e1f49ccf815fbbf0f1fd"
+    },
+    {
+      "profile": 6,
+      "degree_range": [
+        14,
+        70
+      ],
+      "method": "both author snapshots, identical high degrees",
+      "dates": 1,
+      "coefficients": 4845,
+      "field_points": 24,
+      "pole_notifications": 2,
+      "sha256": "9111cb0ed914b4e0bbb3b18ba57aa63d71a76e78891c3f390a3946d0aeade561"
+    }
+  ]
+}

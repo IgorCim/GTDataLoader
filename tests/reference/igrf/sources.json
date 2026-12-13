@@ -1,0 +1,38 @@
+[
+  {
+    "name": "igrf13coeffs.txt",
+    "url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf13coeffs.txt",
+    "final_url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf13coeffs.txt",
+    "size": 40639,
+    "sha256": "460b8d8beb9b4df84febe4f0b639f0dd54dccfe8ff0970616287b015fa721425",
+    "retrieved_at": "2026-12-05T10:33:47.393227+00:00",
+    "content_type": "text/plain; charset=UTF-8"
+  },
+  {
+    "name": "igrf13.f",
+    "url": "https://www.ngdc.noaa.gov/IAGA/vmod/igrf13.f",
+    "final_url": "https://www.ngdc.noaa.gov/IAGA/vmod/igrf13.f",
+    "size": 60677,
+    "sha256": "3a3341b20c73e98ec7b8d473d325377e0562b8ed78da99f1bbf405acf1109de5",
+    "retrieved_at": "2026-12-05T10:33:50.175370+00:00",
+    "content_type": "text/plain; charset=UTF-8"
+  },
+  {
+    "name": "igrf14coeffs.txt",
+    "url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt",
+    "final_url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt",
+    "size": 42411,
+    "sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+    "retrieved_at": "2026-12-05T10:33:53.119902+00:00",
+    "content_type": "text/plain; charset=UTF-8"
+  },
+  {
+    "name": "igrf14.f",
+    "url": "https://www.ngdc.noaa.gov/IAGA/vmod/igrf14.f",
+    "final_url": "https://www.ngdc.noaa.gov/IAGA/vmod/igrf14.f",
+    "size": 63372,
+    "sha256": "0c4fe0664d837b86c1d1fb4d2a354d6a14a29bbf028b550ab1342e1b828dd2c0",
+    "retrieved_at": "2026-12-05T10:33:55.171754+00:00",
+    "content_type": "text/plain; charset=UTF-8"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "MCO_CM6.shc": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MCO_CM6.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MCO_CM6.shc",
+    "size": 895456,
+    "sha256": "b2a3a657fe55bb4e6dcc3d485b7bbd736cac45893f93925aa9bad54c7c54953d"
+  },
+  "MLI_CM6.shc": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MLI_CM6.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CM6/MLI_CM6.shc",
+    "size": 317974,
+    "sha256": "16d71472b582cae91c047e40fffd542f27484b399a65a425b246eeaac1105100"
+  },
+  "COV-OBS.x2-int.shc": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int.shc",
+    "size": 1027620,
+    "sha256": "4846045efc0d84735140bb44c8ace8ef1dff84d9c8bd388474e562d307782394"
+  },
+  "COV-OBS.x2-int": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/COV-OBSx2/COV-OBS.x2-int",
+    "size": 438934,
+    "sha256": "6c588becf4e3896b07be80c3f24697d299432120a7f4ab1139a914395f9d2a17"
+  },
+  "LCS-1.shc": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/LCS-1/LCS-1.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/LCS-1/LCS-1.shc",
+    "size": 657666,
+    "sha256": "68c0ae05641f4cc8ec339a36f2ae3a67995559e1628d638672a07001d8585986"
+  },
+  "SIFM.shc": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/SIFM/SIFM.shc",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/SIFM/SIFM.shc",
+    "size": 161667,
+    "sha256": "32e9713386c494dbf0969698fa27378bc9279d5e0b041bc80a35f299e50a5719"
+  },
+  "SHC-format.pdf": {
+    "url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-5/SHC-Format-Decsription.pdf",
+    "final_url": "https://www.spacecenter.dk/files/magnetic-models/CHAOS-5/SHC-Format-Decsription.pdf",
+    "size": 203347,
+    "sha256": "a0a0fb7089c8b1724b717dace0fa590a86f114359bfad5c9770fc961ab5dfd9f"
+  }
+}

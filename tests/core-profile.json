@@ -1,0 +1,20 @@
+{
+  "profile": "core",
+  "scope": "Self-generated synthetic inputs, old API/CLI, cache/transport and input protocol; real model scientific regressions are not collected",
+  "unit_modules": [
+    "test_bundles.py",
+    "test_cli_commands.py",
+    "test_driver_api.py",
+    "test_gt_driver_packages.py",
+    "test_public_contract.py",
+    "test_release_contract.py",
+    "test_source_cache.py",
+    "test_weather_source.py",
+    "test_publication_tooling.py"
+  ],
+  "expected_counts": {
+    "legacy": 190,
+    "unit": 287,
+    "integration": 3
+  }
+}

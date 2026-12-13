@@ -1,0 +1,156 @@
+{
+  "coefficient_atol_nt": 1e-09,
+  "field_atol_nt": 0.01,
+  "reference_backend": "pyshtools SHMagCoeffs; schmidt, csphase=1, nT, radii in metres",
+  "pyshtools_version": "4.13.1",
+  "numpy_version": "2.5.5",
+  "research_commits": {
+    "PSH": "cf7e712e39a45a14905d13d21978043026089a4e",
+    "PlanetMag": "2cb646216bba0dc4788c65167563acbda636d815"
+  },
+  "products": [
+    {
+      "profile": 1,
+      "model": "jrm09",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "PSH standalone independently coded Jupiter evaluator, including analytic polar limits",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 20,
+      "gt_degree": 10,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": 0.0003542904451023787,
+      "sha256": "f59b9f3a62869899119ba2f721bd8745e6bcbf7879cfa1bdd3e79328b45c349c"
+    },
+    {
+      "profile": 2,
+      "model": "jrm33",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "PSH standalone independently coded Jupiter evaluator, including analytic polar limits",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 30,
+      "gt_degree": 18,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": 0.00041535371565259993,
+      "sha256": "ca1de2dea5e2b523c37184b0a4415969d4df5f5cd65b0c3764ffcb7ced764920"
+    },
+    {
+      "profile": 3,
+      "model": "cassini11",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "PlanetMag publication coefficient tables, Gauss to nT x100000",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 12,
+      "gt_degree": 11,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "851eedd056231f1d10833213d224a2012a84a1cf7ea6a520a9f2305fe1ad2fcd"
+    },
+    {
+      "profile": 4,
+      "model": "cassini11plus",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "Cao 2020 Table 5; Moore 2021 Table A1; axisymmetric",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 14,
+      "gt_degree": 14,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "dd739f39368d67a7548ec28ad601f24cef06a0b46b2e9ec462bad16f9848de53"
+    },
+    {
+      "profile": 5,
+      "model": "q3",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "PlanetMag publication coefficient tables, Gauss to nT x100000",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 3,
+      "gt_degree": 2,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "f8ec34bb714aecc795110cbd7b70898e24a73422ef5d95c56ab5e613f1deeca6"
+    },
+    {
+      "profile": 6,
+      "model": "o8",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "PlanetMag publication coefficient tables, Gauss to nT x100000",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 8,
+      "gt_degree": 3,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "d5bc90dd9a3c656449f858fa5d71f9da496c857fdbd370980fbc908c607d6c37"
+    },
+    {
+      "profile": 7,
+      "model": "mbf_a_n",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "Wardinski 2019 Table 2 MBF_a-n internal column; external terms excluded",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 3,
+      "gt_degree": 3,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "a408f83d63c108f08fbcc117756ace07a02b86a09cf21bf43817250e5715a3f3"
+    },
+    {
+      "profile": 8,
+      "model": "langlais2019",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 134,
+      "gt_degree": 134,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "ea008768894cd4d1174dc9abd4c21eda366ed943da8501c34415debbf391407d"
+    },
+    {
+      "profile": 9,
+      "model": "magmodel4",
+      "methods": [
+        "independent direct raw parser",
+        "unchanged GT text numeric control",
+        "Jia 2025 publisher HTML Table 2 MagModel4; h22=-5.4; PDF extraction not an oracle",
+        "exact north/south analytic limits: Pn0=(+/-1)^n, Pn1/sin(theta)=parity*sqrt(n(n+1)/2)"
+      ],
+      "source_degree": 2,
+      "gt_degree": 2,
+      "points": 84,
+      "polar_tangential_convention": "all components checked against explicit analytic limits; SHTOOLS never called at poles",
+      "psh_max_error_nt": null,
+      "sha256": "59995d7f502616b9659571b972df59a035ffc18a71441617d8f7523754959617"
+    }
+  ]
+}

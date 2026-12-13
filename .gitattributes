@@ -1,0 +1,5 @@
+* text=auto eol=lf
+LICENSE -text
+tests/legacy/tests/** -text
+src/gtdataloader/compat/fetcher.py -text
+tests/reference/** -text
