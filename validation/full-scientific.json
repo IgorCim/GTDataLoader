@@ -1,6 +1,87 @@
 {
-  "passed": false,
+  "passed": true,
   "profile": "full",
-  "status": "Preliminary publication candidate; full validation must be completed before publishing",
-  "scientific_data_distributed": false
+  "date": "2026-12-13",
+  "source_fingerprint": "07806ad2a72d7db8a9e81129a1e285e9081132c877f7d2643dc837059bbc3d3a",
+  "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
+  "results": {
+    "source": {
+      "legacy": {
+        "tests": 190,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unit": {
+        "tests": 1707,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "wheel": {
+      "legacy": {
+        "tests": 190,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unit": {
+        "tests": 1707,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "scientific_data_distributed": false,
+  "scope": "Full local source/wheel regressions with separate SHA-verified scientific fixtures. GitHub CI runs the explicitly limited core profile only.",
+  "core_counts": {
+    "legacy": 190,
+    "unit": 287,
+    "integration": 3
+  },
+  "gt_companion": {
+    "commit": "e8717377337d26e9e1700cfc098970fb1b7383d5",
+    "version": "0.4.1+gtdl.1",
+    "patch_sha256": "e946342ba0f5657b6b03046251e688ba9ea07a330ab2c2cd8e0ec399023d0eed",
+    "contracts_per_mode": 48,
+    "original_defaults_per_mode": 23,
+    "original_tracks_bit_exact": true,
+    "independent_trajectories": 7,
+    "public_handoff": "PASS"
+  },
+  "originals": {
+    "files": 4992,
+    "unchanged": true,
+    "backups": "PASS"
+  },
+  "native_windows_new_tooling": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hydrated_build_data_free": true,
+  "local_evidence": {
+    "acceptance_report_sha256": "6e6c4480b948e9a03e5909190d8f127e9fa92ddf629c228f6fc9dc1024fd10da",
+    "regression_report_sha256": "2d3bc83c7b8dff214109a3d5929b9cd89d911ac92cfb5b8e72b0172d462fb133"
+  },
+  "acceptance_execution": {
+    "resumed_after_recorded_GT_smoke_timeout": true,
+    "original_GT_control_scripts_and_timeouts_unchanged": true,
+    "prior_attempt_report_sha256": "80def0144efff34bccff0fd5abb57f766b5d153722d957521cac198e47ad1090"
+  }
 }

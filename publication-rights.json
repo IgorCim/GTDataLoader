@@ -16,7 +16,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "2ba80f8ea059b05cb7b9ec8cb69789d739ba95738f418e6a65b8f71a509fa6f1",
+      "sha256": "446ff8866fb7e7d8f338c5fdef9022c657661db2394d08a816d82b43800a320d",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -28,7 +28,7 @@
     },
     {
       "path": ".github/workflows/publish.yml",
-      "sha256": "a413d92a2fc2bf4dad04ad38a50edf2aef4398f7aa70b1a740bf7aa11437834c",
+      "sha256": "f556d9e2e0a671e7c5fd20faab360238235ed0740f5203daf6b043ebe1f652bb",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3040,7 +3040,7 @@
     },
     {
       "path": "validation/full-scientific.json",
-      "sha256": "db3087f2050de35efaf9982f7ec7c9cc963e6ea4a061b6e5e9474b5d3d7945e2",
+      "sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
