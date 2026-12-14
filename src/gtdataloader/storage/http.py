@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 import math
 from http.client import HTTPException
+from io import BufferedReader, RawIOBase
+import socket
 import re
 import time
 from urllib.error import HTTPError, URLError
@@ -50,6 +52,45 @@ def reject_html(body):
         raise TransportError("Empty source or HTML error page instead of data")
 
 
+def _remaining(deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TransportError("HTTP operation exceeded its deadline")
+    return remaining
+
+
+class _DeadlineReader(RawIOBase):
+    """Keep the shared budget on every receive, including chunk framing/trailers."""
+
+    def __init__(self, stream, deadline):
+        # urllib/http.client use BufferedReader -> SocketIO -> socket on Python 3.12.
+        # Retain the original buffer: header parsing may already have read body bytes.
+        self.stream = stream
+        self.deadline = deadline
+        self.socket = getattr(getattr(stream, "raw", None), "_sock", None)
+        if not isinstance(self.socket, socket.socket):
+            raise TransportError("HTTP response does not expose a timeout-capable socket")
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        self.socket.settimeout(_remaining(self.deadline))
+        # read1 performs at most one raw read. A new BufferedReader above us makes
+        # even http.client's chunk-size/trailer readline() refresh this budget.
+        data = self.stream.read1(len(buffer))
+        _remaining(self.deadline)
+        buffer[: len(data)] = data
+        return len(data)
+
+    def close(self):
+        if not self.closed:
+            try:
+                self.stream.close()
+            finally:
+                super().close()
+
+
 class HTTPClient:
     def __init__(self, *, allow_loopback_http=False, opener=None):
         self.allow_loopback_http = allow_loopback_http
@@ -83,9 +124,7 @@ class HTTPClient:
                 headers["Range"] = f"bytes={offset}-{last}"
                 if etag:
                     headers["If-Range"] = etag
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TransportError("HTTP operation exceeded its deadline")
+            remaining = _remaining(deadline)
             request = Request(url, headers=headers)
             try:
                 with self.opener.open(request, timeout=remaining) as response:
@@ -111,6 +150,9 @@ class HTTPClient:
                         not declared.isdigit() or int(declared) > max_bytes
                     ):
                         raise TransportError("Invalid or oversized Content-Length")
+                    _remaining(deadline)
+                    if response.fp is not None:
+                        response.fp = BufferedReader(_DeadlineReader(response.fp, deadline))
                     body = bytearray()
                     reader = getattr(response, "read1", response.read)
                     while True:
@@ -132,6 +174,7 @@ class HTTPClient:
                             raise TransportError(
                                 "Gzip expansion limit, truncation or trailing member"
                             )
+                    _remaining(deadline)
                     if status == 200:
                         reject_html(body)
                         return HTTPResult(body, url, final_url, response.headers.get("ETag"))
@@ -164,5 +207,6 @@ class HTTPClient:
                 raise
             except (URLError, OSError, TimeoutError, HTTPException, zlib.error) as exc:
                 raise TransportError("HTTP retrieval failed") from exc
+        _remaining(deadline)
         reject_html(bytes(result))
         return HTTPResult(bytes(result), url, final_url, etag)

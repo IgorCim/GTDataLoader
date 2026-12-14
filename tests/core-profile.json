@@ -10,11 +10,12 @@
     "test_release_contract.py",
     "test_source_cache.py",
     "test_weather_source.py",
-    "test_publication_tooling.py"
+    "test_publication_tooling.py",
+    "test_http_deadline.py"
   ],
   "expected_counts": {
     "legacy": 190,
-    "unit": 287,
+    "unit": 299,
     "integration": 3
   }
 }
