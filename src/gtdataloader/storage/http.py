@@ -2,14 +2,15 @@
 
 from dataclasses import dataclass
 import math
-from http.client import HTTPException
+from functools import partial
+from http.client import HTTPConnection, HTTPSConnection, HTTPException, HTTPResponse
 from io import BufferedReader, RawIOBase
 import socket
 import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.request import Request, HTTPHandler, HTTPSHandler, HTTPRedirectHandler, build_opener
 import zlib
 
 from gtdataloader.errors import TransportError
@@ -91,10 +92,51 @@ class _DeadlineReader(RawIOBase):
                 super().close()
 
 
+class _DeadlineResponse(HTTPResponse):
+    def __init__(self, sock, *args, deadline, **kwargs):
+        super().__init__(sock, *args, **kwargs)
+        # Install before begin() parses status/headers, not only before body reads.
+        self.fp = BufferedReader(_DeadlineReader(self.fp, deadline))
+
+
+class _DeadlineHTTPConnection(HTTPConnection):
+    def connect(self):
+        self.timeout = _remaining(self.deadline)
+        super().connect()
+        self.sock.settimeout(_remaining(self.deadline))
+
+
+class _DeadlineHTTPSConnection(HTTPSConnection, _DeadlineHTTPConnection):
+    # HTTPSConnection.connect() calls the budget-aware TCP connect above before
+    # wrapping the socket. TLS handshake therefore receives the remaining budget.
+    pass
+
+
+def _deadline_opener(deadline):
+    def factory(kind):
+        def connection(host, **kwargs):
+            result = kind(host, **kwargs)
+            result.deadline = deadline
+            result.response_class = partial(_DeadlineResponse, deadline=deadline)
+            return result
+
+        return connection
+
+    class HTTP(HTTPHandler):
+        def http_open(self, request):
+            return self.do_open(factory(_DeadlineHTTPConnection), request)
+
+    class HTTPS(HTTPSHandler):
+        def https_open(self, request):
+            return self.do_open(factory(_DeadlineHTTPSConnection), request, context=self._context)
+
+    return build_opener(NoRedirect(), HTTP(), HTTPS())
+
+
 class HTTPClient:
     def __init__(self, *, allow_loopback_http=False, opener=None):
         self.allow_loopback_http = allow_loopback_http
-        self.opener = opener if opener is not None else build_opener(NoRedirect())
+        self.opener = opener
 
     def get(self, url, *, timeout=30.0, max_bytes=16 * 1024 * 1024, range_size=None):
         check_url(url, allow_loopback_http=self.allow_loopback_http)
@@ -107,6 +149,7 @@ class HTTPClient:
         ):
             raise ValueError("Invalid range size")
         deadline = time.monotonic() + timeout
+        opener = self.opener if self.opener is not None else _deadline_opener(deadline)
         result = bytearray()
         total = None
         etag = None
@@ -127,7 +170,7 @@ class HTTPClient:
             remaining = _remaining(deadline)
             request = Request(url, headers=headers)
             try:
-                with self.opener.open(request, timeout=remaining) as response:
+                with opener.open(request, timeout=remaining) as response:
                     current_url = response.geturl()
                     check_url(current_url, allow_loopback_http=self.allow_loopback_http)
                     if current_url != url or (final_url is not None and current_url != final_url):
@@ -151,7 +194,9 @@ class HTTPClient:
                     ):
                         raise TransportError("Invalid or oversized Content-Length")
                     _remaining(deadline)
-                    if response.fp is not None:
+                    if response.fp is not None and not isinstance(
+                        getattr(response.fp, "raw", None), _DeadlineReader
+                    ):
                         response.fp = BufferedReader(_DeadlineReader(response.fp, deadline))
                     body = bytearray()
                     reader = getattr(response, "read1", response.read)

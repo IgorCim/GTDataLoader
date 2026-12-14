@@ -2,7 +2,7 @@
   "passed": true,
   "profile": "full",
   "date": "2026-12-14",
-  "source_fingerprint": "42cd5d352551a968ace0151a955be48406882180153a274b2a05950c3b619cb3",
+  "source_fingerprint": "cca74227823c72d2d649f67bf6f430e1b5d3bf05acc43cab1739eee10e6a0a80",
   "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
   "results": {
     "source": {
@@ -13,7 +13,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1719,
+        "tests": 1727,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -33,7 +33,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1719,
+        "tests": 1727,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -47,20 +47,19 @@
     }
   },
   "scientific_data_distributed": false,
-  "scope": "Fresh full source/wheel regressions of the local HTTP body deadline fix with the unchanged external SHA-verified scientific corpus. GT companion is unchanged; previous separate GT acceptance is retained as historical evidence, not claimed as a new run.",
+  "scope": "Fresh full source/wheel regressions of shared standard HTTP response deadline: status, headers, body, chunk framing and remaining TLS budget. No new empirical model validation or GT changes.",
   "core_counts": {
     "legacy": 190,
-    "unit": 299,
+    "unit": 307,
     "integration": 3
   },
   "HTTP_deadline": {
-    "status": "QA-001_FIXED_FOR_BODY_READS",
-    "new_regressions": 12,
-    "old_code_deadline_failures": 6,
+    "status": "QA-001_VERIFIED_FIX",
+    "new_regressions": 20,
     "unchanged_external_QA_per_mode": 54,
     "native_windows": {
       "deadline": {
-        "tests": 12,
+        "tests": 20,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -71,7 +70,10 @@
         "errors": 0,
         "skipped": 0
       }
-    }
+    },
+    "body_only_checkpoint": "d17427289afc6c09aca6ba2bdbb86689a957cb55",
+    "body_only_checkpoint_final": false,
+    "additional_header_TLS_failures_on_checkpoint": 5
   },
   "previous_GT_acceptance": {
     "date": "2026-12-13",
@@ -111,12 +113,14 @@
       }
     ]
   },
+  "limits": "System DNS/uninterruptible OS calls and arbitrary user-provided opener startup are not a hard wall-clock guarantee.",
   "local_evidence": {
-    "regression/summary.json": "297e3abefa2bea6abd1ed1e54e6d9e7215ac2852f61586dbea86922700c5299f",
-    "native-windows/summary.json": "a8471e9940cf5f368352ba35f87d82db07998cb1ba9d2ad204d97e51c9a777d8",
+    "regression-v2/summary.json": "415f0102653f35f1d2a3f7d86a8b640a4e6199ee0d50eb2ca35c3f0018011170",
+    "native-windows-v2/summary.json": "265940b08fafac2cdc2c85a7b51f383755327b5cf88dd093bb93a37fc2f9ae37",
     "red-green/summary.json": "ab0209ae8d7b949cf21d5030c4f9fd4bfad20ef085a36baf3124ffa5cc0e7e07",
-    "setup/qa-source.xml": "4fec1882dcdf8af30462a72a81b86e849ccc021d329d6e72a5d098c72ff58c12",
-    "setup/qa-wheel.xml": "78d69c41cba83646a1ecbf20049d6a80eb27c1bcf622ea3b0791f1224f4d00de",
+    "red-green-v2/summary.json": "2604668d7b5b0f871c47e9398fa590f08515f88602375e3444aacd0ddfd41826",
+    "setup-v2/qa-source.xml": "368b59e78b7fe4e0523a07e34353396d18d611dad9e5166886ef7a2f89fc6556",
+    "setup-v2/qa-wheel.xml": "cebe3b034546f2593eb840d5b404c849a46082b9bf0c630c49cfd7d2dfb3e52c",
     "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02"
   }
 }

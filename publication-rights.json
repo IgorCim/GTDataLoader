@@ -364,7 +364,7 @@
     },
     {
       "path": "docs/sources/cache-and-celestrak.md",
-      "sha256": "a7b3b7a8d40303c8285a43dd80941a102982ee839060287b77e67ca1b7402ad8",
+      "sha256": "428079e3acd27c6713c233319874dbb50f5f1def76d0bf5084c720a24745f68c",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -400,7 +400,7 @@
     },
     {
       "path": "docs/testing.md",
-      "sha256": "a94931a420fd333f760308c7f013989764a9a9108a7995fe8017c98ee75d3bb9",
+      "sha256": "18034f041429d5e969b8ed5868f2e6f5af6d682e2448402873a5d9576154acb7",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2044,7 +2044,7 @@
     },
     {
       "path": "src/gtdataloader/storage/http.py",
-      "sha256": "8b4f2c75cab924189e9cea307155a4dcd07b39f870896e8719f9e6d63df51719",
+      "sha256": "2af4e6c223bf105ce0f71ca610a4159f5fdd495db2229076caa2a974a2182307",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2296,7 +2296,7 @@
     },
     {
       "path": "tests/core-profile.json",
-      "sha256": "784c8f11b139086cccff56eabd75ae71da7821f7a4331caba7d1483611bf0868",
+      "sha256": "ecc8c86d73dc446d695d85c79d9e0639d654afbad883d1174fec425a3fd10b16",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2728,7 +2728,7 @@
     },
     {
       "path": "tests/suite-counts.json",
-      "sha256": "4c6ecc4712f10d9cb7b25a4e37bf156427a6f3360d8d87ba4319f08a4fda1bbf",
+      "sha256": "5bdfa38b816390a5f1322d1a5e80b21e79f948970361149bb0841e2da4618e8b",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2860,7 +2860,19 @@
     },
     {
       "path": "tests/unit/test_http_deadline.py",
-      "sha256": "c64edb88bb9e625c490ceb5609e39b33ec002a1e0cd99ceb04271b91fd29deef",
+      "sha256": "6698dee71889c22039b791073454549d287ef3fc7d0fb58c3e7509d67d206f54",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/test_http_tls_deadline.py",
+      "sha256": "dea5b493d63b5e457aee438638da9ffb54f734ee06877c6d2dea2a2758e662e4",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3052,7 +3064,7 @@
     },
     {
       "path": "validation/full-scientific.json",
-      "sha256": "f1d2ece1dc25c4190d094fa98a62d1922bc16fce4fd607cab2cfd1c013bae4d8",
+      "sha256": "eba5fb429584a8ed94847a2ee9d02ea64e2aa9fb5c1e99dddfbbdacc0c1bfd5a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [

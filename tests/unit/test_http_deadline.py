@@ -24,6 +24,21 @@ def source_server():
         def do_GET(self):
             calls.append(self.path)
             mode = self.path.removeprefix("/")
+            if mode in {"slow-status", "slow-header"}:
+                fragments = (
+                    [b"HTTP/1.0 ", b"2", b"0", b"0", b" ", b"O", b"K", b"\r", b"\n"]
+                    if mode == "slow-status"
+                    else [b"HTTP/1.0 200 OK\r\nX-Slow: ", *[b"x"] * 8]
+                )
+                try:
+                    for part in fragments + [b"\r\nContent-Length: 1\r\n\r\nx"]:
+                        if stop.wait(0.15):
+                            return
+                        self.wfile.write(part)
+                        self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                return
             slow = mode.startswith("slow-")
             mode = mode.removeprefix("slow-")
             chunked = mode.startswith("chunk")
@@ -101,7 +116,8 @@ def source_server():
 
 
 @pytest.mark.parametrize(
-    "mode", ["length", "eof", "chunk-size", "chunk-data", "chunk-trailer", "range"]
+    "mode",
+    ["length", "eof", "chunk-size", "chunk-data", "chunk-trailer", "range", "status", "header"],
 )
 def test_slow_body_and_chunk_framing_share_deadline_and_never_publish(tmp_path, mode):
     timeout = 0.8
