@@ -364,7 +364,7 @@
     },
     {
       "path": "docs/sources/cache-and-celestrak.md",
-      "sha256": "ed6b7d31ca612b77415b14b2d07136fcef22f4fe6bd0705443e4396abd4dadd3",
+      "sha256": "428079e3acd27c6713c233319874dbb50f5f1def76d0bf5084c720a24745f68c",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -400,7 +400,7 @@
     },
     {
       "path": "docs/testing.md",
-      "sha256": "a94931a420fd333f760308c7f013989764a9a9108a7995fe8017c98ee75d3bb9",
+      "sha256": "18034f041429d5e969b8ed5868f2e6f5af6d682e2448402873a5d9576154acb7",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2044,7 +2044,7 @@
     },
     {
       "path": "src/gtdataloader/storage/http.py",
-      "sha256": "4824d068682405ae63f4de895fce4348d319bf8199ccbcb6cc6cd0d208a3ccc8",
+      "sha256": "2af4e6c223bf105ce0f71ca610a4159f5fdd495db2229076caa2a974a2182307",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2296,7 +2296,7 @@
     },
     {
       "path": "tests/core-profile.json",
-      "sha256": "1828bfbc6d7e08819a3e800cd7f7a7f0efb6faaa3f8cd3a11939011b7d1b5abb",
+      "sha256": "ecc8c86d73dc446d695d85c79d9e0639d654afbad883d1174fec425a3fd10b16",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2728,7 +2728,7 @@
     },
     {
       "path": "tests/suite-counts.json",
-      "sha256": "16aef02e64ff94ff2e5385531d3037befdeff5d041a0847ace0f8bbb2f5f6287",
+      "sha256": "5bdfa38b816390a5f1322d1a5e80b21e79f948970361149bb0841e2da4618e8b",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2849,6 +2849,30 @@
     {
       "path": "tests/unit/test_gt_input_packages.py",
       "sha256": "0a4b2fd762f6b4e699aab3e3e6494ec9c4b737aefb811901e7c7f9c2a81436bb",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/test_http_deadline.py",
+      "sha256": "6698dee71889c22039b791073454549d287ef3fc7d0fb58c3e7509d67d206f54",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/test_http_tls_deadline.py",
+      "sha256": "dea5b493d63b5e457aee438638da9ffb54f734ee06877c6d2dea2a2758e662e4",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3040,7 +3064,7 @@
     },
     {
       "path": "validation/full-scientific.json",
-      "sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
+      "sha256": "eba5fb429584a8ed94847a2ee9d02ea64e2aa9fb5c1e99dddfbbdacc0c1bfd5a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
