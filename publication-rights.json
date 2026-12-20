@@ -76,7 +76,7 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "a4243d4b61960659a01f0501a2abcace1147eb274825c22682b922a147639bdb",
+      "sha256": "15b65d93ce9cc868df67307ddc7ae613ee479bd47aa03d269b9ccb99e54f5504",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "09959276ca283f21ecb38bb00775e2c6b229bdf859bb3902c2b516c5bed9a4b8",
+      "sha256": "c0bf708c6599cb1ca34aaad91fa423765a40cbf5be9fa0967c2da50d45236447",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -100,7 +100,7 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "sha256": "fa2cf3747cd3b0d95432f20d12594a32213a36d7f51ddb9b60ff583f23dedc89",
+      "sha256": "27d740857baf6d371fd53650e26e25860cc70daf29b480f2de09ad93b9bf80e7",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -399,6 +399,18 @@
       ]
     },
     {
+      "path": "docs/ta15-omni-prototype.md",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "817dfbee6be32f6a503a6ff1f8be9341a30aefea782736327c1716de99bf1781"
+    },
+    {
       "path": "docs/testing.md",
       "sha256": "18034f041429d5e969b8ed5868f2e6f5af6d682e2448402873a5d9576154acb7",
       "status": "confirmed",
@@ -565,6 +577,18 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ]
+    },
+    {
+      "path": "loader.md",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "9fe015ef437dcf25cf33587f31b1b9b088e9fdf477a420fc132d7e507879c333"
     },
     {
       "path": "provenance.json",
@@ -879,6 +903,18 @@
       ]
     },
     {
+      "path": "scripts/check_ta15_chain.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "c50c296f0c90913afc5c2a542e7d0042739390c0e9f675eecdd1b5ea06a29dec"
+    },
+    {
       "path": "scripts/generate_jf12_gt_reference.py",
       "sha256": "66bef5e7c593f902b0379e98fbdb52366a9f9eb117b69480c8d6a19aa4ba66e3",
       "status": "confirmed",
@@ -1072,7 +1108,7 @@
     },
     {
       "path": "src/gtdataloader/cli_commands.py",
-      "sha256": "86505d75d697029f88ce25bb469943988eb6c779eb0dd87cb5030f38c801e664",
+      "sha256": "757fce969e0b27cc8f1882d110ce7c3ee43ff21e46a90d13a77e1011470982c1",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -1213,6 +1249,34 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ]
+    },
+    {
+      "path": "src/gtdataloader/converters/ta15_geometry.py",
+      "status": "confirmed",
+      "basis": "Project integration under GPL-3.0-only with GEOPACK geometry adapted under Sheng Tian's MIT permission; full notice retained inline.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "27d740857baf6d371fd53650e26e25860cc70daf29b480f2de09ad93b9bf80e7"
+        }
+      ],
+      "sha256": "bdc8b164928dd9abd1be2cef2507ea48a0cfbc1c811867a421f26b2b784a7e4d"
+    },
+    {
+      "path": "src/gtdataloader/converters/ta15_omni.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "e981669df568612c3c2dbb82e7cfb310dbd8999c7929df5cab9c52b897fceacb"
     },
     {
       "path": "src/gtdataloader/converters/tsyganenko.py",
@@ -1575,6 +1639,18 @@
       ]
     },
     {
+      "path": "src/gtdataloader/parsers/omni_hro.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "f236459ba2990520d6a3fcd878f971681fb573c15f345ba959238ccd8c9db681"
+    },
+    {
       "path": "src/gtdataloader/parsers/planetary.py",
       "sha256": "5985e12196f0e0c94f648763281b09151d90d30b0ed420eca290ef17f275e1f6",
       "status": "confirmed",
@@ -1935,6 +2011,30 @@
       ]
     },
     {
+      "path": "src/gtdataloader/services/ta15_omni.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "d1f34730b28a663e221226ba4ee8ac32ae89d1b74fd8b833364d0387dd5ea4ad"
+    },
+    {
+      "path": "src/gtdataloader/services/ta15_omni_bundle.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "951f71d2416ff08448eb95cc432e1eb9629961c92e0a0a34829bfce1d7eee59c"
+    },
+    {
       "path": "src/gtdataloader/shc_encoding.py",
       "sha256": "d35eeac58f3a8970d3903fe0f6d5caf0628908a8b0c75c759e6dd0844f958ab3",
       "status": "confirmed",
@@ -2283,6 +2383,18 @@
       ]
     },
     {
+      "path": "testing.md",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "6e2f0c52193711585610dc336eb7ff6ca1b50effb48d03dbbf90cab1688ccdaf"
+    },
+    {
       "path": "tests/conftest.py",
       "sha256": "9a45c81cdf1401494ea921766d26bfde24decd924c422c37ded598b56be2ed1f",
       "status": "confirmed",
@@ -2296,7 +2408,7 @@
     },
     {
       "path": "tests/core-profile.json",
-      "sha256": "ecc8c86d73dc446d695d85c79d9e0639d654afbad883d1174fec425a3fd10b16",
+      "sha256": "ecc2dabe6f5e27ad1e8af3af8a972991c7903d243dafab0203ddf021b223ba83",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2728,7 +2840,7 @@
     },
     {
       "path": "tests/suite-counts.json",
-      "sha256": "5bdfa38b816390a5f1322d1a5e80b21e79f948970361149bb0841e2da4618e8b",
+      "sha256": "ded965b7df4aab831fc23c4451e90e2e641daf6faba16cb1e785d72d295a50ac",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3051,6 +3163,18 @@
       ]
     },
     {
+      "path": "tests/unit/test_ta15_omni_prototype.py",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "5fa72481b35c99d1f137e142e137a9199d2054659d14b967c510fad250c84730"
+    },
+    {
       "path": "tests/unit/test_weather_source.py",
       "sha256": "c0b2eb54d29ac58a6d4f2ba0e362f7062b7c182332a1f3724674dcbb56777a5b",
       "status": "confirmed",
@@ -3064,7 +3188,7 @@
     },
     {
       "path": "validation/full-scientific.json",
-      "sha256": "eba5fb429584a8ed94847a2ee9d02ea64e2aa9fb5c1e99dddfbbdacc0c1bfd5a",
+      "sha256": "4b8b14662f42437c389b6c667defd7e05a44775e9abfbe37f65bcd889b1e2a81",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [

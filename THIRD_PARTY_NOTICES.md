@@ -32,3 +32,8 @@ NPZ/NPY/MAT эталоны и BGS reference-grid JSON исключены, вкл
 использованных GEOPACK/EOX реализаций. Код Loader их численные движки не
 импортирует и не устанавливает. DOI и научные ограничения перечислены
 в документах форматов и `*_profiles.py`.
+
+Прототип `derive-ta15` использует адаптированную геометрию GEOPACK из
+проверенного GT companion. MIT notice Sheng Tian сохранён в
+`src/gtdataloader/converters/ta15_geometry.py`. Ревизия независимой реализации
+геометрии GEOPACK — `ab7efdc824b6613036648e21c18ee2ea413cf080`.

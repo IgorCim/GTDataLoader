@@ -29,6 +29,7 @@ COMMANDS = {
     "generate",
     "prepare-gt",
     "validate-gt",
+    "derive-ta15",
 }
 
 
@@ -60,6 +61,18 @@ def parser():
     )
     sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sub.add_argument("--input", required=True)
+    sub = commands.add_parser(
+        "derive-ta15", help="Compare experimental TA15-B drivers from local NASA OMNI ASCII"
+    )
+    sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sub.add_argument("--omni", required=True, action="append", help="Standard OMNIWeb 5-min ASCII")
+    sub.add_argument("--igrf14", required=True, help="NOAA IGRF14 coefficient text")
+    sub.add_argument("--start", required=True, help="UTC inclusive five-minute timestamp")
+    sub.add_argument("--end", required=True, help="UTC exclusive five-minute timestamp")
+    sub.add_argument("--gsw-velocity", required=True, choices=["as-provided", "restore-aberration"])
+    sub.add_argument("--b-index-frame", required=True, choices=["gsm", "gsw"])
+    sub.add_argument("--for-gt", action="store_true", help="Also write a complete T15B bundle for prepare-gt; requires GSW B-index")
+    sub.add_argument("--output-dir", default="gtdataloader-data")
     sub = commands.add_parser("generate")
     sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sub.add_argument("--model", choices=["jf12"], required=True)
@@ -401,6 +414,19 @@ def main(argv=None):
             request = _request(args)
             result = (
                 api.fetch(request) if operation == "fetch" else api.convert(request, args.input)
+            )
+        elif operation == "derive-ta15":
+            from gtdataloader.services.ta15_omni import derive_ta15
+
+            result = derive_ta15(
+                args.omni,
+                args.igrf14,
+                args.start,
+                args.end,
+                args.gsw_velocity,
+                args.b_index_frame,
+                args.output_dir,
+                for_gt=args.for_gt,
             )
         elif operation == "generate":
             request = api.JF12Request(

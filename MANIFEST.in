@@ -1,4 +1,4 @@
-include LICENSE README.md CONTRIBUTING.md THIRD_PARTY_NOTICES.md pyproject.toml provenance.json publication-origin.json publication-rights.json test-data-manifest.json requirements-test.txt requirements-release.txt .gitignore .gitattributes
+include LICENSE README.md loader.md testing.md CONTRIBUTING.md THIRD_PARTY_NOTICES.md pyproject.toml provenance.json publication-origin.json publication-rights.json test-data-manifest.json requirements-test.txt requirements-release.txt .gitignore .gitattributes
 recursive-include src *.py
 recursive-include docs *.md
 recursive-include docs/legal *.json *.txt

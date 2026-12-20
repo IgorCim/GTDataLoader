@@ -1,0 +1,272 @@
+# Руководство по GTDataLoader
+
+[Начало](README.md) · [Проверки и результаты](testing.md)
+
+- [Установка и первый запрос](#установка-и-первый-запрос)
+- [Команды и форматы](#команды-и-форматы)
+- [Поддерживаемые модели](#поддерживаемые-модели)
+- [TA15-B из пятиминутного OMNI](#ta15-b-из-пятиминутного-omni)
+- [Физика преобразования](#физика-преобразования)
+- [Сравнение с архивом Цыганенко](#сравнение-с-архивом-цыганенко)
+- [Пакеты в симуляции](#пакеты-в-симуляции)
+- [Архитектура и Python API](#архитектура-и-python-api)
+
+## Установка и первый запрос
+
+Loader — самостоятельный пакет Python 3.12. Базовая установка использует NumPy. Дополнение `[atmosphere]` добавляет pymsis для атмосферных входов, `[mat]` — SciPy для необязательного MAT-выхода JF12. Для контрольных расчётов GT используется отдельное окружение с [companion-сборкой `0.4.1+gtdl.1`](integrations/gtsimulation/README.md).
+
+В Linux или Ubuntu в WSL начните с отдельного окружения Loader.
+
+```bash
+git clone https://github.com/IgorCim/GTDataLoader.git
+cd GTDataLoader
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python -m gtdataloader --version
+python -m gtdataloader derive-ta15 --help
+```
+
+На Windows базовый Loader можно установить через PowerShell.
+
+```powershell
+git clone https://github.com/IgorCim/GTDataLoader.git
+Set-Location GTDataLoader
+py -3.12 -m venv .venv
+$loader = '.\.venv\Scripts\python.exe'
+& $loader -m pip install .
+& $loader -m gtdataloader derive-ta15 --help
+```
+
+Установку можно повторить с `python -m pip install '.[atmosphere,mat]'`, если нужны оба дополнительных формата. На контрольном Windows окружение для pymsis и GT размещено в WSL из-за загрузки бинарного pymsis. Точную копию кода для расчёта фиксируйте командой `git rev-parse HEAD`. Номер пакета и Git-коммит указывают разные уровни версии.
+
+Для первого опыта скачайте часовой OMNI и посмотрите три строки готовых драйверов.
+
+```bash
+python -m gtdataloader catalog --json
+python -m gtdataloader fetch --source omni --date 2023-10-15 --output-dir ./data --json > omni.json
+bundle=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["bundle"])' omni.json)
+python -m gtdataloader inspect --bundle "$bundle" --rows 3 --json
+python -m gtdataloader validate --bundle "$bundle" --json
+```
+
+При полном покрытии ожидается по 24 часовых строки для T89 и T96. В `result.source_records` видны источник, режим, время получения, размер и SHA-256. В `result.products` — названия продуктов, число строк и пути к массивам. `result.bundle` содержит конкретный путь созданной папки. Диагностика и сообщения о подготовке идут в stderr, режим `--json` выдаёт один JSON в stdout.
+
+## Команды и форматы
+
+| Команда | Что принимает | Что выдаёт |
+| --- | --- | --- |
+| `catalog` | Параметры запроса не требуются | Поддерживаемые профили, ограничения и потребители |
+| `fetch` | Источник, версия или интервал, опциональный кэш | Проверенный bundle с исходником и подготовленными данными |
+| `convert` | Явный локальный файл или папка, параметры того же профиля | Проверенный bundle без запроса к сети |
+| `derive-ta15` | NASA OMNI 5-min ASCII, IGRF14, интервал и режим GSW | CSV с рассчитанными драйверами; с `--for-gt` также bundle T15B |
+| `inspect` | Bundle, при необходимости `--rows 0…1000` | Метаданные и первые строки или числовое представление поддержанного продукта |
+| `validate` | Bundle | Проверка путей, хешей, структуры числовых данных и согласованности метаданных |
+| `export` | Bundle и цель экспорта | Новый bundle с явным экспортом, например `gt`, `gt-legacy` или `gt-mat`, если профиль допускает цель |
+| `generate` | Параметры JF12, seed, сетку, бюджет ресурсов | Числовой пакет турбулентности или расчёт ресурсов с `--dry-run` |
+| `prepare-gt` | Bundle, модель и при необходимости эпоху или назначение | Путь `gt_input_file` к отдельному `gt-input.json` |
+| `validate-gt` | `gt-input.json` или его папку | Проверку протокола потребителя и содержимого файлов |
+
+Для драйверов задаётся `--date YYYY-MM-DD` или пара `--start` и `--end`. Начало включено, конец исключён. Время с часовым поясом приводится к UTC, время без зоны читается как UTC. T89/T96 и атмосферные входы используют часовую сетку, T15B — пятиминутную. Для коэффициентов указывается точная версия и компонент. Эпоха снимка задаётся при подготовке или экспорте, когда это предусмотрено профилем.
+
+```bash
+# Часовой OMNI с сохранением источника в проверяемый кэш
+python -m gtdataloader fetch --source omni --date 2023-10-15 --cache-dir ./cache --output-dir ./data --json
+python -m gtdataloader fetch --source omni --date 2023-10-15 --offline --cache-dir ./cache --output-dir ./replay --json
+
+# Импорт явно выбранного файла
+python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coeffs.txt --output-dir ./coeffs --json
+```
+
+`--offline` проверяет уже сохранённые байты, происхождение и покрытие. Без подходящего кэша запрос завершается с кодом `3`. `--timeout` задаёт бюджет сетевой операции, а ответ с нарушенной длиной, схемой или сроком не становится готовым пакетом. При локальном импорте метаданные подтверждают импорт выбранного файла, а источник скачивания проверяется отдельно по журналу загрузки. [Транспорт, кэш и CelesTrak](docs/sources/cache-and-celestrak.md)
+
+В типичном bundle `raw/` хранит исходные байты, `canonical/` — числовые массивы, `gt/` появляется при соответствующем явном экспорте или драйверном профиле. `manifest.json` перечисляет файлы, единицы, координаты, версию, покрытие и операции. `validation.json` привязан к манифесту. Каждый успешный запрос создаёт отдельную папку. Числовые массивы основного пути читаются с `allow_pickle=False`. `gt-legacy` — отдельный режим для старых читателей. [Общая схема bundle](docs/formats/bundle-v1.md) · [Схемы драйверов](docs/formats/drivers-v1.md)
+
+| Код | Что означает |
+| --- | --- |
+| `0` | Выполнена выбранная операция. Для диагностического CSV проверяйте `status` и `status_counts` |
+| `2` | Недопустимый параметр, режим, версия или интервал запроса |
+| `3` | Ошибка получения данных или отсутствие проверенного offline-кэша |
+| `4` | Недостаточное покрытие, неверные значения, схема или целостность |
+| `5` | Сбой среды, запись, отсутствующая зависимость или отмена |
+
+У отдельного совместимого флагового CLI своя историческая схема кодов. [Миграция со старого аддона](docs/migration.md)
+
+## Поддерживаемые модели
+
+Команды в таблице начинаются с `python -m gtdataloader`. `fetch` получает данные указанного источника, `convert` принимает локальный файл. Точные выпуски, имена файлов и наборы флагов можно посмотреть через `catalog --json`.
+
+| Вход | Как запросить | Что получает потребитель |
+| --- | --- | --- |
+| T89, T96 | `fetch --source omni --date 2023-10-15` | Часовые параметры OMNI. T89 — категория Kp; T96 — давление, Dst, (B_y), (B_z) в GSM |
+| T15B, готовый архив | `fetch --source ta15 --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z` | Готовые драйверы из авторского пятиминутного файла. Флаг интерполяции `2` допускается через `--allow-provider-interpolation` |
+| T15B, расчёт из OMNI | `derive-ta15 --omni … --igrf14 … --start … --end … --gsw-velocity … --b-index-frame gsw --for-gt` | Собственные `Pdyn`, (B_y), (B_z), B-index, скорость и наклон. Два явных режима GSW |
+| NRLMSIS | `fetch --source celestrak --date 2024-10-06 --strict-observed-window` | F10.7, F10.7a и семь значений Ap в каноническом формате и прежний драйверный выход. Нужен `[atmosphere]`; GT-пакет требует полного наблюдаемого 81-дневного окна |
+| IGRF 13 и 14 | `fetch --source igrf --generation 14` | Полный ряд NOAA со светской вариацией и снимки. Для геометрии магнитосферы есть отдельный полный `earth-reference` IGRF14 |
+| CHAOS 7.18 и 8.5 | `fetch --source chaos --model-version 8.5 --component core` | Компоненты `core` и `static` из SHC. Зависящий от времени core требует эпоху снимка |
+| CM6, COV-OBS.x2, LCS-1, SIFM | `fetch --source cm6 --component core`, `fetch --source cov-obs --component internal`, `fetch --source lcs --component static`, `fetch --source sifm --component core` | Отдельные опубликованные компоненты. COV-OBS — внутреннее среднее без ансамбля. Для CM6/SIFM важна исходная десятичная шкала года |
+| Планеты и Ганимед | `fetch --source planetary --model JRM33`; используйте точное имя из каталога | JRM09/JRM33, Cassini11/Cassini11plus, Q3, O8, MBF_a_n, Langlais2019, MagModel4. Сохранены радиус, тело, степени, координаты и происхождение |
+| DIFI-6, CM6 MIO | `fetch --source difi --model-version 6` или `fetch --source cm6 --component ionosphere` | Полные временные/высотные Fourier-тензоры. В GT — `IonosphericMIO` с явным F10.7 и параметрами применимости |
+| JF12 | `generate --model jf12 --algorithm gt-randomstate-v1 --seed 7 --grid 16 --box-size 10 --l-min 0.5 --l-max 2 --spectral-index 1.6666666666666667` | Воспроизводимая турбулентность NPZ, необязательный MAT и пакет `JF12mod`. Для оценки памяти и диска — `--dry-run`; предел сетки 128 |
+
+Для NRLMSIS daily/storm-time выбирается у потребителя. Для MIO канонический выход и вход `IonosphericMIO` сохраняют модель Фурье; обычный Gauss/legacy-экспорт отклоняется. Для шести планетарных профилей, взятых из закреплённого архива GT, каталог указывает архивное происхождение. UF23, Parker, Parker Uniform и Uniform Helio применяют встроенные возможности проверенной версии GT. [Полная матрица, пределы степеней и версии](docs/support-matrix.md) · [Рабочие конструкторы GT](docs/gt-integration.md)
+
+## TA15-B из пятиминутного OMNI
+
+Выберите два локальных файла: **полный стандартный 49-колоночный пятиминутный ASCII NASA OMNI HRO** и текстовую таблицу **NOAA IGRF14**. Подходят файлы HRO и HRO2 с документированной схемой колонок; фиксируйте, какую версию вы скачали. Пятиминутные записи маркированы началом интервала в UTC. Для первых вычислений нужны ещё 30 минут предыстории. При пересечении Нового года повторите `--omni` со вторым годовым файлом. [NASA HRO и формат колонок](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#4b) · [Файлы HRO](https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/) · [Описание HRO2](https://omniweb.gsfc.nasa.gov/form/omni_min_def.html) · [NOAA IGRF14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field)
+
+Воспроизводимый рабочий час начинается **20 ноября 2026 года в 23:00 UTC**. Для него достаточно первых нужных 18 строк из годового файла OMNI, включая предысторию 22:30–23:00. Команды ниже рассчитаны на стандартный годовой ASCII длиной 34 374 240 байт с записью в 327 байт. При изменении структуры файла скачайте годовой ASCII целиком и передайте его через тот же `--omni`.
+
+```bash
+mkdir -p nasa ta15-gt
+curl --fail --location --silent --show-error --max-time 120 --max-filesize 5886 \
+  --range 30507138-30513023 -H 'Accept-Encoding: identity' -D nasa/omni.headers \
+  -o nasa/omni-window.asc \
+  https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2026.asc
+test "$(wc -c < nasa/omni-window.asc)" -eq 5886
+grep -i 'content-range: bytes 30507138-30513023/34374240' nasa/omni.headers
+curl --fail --location --silent --show-error --max-time 120 \
+  -o nasa/igrf14coeffs.txt https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt
+sha256sum nasa/omni-window.asc nasa/igrf14coeffs.txt
+```
+
+Выполните первую команду для одного режима или полный цикл для сравнения обоих. В каждом вызове `derive-ta15` четыре драйвера рассчитываются вместе. `--b-index-frame gsw` задаёт систему для B-index, использованную в проверенной цепочке до GT. Без `--for-gt` вы получите диагностический CSV. Для отдельного исследования B-index в GSM используйте `--b-index-frame gsm` в диагностическом режиме.
+
+```bash
+start=2026-11-20T23:00:00Z
+end=2026-11-21T00:00:00Z
+result_path() {
+  python -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"][sys.argv[2]])' "$1" "$2"
+}
+
+for mode in as-provided restore-aberration; do
+  python -m gtdataloader derive-ta15 --omni nasa/omni-window.asc --igrf14 nasa/igrf14coeffs.txt \
+    --start "$start" --end "$end" --gsw-velocity "$mode" --b-index-frame gsw \
+    --for-gt --output-dir ./ta15-derived --json > "$mode.json"
+  bundle=$(result_path "$mode.json" bundle)
+  python -m gtdataloader prepare-gt --bundle "$bundle" --model T15B \
+    --output-dir ./ta15-gt --json > "gt-$mode.json"
+  python -m gtdataloader validate-gt --input "$(result_path "gt-$mode.json" gt_input_file)" --json
+done
+```
+
+В `drivers.csv` видны все четыре числа, фактически использованный вектор скорости и наклон, количества отсчётов, статус и исходное давление NASA. Манифест содержит выбранные режимы, SHA-256 сырья и порядок обработки. `--for-gt` дополнительно возвращает путь `bundle` к каноническому T15B. Неполная строка или выход за пределы GT даёт код `4`. Диагностический запуск позволяет увидеть конкретные причины в `status`. [Код преобразования](src/gtdataloader/converters/ta15_omni.py) · [Сборка источника для GT](src/gtdataloader/services/ta15_omni_bundle.py)
+
+Тот же расчёт для выбранного режима можно сделать в PowerShell. Здесь NASA ASCII и NOAA IGRF14 уже лежат в `nasa`.
+
+```powershell
+$loader = '.\.venv\Scripts\python.exe'
+$mode = 'as-provided'  # Для второго режима укажите 'restore-aberration'.
+$json = & $loader -m gtdataloader derive-ta15 --omni .\nasa\omni-window.asc `
+    --igrf14 .\nasa\igrf14coeffs.txt --start '2026-11-20T23:00:00Z' --end '2026-11-21T00:00:00Z' `
+    --gsw-velocity $mode --b-index-frame gsw --for-gt --output-dir .\ta15-derived --json
+if ($LASTEXITCODE -ne 0) { throw $json }
+$derived = ($json | ConvertFrom-Json).result
+Import-Csv -LiteralPath $derived.csv | Select-Object -First 3
+& $loader -m gtdataloader prepare-gt --bundle $derived.bundle --model T15B --output-dir .\ta15-gt --json
+```
+
+## Физика преобразования
+
+**Входные измерения.** Из пятиминутного OMNI берутся полный вектор ММП в GSE, `By/Bz` в GSM для вспомогательного сравнения, скалярная скорость потока, три компоненты скорости в GSE и протонная плотность. В стандартной схеме это колонки 15–19, 22–26. Колонка 28 хранит собственное давление NASA и сохраняется для сравнения. Специальные числа заполнения превращаются в пропуски. Колонка NASA `Percent interp` относится к интерполяции нормали фронта при временном переносе измерений. Флаг наличия исходного отсчёта рассчитывается отдельно. [Спецификация OMNI](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#4b)
+
+**Динамическое давление.** Для текущей пятиминутки вычисляется $P_{dyn}=1{,}94\times10^{-6}\,n_p V^2$ в нПа. Здесь $n_p$ в см⁻³, $V$ — скалярная скорость OMNI в км/с. Коэффициент соответствует принятой в расчёте доле альфа-частиц 4%. Давление берётся в текущий момент и одинаково между режимами GSW. Коэффициент подтверждён сравнением с архивным столбцом давления. [Обозначения Цыганенко для давления](https://geo.phys.spbu.ru/~tsyganenko/TM03.html)
+
+**Поворот GSE → GSW.** Ось $X_{GSW}$ направлена против выбранного вектора скорости солнечного ветра. Направление диполя строится по коэффициентам степени 1 IGRF в момент отсчёта. Из дипольной оси и оси $X_{GSW}$ строится правый ортонормированный базис. В него переводится **весь** вектор ММП с участием всех трёх исходных компонент. В выходе сохраняются `By_GSW`, `Bz_GSW`, наклон и использованный вектор скорости. При расчёте поля GT также получает это направление ветра и ту же опору IGRF14. [Определение GSW](https://geo.phys.spbu.ru/~tsyganenko/empirical-models/coordinate_systems/gsw_system/) · [GEOPACK](https://geo.phys.spbu.ru/~tsyganenko/Geopack-2008_dp.html) · [Реализация поворота](src/gtdataloader/converters/ta15_geometry.py)
+
+| `--gsw-velocity` | Вектор для построения GSW | Как применять |
+| --- | --- | --- |
+| `as-provided` | $V_x,V_y,V_z$ из OMNI | Воспроизведение конвенции проверенного архива TA15 2023 года |
+| `restore-aberration` | $V_x,V_y+29{,}78,V_z$ в км/с | Сравнение с поправкой на среднюю орбитальную скорость Земли |
+
+Знак поправки относится к **(V_y) в GSE**. Например, при $V=(-400,-25,+10)$ км/с второй режим даёт $V'=(-400,+4{,}78,+10)$ км/с. Ось (X_{GSW}) пропорциональна $(400,-4{,}78,-10)$. Поправка меняет `By_GSW`, `Bz_GSW` и B-index, если он считается в GSW. При расчёте B-index в GSM он одинаков в обоих режимах скорости. [Применение орбитальной поправки в документации NASA](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#ap4)
+
+**B-index.** Для каждого пятиминутного отсчёта используется безразмерная функция связи Boynton с нормировкой TA15.
+
+$$
+\mathcal B = \left(\frac{n_p}{5}\right)^{1/2}
+\left(\frac{V}{400}\right)^{5/2}\frac{B_T}{5}
+\sin^6\!\left(\frac{\theta_c}{2}\right),
+\quad B_T=\sqrt{B_y^2+B_z^2},\quad \theta_c=\operatorname{atan2}(B_y,B_z).
+$$
+
+При нулевом поперечном поле вклад равен нулю. В коде угловой множитель вычисляется эквивалентно как $\big[(1-B_z/B_T)/2\big]^3$. Нормировочные 5, 400 и 5 выражены соответственно в см⁻³, км/с и нТл. Удвоение скорости при фиксированных остальных величинах увеличивает мгновенный B-index в $2^{5/2}$ раза. [Boynton et al., 2011](https://doi.org/10.1029/2010JA015505) · [Tsyganenko & Andreeva, 2015](https://doi.org/10.1002/2015JA021641) · [IDL SPEDAS OMNI2BINDEX](https://themis.ssl.berkeley.edu/socware/spedas_6_1/idl/external/IDL_GEOPACK/ta15_spd_doc_list.html#OMNI2BINDEX)
+
+**Окно и качество.** Каждый вектор поворачивается в GSW своего отсчёта. Затем `By_GSW`, `Bz_GSW` и рассчитанный мгновенный B-index усредняются арифметически по семи меткам от `t−30 минут` до `t`, включая обе границы. Экспорт требует полных окон. Отсутствие хотя бы одного нужного отсчёта отражается в статусе CSV. Локальная линейная интерполяция и усреднение с пропуском наблюдений остаются отдельными исследовательскими вариантами. Значения B-index выше 2 сохраняются в диагностике с флагом и выходят за пределы текущего протокола GT. Пакет для симуляции выдаётся для `0 < Pdyn < 99.99` нПа, `|By|, |Bz| < 999.9` нТл и `0 ≤ B-index ≤ 2`. Эти технические границы шире части диапазонов, использованных при подгонке эмпирической TA15. [Описание TA15, §2 и таблица подгонки](https://geo.phys.spbu.ru/~tsyganenko/TA15_Model_description.pdf) · [Проверки входного протокола](src/gtdataloader/integrations/gt_driver_contract.py)
+
+### Происхождение методов
+
+| Источник | Как использован |
+| --- | --- |
+| [NASA OMNIWeb HRO/HRO2](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#4b) | Измерения, формат, метки времени и коды пропуска. HRO2 использует окончательную плазму Wind/SWE и может выходить с большей задержкой |
+| [TA15, Цыганенко и Андреева](https://doi.org/10.1002/2015JA021641) | Состав входов и 30-минутная предыстория. Архив автора служит контролем численного воспроизведения конвенции |
+| [Boynton et al.](https://doi.org/10.1029/2010JA015505) и [IDL SPEDAS](https://themis.ssl.berkeley.edu/socware/spedas_6_1/idl/external/IDL_GEOPACK/ta15_spd_doc_list.html#OMNI2BINDEX) | Функция связи и проверка знака степени скорости, нормировки и единиц при реализации |
+| [GEOPACK-2008](https://geo.phys.spbu.ru/~tsyganenko/Geopack-2008_dp.html), [Sheng Tian](https://github.com/tsssss/geopack) и [NOAA IGRF](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) | Направления осей и диполя. Python-геометрия адаптирована из companion GT, MIT notice сохранён в исходнике |
+| [TsyganenkoModels.jl — подготовка драйверов](https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl/blob/e269272c40398ebcc89f70ad4503565e11e783dd/src/driven.jl) и [CDAWeb extension](https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl/blob/e269272c40398ebcc89f70ad4503565e11e783dd/ext/TsyganenkoModelsCDAWebExt.jl) | Справочная реализация TA16 для орбитальной поправки, коротких пропусков и trailing average. В Loader алгоритм TA15-B реализован на Python с отдельной проверкой архива. Julia, `fill_gaps!` и `masked_mean` не входят в путь выполнения |
+
+[Лицензии и уведомления](THIRD_PARTY_NOTICES.md)
+
+## Сравнение с архивом Цыганенко
+
+Готовый архив TA15-B полезен как исторический контроль. В исследованной серии крайним был 2023 год. Собственный путь рассчитан на любой доступный пятиминутный OMNI в пределах покрытия IGRF и фактически проверен также на срезах 2024 и 2026 годов. [Архив автора TA15](https://geo.phys.spbu.ru/~tsyganenko/empirical-models/magnetic_field/ta15/)
+
+В 2023 году сопоставлены четыре полуоткрытых интервала UTC — 20–28 марта, 12–18 июня, 12–18 октября и 28 ноября–4 декабря. В исходной выборке было 5 002 строки с текущими флагами IMF/SW `1/1` у автора. Протонная плотность и все три скорости HRO2 совпали с архивом на этих строках. Формула давления с коэффициентом 1,94 × 10⁻⁶ и скалярной скоростью HRO2 воспроизвела давление до двух десятичных знаков на всех 5 002 строках и на 1 066 дополнительных строках из тех же интервалов, исключённых из исходной выборки. Со стандартным HRO медианное отличие давления было около 0,090 нПа. Сопоставление плотности и скорости объясняет это отличие.
+
+В таблице приведены медианные абсолютные отклонения от архива на 3 458 общих строках с полными семью отсчётами, HRO2 и IGRF14.
+
+| Режим скорости | `By_GSW`, нТл | `Bz_GSW`, нТл | B-index в GSW | Наклон, рад |
+| --- | ---: | ---: | ---: | ---: |
+| `as-provided` | 0,00334 | 0,00424 | 0,000198 | 0,000458 |
+| `restore-aberration` | 0,20744 | 0,08611 | 0,004668 | 0,020238 |
+
+**В проверенном архиве Цыганенко 2023 года поле и наклон воспроизводятся с `Vy` из OMNI без добавления `+29,78 км/с`.** Для такого воспроизведения используйте HRO2, `as-provided` и B-index в GSW. Режим с поправкой сохранён для расчётов по другой конвенции построения GSW. Сравнение относится к проверенному архиву и определяет совпадение конвенций. Определение качества режимов относительно измеренного магнитосферного поля требует отдельной наблюдательной сверки. Дополнительный исторический контроль с IGRF13 снизил медианное отличие наклона до 0,0000255 рад. Рабочий преобразователь и проверенный GT-протокол принимают IGRF14. [Разбор численной проверки](docs/ta15-omni-prototype.md)
+
+## Пакеты в симуляции
+
+`prepare-gt` связывает роль, модель, систему координат, временное покрытие и числовой `input.npz` с сохранённой копией исходного bundle. Серии драйверов выбираются по содержащему времени интервалу. Для T15B запись с меткой `23:05` действует от `23:05:00` до `23:10:00` UTC без правой границы. На конце последней записи целого пакета GT возвращает ошибку, а состояние уже загруженной модели сохраняется.
+
+Подготовьте два входа IGRF14 из того же файла, который использовали у `derive-ta15`. Полный `earth-reference` нужен для геометрии Земли и магнитосферы, снимок на дату используется как внутреннее поле Gauss.
+
+```bash
+python -m gtdataloader convert --source igrf --generation 14 --input nasa/igrf14coeffs.txt \
+  --output-dir ./coeffs --json > igrf.json
+igrf=$(result_path igrf.json bundle)
+python -m gtdataloader prepare-gt --bundle "$igrf" --purpose earth-reference \
+  --output-dir ./ta15-gt --json > reference.json
+python -m gtdataloader prepare-gt --bundle "$igrf" --at "$start" \
+  --output-dir ./ta15-gt --json > igrf-field.json
+```
+
+Установите [companion GT](integrations/gtsimulation/README.md) в отдельное окружение и укажите пути к нужным `gt_input_file`. Следующий пример Python строит поле для одного режима.
+
+```python
+from datetime import datetime
+from gtsimulation.magnetic_field.magnetosphere import Gauss, Tsyganenko
+
+date = datetime(2026, 11, 20, 23)  # GT трактует naive datetime как UTC
+external = Tsyganenko(date, "15B", input_file="path/to/t15b/gt-input.json",
+                     reference_file="path/to/earth-reference/gt-input.json")
+internal = Gauss(date, "IGRF", "core", 14,
+                 coefficients_file="path/to/igrf-snapshot/gt-input.json")
+field = internal + external
+print(external.parmod)  # Pdyn, By_GSW, Bz_GSW, B-index
+print(field.get_field(25_484_800., 1_000_000., 500_000.))  # GEO, метры -> тесла
+```
+
+Для повторения двух проверенных траекторий используйте команды из [проверки живой цепочки](testing.md#живой-прогон-ta15-b). В отдельном публичном протоколе GT использует GEO на интерфейсе поля и выполняет поворот внутри модели. Три компоненты поля на выходе модели отличаются по смыслу от четырёх драйверов `parmod` на входе. [Единицы, конструкторы, даты и связь с GT](docs/gt-integration.md)
+
+## Архитектура и Python API
+
+Обращение проходит от CLI или Python-запроса через проверку аргументов к источнику, парсеру, конвертеру и публикации проверенного пакета. Для получения данных используется `sources/` и `storage/`, для выбора конкретных версий — `*_profiles.py`. Интерпретация форматов находится в `parsers/`, вычисления — в `converters/`, оркестрация — в `services/`. `validation/` выполняет проверки содержимого. `integrations/` подготавливает согласованные с GT manifest-пакеты. `workers/msis.py` изолирует вычисление pymsis. [Подробная карта проекта](docs/architecture.md)
+
+```python
+from gtdataloader import api
+
+result = api.fetch(api.IGRFRequest(14, output_dir="./coeffs"))
+reference = api.prepare_gt(result["bundle"], "./gt-inputs", purpose="earth-reference")
+assert api.validate_gt_input(reference["gt_input_file"])["passed"]
+```
+
+Для программного использования есть `FetchRequest`, `IGRFRequest`, `CHAOSRequest`, `EarthModelRequest`, `PlanetaryRequest`, `MIORequest`, `JF12Request`, функции `fetch`, `convert`, `select_inputs`, `select_coefficients`, `select_mio_coefficients`, `generate`, `estimate_jf12`, `prepare_gt`, `validate_gt_input` и инструменты проверки/повтора bundle. `derive-ta15` представлен отдельной CLI-командой; реализация видна в [`services/ta15_omni.py`](src/gtdataloader/services/ta15_omni.py).
+
+Исходный аддон 1.0.3 выделен из `IgorCim/GTsimulation` на коммите `be4bf16f3e699f721b26ca0c59a29e7c793ede82`. Шесть прежних `download_*` и `load_*` доступны через `gtdataloader.api` и `gtdataloader.compat.fetcher`. Кодсеты, версии, права на код и происхождение внешних данных описаны отдельно. [Миграция](docs/migration.md) · [Происхождение](provenance.json) · [Сторонние материалы](THIRD_PARTY_NOTICES.md)

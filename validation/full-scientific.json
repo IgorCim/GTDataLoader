@@ -1,8 +1,8 @@
 {
   "passed": true,
   "profile": "full",
-  "date": "2026-12-14",
-  "source_fingerprint": "cca74227823c72d2d649f67bf6f430e1b5d3bf05acc43cab1739eee10e6a0a80",
+  "date": "2026-12-20",
+  "source_fingerprint": "41b6b3e2f71dcd112203c2ef4d175e81f0b8d0fe10cd98d05e0a31b73bec995f",
   "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
   "results": {
     "source": {
@@ -13,7 +13,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1727,
+        "tests": 1744,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -33,7 +33,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1727,
+        "tests": 1744,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -47,80 +47,151 @@
     }
   },
   "scientific_data_distributed": false,
-  "scope": "Fresh full source/wheel regressions of shared standard HTTP response deadline: status, headers, body, chunk framing and remaining TLS budget. No new empirical model validation or GT changes.",
+  "scope": "Source and installed wheel on Linux CPython 3.12.10 with the SHA-verified private corpus; separately tested native PowerShell download and GT companion handoff.",
   "core_counts": {
     "legacy": 190,
-    "unit": 307,
+    "unit": 324,
     "integration": 3
   },
-  "HTTP_deadline": {
-    "status": "QA-001_VERIFIED_FIX",
-    "new_regressions": 20,
-    "unchanged_external_QA_per_mode": 54,
-    "native_windows": {
-      "deadline": {
-        "tests": 20,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      },
-      "io": {
-        "tests": 3,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      }
-    },
-    "body_only_checkpoint": "d17427289afc6c09aca6ba2bdbb86689a957cb55",
-    "body_only_checkpoint_final": false,
-    "additional_header_TLS_failures_on_checkpoint": 5
+  "ta15_live_gt": {
+    "companion_version": "0.4.1+gtdl.1",
+    "date_utc": "2026-11-20T23:00:00Z",
+    "rows_per_mode": 12,
+    "trajectory_points_per_mode": 501,
+    "relative_energy_drift_max": 4.121147867408581e-15,
+    "external_field_difference_nT": 0.14658092462966466,
+    "final_position_difference_m": 0.20333959067669063,
+    "half_open_end_refused_both_modes": true,
+    "report_sha256": "091f5ad411ff64a9dc32c5c290a308020ed7fd564d2acc75465631ae63ed2bde"
   },
-  "previous_GT_acceptance": {
-    "date": "2026-12-13",
-    "report_sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
-    "companion": {
-      "commit": "e8717377337d26e9e1700cfc098970fb1b7383d5",
-      "version": "0.4.1+gtdl.1",
-      "patch_sha256": "e946342ba0f5657b6b03046251e688ba9ea07a330ab2c2cd8e0ec399023d0eed",
-      "contracts_per_mode": 48,
-      "original_defaults_per_mode": 23,
-      "original_tracks_bit_exact": true,
-      "independent_trajectories": 7,
-      "public_handoff": "PASS"
-    },
-    "fresh_run": false
-  },
-  "originals": {
-    "passed": true,
-    "files": 4992,
-    "archives": 3,
-    "git_bundle_and_shallow_metadata": true,
-    "originals": [
-      {
-        "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-dev",
-        "files": 4717,
-        "unchanged": true
-      },
-      {
-        "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-work",
-        "files": 256,
-        "unchanged": true
-      },
-      {
-        "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon",
-        "files": 19,
-        "unchanged": true
-      }
-    ]
-  },
-  "limits": "System DNS/uninterruptible OS calls and arbitrary user-provided opener startup are not a hard wall-clock guarantee.",
   "local_evidence": {
-    "regression-v2/summary.json": "415f0102653f35f1d2a3f7d86a8b640a4e6199ee0d50eb2ca35c3f0018011170",
-    "native-windows-v2/summary.json": "265940b08fafac2cdc2c85a7b51f383755327b5cf88dd093bb93a37fc2f9ae37",
-    "red-green/summary.json": "ab0209ae8d7b949cf21d5030c4f9fd4bfad20ef085a36baf3124ffa5cc0e7e07",
-    "red-green-v2/summary.json": "2604668d7b5b0f871c47e9398fa590f08515f88602375e3444aacd0ddfd41826",
-    "setup-v2/qa-source.xml": "368b59e78b7fe4e0523a07e34353396d18d611dad9e5166886ef7a2f89fc6556",
-    "setup-v2/qa-wheel.xml": "cebe3b034546f2593eb840d5b404c849a46082b9bf0c630c49cfd7d2dfb3e52c",
-    "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02"
+    "source/summary.json": "8d24be5372b832010bdae6114351fae4f2792ddca3492912bdae00ff4a21dfe9",
+    "wheel/summary.json": "785720bdfbc9d817a983aad1915bec9013468c9da38d2c6710aef1a6ee6d1234"
+  },
+  "previous_http_acceptance": {
+    "passed": true,
+    "profile": "full",
+    "date": "2026-12-14",
+    "source_fingerprint": "cca74227823c72d2d649f67bf6f430e1b5d3bf05acc43cab1739eee10e6a0a80",
+    "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
+    "results": {
+      "source": {
+        "legacy": {
+          "tests": 190,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "unit": {
+          "tests": 1727,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "integration": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "wheel": {
+        "legacy": {
+          "tests": 190,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "unit": {
+          "tests": 1727,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "integration": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "scientific_data_distributed": false,
+    "scope": "Fresh full source/wheel regressions of shared standard HTTP response deadline: status, headers, body, chunk framing and remaining TLS budget. No new empirical model validation or GT changes.",
+    "core_counts": {
+      "legacy": 190,
+      "unit": 307,
+      "integration": 3
+    },
+    "HTTP_deadline": {
+      "status": "QA-001_VERIFIED_FIX",
+      "new_regressions": 20,
+      "unchanged_external_QA_per_mode": 54,
+      "native_windows": {
+        "deadline": {
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "io": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "body_only_checkpoint": "d17427289afc6c09aca6ba2bdbb86689a957cb55",
+      "body_only_checkpoint_final": false,
+      "additional_header_TLS_failures_on_checkpoint": 5
+    },
+    "previous_GT_acceptance": {
+      "date": "2026-12-13",
+      "report_sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
+      "companion": {
+        "commit": "e8717377337d26e9e1700cfc098970fb1b7383d5",
+        "version": "0.4.1+gtdl.1",
+        "patch_sha256": "e946342ba0f5657b6b03046251e688ba9ea07a330ab2c2cd8e0ec399023d0eed",
+        "contracts_per_mode": 48,
+        "original_defaults_per_mode": 23,
+        "original_tracks_bit_exact": true,
+        "independent_trajectories": 7,
+        "public_handoff": "PASS"
+      },
+      "fresh_run": false
+    },
+    "originals": {
+      "passed": true,
+      "files": 4992,
+      "archives": 3,
+      "git_bundle_and_shallow_metadata": true,
+      "originals": [
+        {
+          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-dev",
+          "files": 4717,
+          "unchanged": true
+        },
+        {
+          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-work",
+          "files": 256,
+          "unchanged": true
+        },
+        {
+          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon",
+          "files": 19,
+          "unchanged": true
+        }
+      ]
+    },
+    "limits": "System DNS/uninterruptible OS calls and arbitrary user-provided opener startup are not a hard wall-clock guarantee.",
+    "local_evidence": {
+      "regression-v2/summary.json": "415f0102653f35f1d2a3f7d86a8b640a4e6199ee0d50eb2ca35c3f0018011170",
+      "native-windows-v2/summary.json": "265940b08fafac2cdc2c85a7b51f383755327b5cf88dd093bb93a37fc2f9ae37",
+      "red-green/summary.json": "ab0209ae8d7b949cf21d5030c4f9fd4bfad20ef085a36baf3124ffa5cc0e7e07",
+      "red-green-v2/summary.json": "2604668d7b5b0f871c47e9398fa590f08515f88602375e3444aacd0ddfd41826",
+      "setup-v2/qa-source.xml": "368b59e78b7fe4e0523a07e34353396d18d611dad9e5166886ef7a2f89fc6556",
+      "setup-v2/qa-wheel.xml": "cebe3b034546f2593eb840d5b404c849a46082b9bf0c630c49cfd7d2dfb3e52c",
+      "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02"
+    }
   }
 }
