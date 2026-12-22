@@ -2020,7 +2020,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "b18581c9ded32210353e16a8ca75b543b19086b66247cf3df142dec75735ad94"
+      "sha256": "6805701747460dd1513b9ce45e888d65f107fc17611b55baefd8542cf053e431"
     },
     {
       "path": "src/gtdataloader/services/ta15_omni_bundle.py",
@@ -2108,7 +2108,7 @@
     },
     {
       "path": "src/gtdataloader/sources/omni_hro.py",
-      "sha256": "4ec9b96f88451911bbab8c4bc2c80ef1cc83c89badbde3855ed8714d12ac843a",
+      "sha256": "e261a3567b4748d6a05840c8051dc6e4b91e4e45761e816e1ed2a7872995e64d",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [

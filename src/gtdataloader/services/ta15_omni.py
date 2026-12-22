@@ -20,7 +20,7 @@ from gtdataloader.gauss_types import IGRF_MAX_BYTES
 from gtdataloader.parsers.igrf import parse_igrf
 from gtdataloader.parsers.omni_hro import STEP, read_hro
 from gtdataloader.services.igrf_fetch import acquire_igrf_source
-from gtdataloader.sources.omni_hro import DATASET_DIRECTORY, acquire_omni_hro
+from gtdataloader.sources.omni_hro import BASE_URL, DATASET_DIRECTORY
 from gtdataloader.storage.primitives import retry_file
 from gtdataloader.storage.source_cache import SourceCache
 from gtdataloader.validation.bundle import MAX_FILE_BYTES, bounded_bytes
@@ -45,6 +45,31 @@ def _describe_source(filename, record):
             mode=record.mode, version=record.version, coverage=record.coverage,
         )
     return result
+
+
+def _acquire_omni_hro(cache, dataset, year, start, end, observations, *, offline, timeout):
+    filename = f"omni_5min{year}.asc"
+    url = f"{BASE_URL}{DATASET_DIRECTORY[dataset]}/{filename}"
+    selected = {}
+
+    def verify(body):
+        read_hro(body, filename, start, end, selected, expected_year=year)
+        if not selected:
+            raise DriverDataError(
+                f"NASA OMNI {dataset.upper()} {year} has no slots in the requested interval"
+            )
+        return {"dataset": dataset, "year": year, "selected_slots": len(selected)}
+
+    record = cache.acquire(
+        url,
+        f"nasa-omni-{dataset}-5min-ascii-v1/{year}",
+        verifier=verify,
+        offline=offline,
+        timeout=timeout,
+        max_bytes=MAX_FILE_BYTES,
+    )
+    observations.update(selected)
+    return filename, record
 
 
 def derive_ta15(
@@ -73,10 +98,14 @@ def derive_ta15(
         raise RequestError("T15B simulation export exceeds the GT protocol limit of 366 days")
 
     if omni_dataset is not None:
-        request = normalize_igrf(IGRFRequest(14, output_dir, cache_dir, offline=offline, timeout=timeout))
+        request = normalize_igrf(
+            IGRFRequest(14, output_dir=output_dir, cache_dir=cache_dir, offline=offline, timeout=timeout)
+        )
         cache = SourceCache(request.cache_dir)
     if igrf_path is None:
-        igrf_input = "igrf14coeffs.txt", acquire_igrf_source(cache, 14, offline=offline, timeout=timeout)
+        igrf_input = (
+            "igrf14coeffs.txt", acquire_igrf_source(cache, 14, offline=offline, timeout=timeout)
+        )
     else:
         igrf_input = _local_source(igrf_path, IGRF_MAX_BYTES, "igrf14-table-v1")
     igrf = parse_igrf(igrf_input[1].body, 14)
@@ -95,7 +124,7 @@ def derive_ta15(
                 raw_files.append((filename, record))
     else:
         for year in range(history_start.year, (end - STEP).year + 1):
-            filename, record = acquire_omni_hro(
+            filename, record = _acquire_omni_hro(
                 cache, omni_dataset, year, history_start, end, observations,
                 offline=offline, timeout=timeout,
             )
