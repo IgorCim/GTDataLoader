@@ -59,7 +59,7 @@ python -m gtdataloader validate --bundle "$bundle" --json
 | `catalog` | Параметры запроса не требуются | Поддерживаемые профили, ограничения и потребители |
 | `fetch` | Источник, версия или интервал, опциональный кэш | Проверенный bundle с исходником и подготовленными данными |
 | `convert` | Явный локальный файл или папка, параметры того же профиля | Проверенный bundle без запроса к сети |
-| `derive-ta15` | NASA OMNI 5-min ASCII, IGRF14, интервал и режим GSW | CSV с рассчитанными драйверами; с `--for-gt` также bundle T15B |
+| `derive-ta15` | `--omni-dataset` (`hro` или `hro2`) либо локальные OMNI ASCII и IGRF14, интервал и режим GSW | CSV с рассчитанными драйверами; с `--for-gt` также bundle T15B |
 | `inspect` | Bundle, при необходимости `--rows 0…1000` | Метаданные и первые строки или числовое представление поддержанного продукта |
 | `validate` | Bundle | Проверка путей, хешей, структуры числовых данных и согласованности метаданных |
 | `export` | Bundle и цель экспорта | Новый bundle с явным экспортом, например `gt`, `gt-legacy` или `gt-mat`, если профиль допускает цель |
@@ -100,7 +100,7 @@ python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coe
 | --- | --- | --- |
 | T89, T96 | `fetch --source omni --date 2023-10-15` | Часовые параметры OMNI. T89 — категория Kp; T96 — давление, Dst, (B_y), (B_z) в GSM |
 | T15B, готовый архив | `fetch --source ta15 --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z` | Готовые драйверы из авторского пятиминутного файла. Флаг интерполяции `2` допускается через `--allow-provider-interpolation` |
-| T15B, расчёт из OMNI | `derive-ta15 --omni … --igrf14 … --start … --end … --gsw-velocity … --b-index-frame gsw --for-gt` | Собственные `Pdyn`, (B_y), (B_z), B-index, скорость и наклон. Два явных режима GSW |
+| T15B, расчёт из OMNI | `derive-ta15 --omni-dataset hro --start … --end … --gsw-velocity … --b-index-frame gsw --for-gt` | Собственные `Pdyn`, (B_y), (B_z), B-index, скорость и наклон. Два явных режима GSW |
 | NRLMSIS | `fetch --source celestrak --date 2024-10-06 --strict-observed-window` | F10.7, F10.7a и семь значений Ap в каноническом формате и прежний драйверный выход. Нужен `[atmosphere]`; GT-пакет требует полного наблюдаемого 81-дневного окна |
 | IGRF 13 и 14 | `fetch --source igrf --generation 14` | Полный ряд NOAA со светской вариацией и снимки. Для геометрии магнитосферы есть отдельный полный `earth-reference` IGRF14 |
 | CHAOS 7.18 и 8.5 | `fetch --source chaos --model-version 8.5 --component core` | Компоненты `core` и `static` из SHC. Зависящий от времени core требует эпоху снимка |
@@ -113,58 +113,76 @@ python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coe
 
 ## TA15-B из пятиминутного OMNI
 
-Выберите два локальных файла: **полный стандартный 49-колоночный пятиминутный ASCII NASA OMNI HRO** и текстовую таблицу **NOAA IGRF14**. Подходят файлы HRO и HRO2 с документированной схемой колонок; фиксируйте, какую версию вы скачали. Пятиминутные записи маркированы началом интервала в UTC. Для первых вычислений нужны ещё 30 минут предыстории. При пересечении Нового года повторите `--omni` со вторым годовым файлом. [NASA HRO и формат колонок](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#4b) · [Файлы HRO](https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/) · [Описание HRO2](https://omniweb.gsfc.nasa.gov/form/omni_min_def.html) · [NOAA IGRF14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field)
+Выберите продукт NASA через `--omni-dataset`. Оба источника содержат пятиминутные измерения, усреднённые и перенесённые к головной ударной волне.
 
-Воспроизводимый рабочий час начинается **20 ноября 2026 года в 23:00 UTC**. Для него достаточно первых нужных 18 строк из годового файла OMNI, включая предысторию 22:30–23:00. Команды ниже рассчитаны на стандартный годовой ASCII длиной 34 374 240 байт с записью в 327 байт. При изменении структуры файла скачайте годовой ASCII целиком и передайте его через тот же `--omni`.
+| Значение | Файл, который скачивает Loader | Версия плазменных данных Wind/SWE |
+| --- | --- | --- |
+| `hro` | [Стандартный каталог NASA](https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/), `omni_5minYYYY.asc` | Wind/SWE KP после удаления выбросов |
+| `hro2` | [Каталог NASA `modified/`](https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/), `omni_5minYYYY.asc` | Окончательная версия Wind/SWE. В файле есть отношение плотностей альфа-частиц и протонов |
 
-```bash
-mkdir -p nasa ta15-gt
-curl --fail --location --silent --show-error --max-time 120 --max-filesize 5886 \
-  --range 30507138-30513023 -H 'Accept-Encoding: identity' -D nasa/omni.headers \
-  -o nasa/omni-window.asc \
-  https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2026.asc
-test "$(wc -c < nasa/omni-window.asc)" -eq 5886
-grep -i 'content-range: bytes 30507138-30513023/34374240' nasa/omni.headers
-curl --fail --location --silent --show-error --max-time 120 \
-  -o nasa/igrf14coeffs.txt https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt
-sha256sum nasa/omni-window.asc nasa/igrf14coeffs.txt
-```
+Loader получает нужные годовые файлы OMNI и таблицу NOAA IGRF14. Начало интервала включено, конец исключён. Для первого результата нужны ещё 30 минут предыстории. Если предыстория начинается в предыдущем году, Loader получает и этот год. HRO2 может выйти позже HRO, поэтому для каждого интервала отдельно проверяются покрытие и наличие физических отсчётов. [Описание HRO](https://omniweb.gsfc.nasa.gov/html/omni_min_data.html#4b) · [Описание HRO2](https://omniweb.gsfc.nasa.gov/form/omni_min_def.html) · [NOAA IGRF14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field)
 
-Выполните первую команду для одного режима или полный цикл для сравнения обоих. В каждом вызове `derive-ta15` четыре драйвера рассчитываются вместе. `--b-index-frame gsw` задаёт систему для B-index, использованную в проверенной цепочке до GT. Без `--for-gt` вы получите диагностический CSV. Для отдельного исследования B-index в GSM используйте `--b-index-frame gsm` в диагностическом режиме.
+### Автоматическая загрузка и расчёт
+
+В Ubuntu или WSL запустите пример на одном из двух продуктов. Для второго продукта измените `dataset` и повторите блок. Оба источника проверены за **15 октября 2023 года, 02:00–03:00 UTC**. Для стандартного HRO также проверен интервал **20 ноября 2026 года, 23:00–00:00 UTC**.
 
 ```bash
-start=2026-11-20T23:00:00Z
-end=2026-11-21T00:00:00Z
+dataset=hro  # Для каталога modified/ укажите hro2.
+start=2023-10-15T02:00:00Z
+end=2023-10-15T03:00:00Z
+ta15_run=$(mktemp -d)
 result_path() {
   python -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"][sys.argv[2]])' "$1" "$2"
 }
 
-for mode in as-provided restore-aberration; do
-  python -m gtdataloader derive-ta15 --omni nasa/omni-window.asc --igrf14 nasa/igrf14coeffs.txt \
-    --start "$start" --end "$end" --gsw-velocity "$mode" --b-index-frame gsw \
-    --for-gt --output-dir ./ta15-derived --json > "$mode.json"
-  bundle=$(result_path "$mode.json" bundle)
-  python -m gtdataloader prepare-gt --bundle "$bundle" --model T15B \
-    --output-dir ./ta15-gt --json > "gt-$mode.json"
-  python -m gtdataloader validate-gt --input "$(result_path "gt-$mode.json" gt_input_file)" --json
-done
+run_ta15() {
+  for mode in restore-aberration as-provided; do
+    python -m gtdataloader derive-ta15 --omni-dataset "$dataset" \
+      --start "$start" --end "$end" --gsw-velocity "$mode" --b-index-frame gsw \
+      --cache-dir "$ta15_run/cache" --timeout 180 --for-gt \
+      --output-dir "$ta15_run/derived" --json > "$ta15_run/derive-$mode.json" || return
+    bundle=$(result_path "$ta15_run/derive-$mode.json" bundle) || return
+    python -m gtdataloader prepare-gt --bundle "$bundle" --model T15B \
+      --output-dir "$ta15_run/gt" --json > "$ta15_run/gt-$mode.json" || return
+    python -m gtdataloader validate-gt \
+      --input "$(result_path "$ta15_run/gt-$mode.json" gt_input_file)" --json || return
+  done
+  printf '%s\n' "$ta15_run"
+}
+run_ta15
 ```
 
-В `drivers.csv` видны все четыре числа, фактически использованный вектор скорости и наклон, количества отсчётов, статус и исходное давление NASA. Манифест содержит выбранные режимы, SHA-256 сырья и порядок обработки. `--for-gt` дополнительно возвращает путь `bundle` к каноническому T15B. Неполная строка или выход за пределы GT даёт код `4`. Диагностический запуск позволяет увидеть конкретные причины в `status`. [Код преобразования](src/gtdataloader/converters/ta15_omni.py) · [Сборка источника для GT](src/gtdataloader/services/ta15_omni_bundle.py)
+`--gsw-velocity as-provided` оставляет `Vy` как в файле, а `restore-aberration` добавляет `+29,78 км/с` перед построением GSW. Оба режима доступны для обоих продуктов. `--b-index-frame gsw` нужен для передачи в GT. Без `--for-gt` команда выдаёт диагностический CSV, в том числе для отдельного исследования индекса в GSM.
 
-Тот же расчёт для выбранного режима можно сделать в PowerShell. Здесь NASA ASCII и NOAA IGRF14 уже лежат в `nasa`.
+После скачивания проверьте `result.omni_dataset`, `result.omni_sources` и `result.igrf14_source` в JSON. Там указаны URL, режим получения и SHA-256. В `result.csv` видны четыре драйвера, использованный вектор скорости, наклон и статус каждого окна. При `--for-gt` входные файлы скопированы в `raw/` исходного пакета с путём из `result.bundle`. Сетевой вариант принимает `--offline` для повторения из проверенного кэша. Без подходящего кэша возвращается код `3`. Неполное окно для GT возвращает код `4`, а диагностический CSV показывает причину.
+
+Эквивалент загрузки в PowerShell с уже установленным Loader.
 
 ```powershell
 $loader = '.\.venv\Scripts\python.exe'
-$mode = 'as-provided'  # Для второго режима укажите 'restore-aberration'.
-$json = & $loader -m gtdataloader derive-ta15 --omni .\nasa\omni-window.asc `
-    --igrf14 .\nasa\igrf14coeffs.txt --start '2026-11-20T23:00:00Z' --end '2026-11-21T00:00:00Z' `
-    --gsw-velocity $mode --b-index-frame gsw --for-gt --output-dir .\ta15-derived --json
-if ($LASTEXITCODE -ne 0) { throw $json }
+$dataset = 'hro2'  # Для основного каталога NASA укажите 'hro'.
+$mode = 'restore-aberration'  # Второй режим — 'as-provided'.
+$json = & $loader -m gtdataloader derive-ta15 --omni-dataset $dataset `
+    --start '2023-10-15T02:00:00Z' --end '2023-10-15T03:00:00Z' `
+    --gsw-velocity $mode --b-index-frame gsw --timeout 180 --for-gt `
+    --output-dir ".\ta15-$dataset" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
 $derived = ($json | ConvertFrom-Json).result
+$derived.omni_sources | Format-List name, mode, final_url, size, sha256
 Import-Csv -LiteralPath $derived.csv | Select-Object -First 3
-& $loader -m gtdataloader prepare-gt --bundle $derived.bundle --model T15B --output-dir .\ta15-gt --json
 ```
+
+### Расчёт из локальных файлов
+
+Если NASA ASCII и IGRF14 уже скачаны, передайте их через `--omni` и `--igrf14`. Подходят 49-колоночные пятиминутные HRO и HRO2. При пересечении границы года повторите `--omni` для следующего годового файла. Передавайте файлы одного продукта и включите 30 минут предыстории.
+
+```bash
+python -m gtdataloader derive-ta15 --omni nasa/omni-window.asc --igrf14 nasa/igrf14coeffs.txt \
+  --start 2026-11-20T23:00:00Z --end 2026-11-21T00:00:00Z \
+  --gsw-velocity as-provided --b-index-frame gsw --for-gt --output-dir ./ta15-derived --json
+```
+
+[Код преобразования](src/gtdataloader/converters/ta15_omni.py) · [Сборка пакета для GT](src/gtdataloader/services/ta15_omni_bundle.py) · [Ручная приёмка обоих продуктов](testing.md#живой-прогон-ta15-b)
 
 ## Физика преобразования
 
@@ -249,17 +267,21 @@ $$
 
 `prepare-gt` связывает роль, модель, систему координат, временное покрытие и числовой `input.npz` с сохранённой копией исходного bundle. Серии драйверов выбираются по содержащему времени интервалу. Для T15B запись с меткой `23:05` действует от `23:05:00` до `23:10:00` UTC без правой границы. На конце последней записи целого пакета GT возвращает ошибку, а состояние уже загруженной модели сохраняется.
 
-Подготовьте два входа IGRF14 из того же файла, который использовали у `derive-ta15`. Полный `earth-reference` нужен для геометрии Земли и магнитосферы, снимок на дату используется как внутреннее поле Gauss.
+Подготовьте два входа GT из того же IGRF14, который использован в `derive-ta15`. Полный `earth-reference` задаёт геометрию магнитосферы, снимок на заданное время используется как внутреннее поле Gauss.
+
+Если данные получены через `--omni-dataset`, возьмите тот же IGRF14 из кэша примера выше.
 
 ```bash
-python -m gtdataloader convert --source igrf --generation 14 --input nasa/igrf14coeffs.txt \
-  --output-dir ./coeffs --json > igrf.json
-igrf=$(result_path igrf.json bundle)
+python -m gtdataloader fetch --source igrf --generation 14 --offline \
+  --cache-dir "$ta15_run/cache" --output-dir "$ta15_run/coeffs" --json > "$ta15_run/igrf.json"
+igrf=$(result_path "$ta15_run/igrf.json" bundle)
 python -m gtdataloader prepare-gt --bundle "$igrf" --purpose earth-reference \
-  --output-dir ./ta15-gt --json > reference.json
+  --output-dir "$ta15_run/gt" --json > "$ta15_run/reference.json"
 python -m gtdataloader prepare-gt --bundle "$igrf" --at "$start" \
-  --output-dir ./ta15-gt --json > igrf-field.json
+  --output-dir "$ta15_run/gt" --json > "$ta15_run/igrf-field.json"
 ```
+
+Для локального варианта получите набор коэффициентов командой `convert --source igrf --generation 14 --input nasa/igrf14coeffs.txt` и используйте пути из её результата в тех же двух командах `prepare-gt`.
 
 Установите [companion GT](integrations/gtsimulation/README.md) в отдельное окружение и укажите пути к нужным `gt_input_file`. Следующий пример Python строит поле для одного режима.
 
@@ -267,7 +289,7 @@ python -m gtdataloader prepare-gt --bundle "$igrf" --at "$start" \
 from datetime import datetime
 from gtsimulation.magnetic_field.magnetosphere import Gauss, Tsyganenko
 
-date = datetime(2026, 11, 20, 23)  # GT трактует naive datetime как UTC
+date = datetime(2023, 10, 15, 2)  # GT трактует naive datetime как UTC
 external = Tsyganenko(date, "15B", input_file="path/to/t15b/gt-input.json",
                      reference_file="path/to/earth-reference/gt-input.json")
 internal = Gauss(date, "IGRF", "core", 14,
