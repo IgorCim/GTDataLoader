@@ -1,6 +1,6 @@
 """Write OMNI-derived inputs through the existing T15B bundle protocol."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -34,34 +34,40 @@ def add_simulation_row(arrays, index, row):
 
 
 def create_simulation_bundle(output_dir, arrays, omni_files, igrf_file, processing):
-    retrieved_at = datetime.now(timezone.utc).isoformat()
     input_files = [
-        (f"raw/omni-{index:02d}/{source['name']}", "omni-hro-5min-ascii-v1", path, body, source)
-        for index, (path, body, source) in enumerate(omni_files, 1)
+        (f"raw/omni-{index:02d}/{filename}", record)
+        for index, (filename, record) in enumerate(omni_files, 1)
     ]
-    igrf_path, igrf_body, igrf_source = igrf_file
-    input_files.append(("raw/igrf14coeffs.txt", "igrf14-table-v1", igrf_path, igrf_body, igrf_source))
+    input_files.append(("raw/igrf14coeffs.txt", igrf_file[1]))
     declarations = []
     provenance = []
-    for location, version, path, body, source in input_files:
-        declarations.append(BundleFile(location, body, "raw", "raw-bytes-v1"))
+    for location, record in input_files:
+        declarations.append(BundleFile(location, record.body, "raw", "raw-bytes-v1"))
         provenance.append(dict(
             path=location,
-            request_url=None,
-            final_url=path.absolute().as_uri(),
-            retrieved_at=retrieved_at,
-            mode="local_import",
-            version=version,
-            sha256=source["sha256"],
-            size=source["size"],
+            request_url=record.url,
+            final_url=record.final_url,
+            retrieved_at=record.retrieved_at,
+            mode=record.mode,
+            version=record.version,
+            sha256=record.sha256,
+            size=record.size,
         ))
+        if record.coverage:
+            provenance[-1]["coverage"] = record.coverage
+    modes = {entry["mode"] for entry in provenance}
+    mode = next(mode for mode in ("network", "validated_cache", "offline_replay", "local_import") if mode in modes)
+    retrieved_at = min(
+        (entry["retrieved_at"] for entry in provenance), key=datetime.fromisoformat
+    )
     declarations.append(
         BundleFile("canonical/drivers.npz", npz_bytes(arrays), "canonical", "drivers-ta15-v1")
     )
     span = {key: processing[key] for key in ("start", "end_exclusive")}
     metadata = bundle_metadata(
-        mode="local_import",
+        mode=mode,
         retrieved_at=retrieved_at,
+        request_url=provenance[0]["request_url"],
         final_url=provenance[0]["final_url"],
         release="ta15-from-omni-v1",
         model="t15b",
@@ -89,6 +95,8 @@ def create_simulation_bundle(output_dir, arrays, omni_files, igrf_file, processi
             )},
         ),
     }]
+    if "omni_dataset" in processing:
+        metadata["processing"][0]["request"]["omni_dataset"] = processing["omni_dataset"]
     metadata["quality"] = [{
         "source_records": provenance,
         "conversion_quality": {
@@ -98,5 +106,5 @@ def create_simulation_bundle(output_dir, arrays, omni_files, igrf_file, processi
     }]
     metadata["references"]["publication"] = "https://geo.phys.spbu.ru/~tsyganenko/TA15_Model_description.pdf"
     metadata["gt_profile"]["profile"] = "gtsimulation-0.4.1-driver-file-shapes"
-    metadata["gt_profile"]["limitations"].append("T15B drivers derived from local OMNI input with explicit velocity convention")
+    metadata["gt_profile"]["limitations"].append("T15B drivers derived from OMNI input with explicit velocity convention")
     return Path(create_bundle(output_dir, declarations, metadata)["bundle"])

@@ -62,11 +62,16 @@ def parser():
     sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sub.add_argument("--input", required=True)
     sub = commands.add_parser(
-        "derive-ta15", help="Compare experimental TA15-B drivers from local NASA OMNI ASCII"
+        "derive-ta15", help="Compute TA15-B drivers from NASA's five-minute OMNI"
     )
     sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
-    sub.add_argument("--omni", required=True, action="append", help="Standard OMNIWeb 5-min ASCII")
-    sub.add_argument("--igrf14", required=True, help="NOAA IGRF14 coefficient text")
+    omni = sub.add_mutually_exclusive_group(required=True)
+    omni.add_argument("--omni", action="append", help="Local OMNIWeb 5-min ASCII; repeat for more files")
+    omni.add_argument("--omni-dataset", choices=["hro", "hro2"], help="Download a NASA product; hro2 uses modified/")
+    sub.add_argument("--igrf14", help="Local NOAA IGRF14 text; downloaded if omitted in dataset mode")
+    sub.add_argument("--cache-dir", help="Verified source cache for dataset mode")
+    sub.add_argument("--offline", action="store_true", help="Use only verified downloads from the cache")
+    sub.add_argument("--timeout", type=float, help="Download timeout per source in seconds (default: 120)")
     sub.add_argument("--start", required=True, help="UTC inclusive five-minute timestamp")
     sub.add_argument("--end", required=True, help="UTC exclusive five-minute timestamp")
     sub.add_argument("--gsw-velocity", required=True, choices=["as-provided", "restore-aberration"])
@@ -418,6 +423,14 @@ def main(argv=None):
         elif operation == "derive-ta15":
             from gtdataloader.services.ta15_omni import derive_ta15
 
+            if args.omni is not None:
+                if args.igrf14 is None:
+                    raise RequestError("Local OMNI input requires --igrf14")
+                if args.cache_dir is not None or args.offline or args.timeout is not None:
+                    raise RequestError("Cache and download options require --omni-dataset")
+            else:
+                action = "Replaying" if args.offline else "Acquiring"
+                print(f"{action} NASA OMNI {args.omni_dataset.upper()} 5-min inputs", file=sys.stderr)
             result = derive_ta15(
                 args.omni,
                 args.igrf14,
@@ -427,6 +440,10 @@ def main(argv=None):
                 args.b_index_frame,
                 args.output_dir,
                 for_gt=args.for_gt,
+                omni_dataset=args.omni_dataset,
+                cache_dir=args.cache_dir,
+                offline=args.offline,
+                timeout=120 if args.timeout is None else args.timeout,
             )
         elif operation == "generate":
             request = api.JF12Request(

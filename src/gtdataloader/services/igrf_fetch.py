@@ -16,6 +16,27 @@ from gtdataloader.validation.bundle import bounded_bytes
 from gtdataloader.validation.gauss import validate_igrf_arrays
 
 
+def verify_igrf_source(body, generation):
+    arrays = parse_igrf(body, generation)
+    validate_igrf_arrays(arrays)
+    return {
+        "generation": generation,
+        "validity_decimal_year_closed": [1900.0, float(arrays["sv_interval"][1])],
+        "coefficient_count": 195,
+    }
+
+
+def acquire_igrf_source(cache, generation, *, offline, timeout):
+    return cache.acquire(
+        URLS[generation],
+        f"igrf{generation}-table-v1",
+        verifier=lambda body: verify_igrf_source(body, generation),
+        offline=offline,
+        timeout=timeout,
+        max_bytes=IGRF_MAX_BYTES,
+    )
+
+
 def fetch_igrf(request, *, cache=None):
     request = normalize_igrf(request)
     generation = request.generation
@@ -23,21 +44,12 @@ def fetch_igrf(request, *, cache=None):
     filename = f"igrf{generation}coeffs.txt"
     version = f"igrf{generation}-table-v1"
 
-    def verify(body):
-        arrays = parse_igrf(body, generation)
-        validate_igrf_arrays(arrays)
-        return {
-            "generation": generation,
-            "validity_decimal_year_closed": [1900.0, float(arrays["sv_interval"][1])],
-            "coefficient_count": 195,
-        }
-
     if request.input_file is not None:
         path = request.input_file
         if not path.is_file():
             raise SourceUnavailable("Missing explicit IGRF source: " + str(path))
         body = bounded_bytes(path, IGRF_MAX_BYTES)
-        coverage = verify(body)
+        coverage = verify_igrf_source(body, generation)
         record = SourceRecord(
             body,
             url,
@@ -51,13 +63,8 @@ def fetch_igrf(request, *, cache=None):
         )
     else:
         cache = SourceCache(request.cache_dir) if cache is None else cache
-        record = cache.acquire(
-            url,
-            version,
-            verifier=verify,
-            offline=request.offline,
-            timeout=request.timeout,
-            max_bytes=IGRF_MAX_BYTES,
+        record = acquire_igrf_source(
+            cache, generation, offline=request.offline, timeout=request.timeout
         )
     arrays = parse_igrf(record.body, generation)
     metadata = bundle_metadata(

@@ -32,7 +32,7 @@ def _number(text, fill):
     return math.nan if value == fill else value
 
 
-def read_hro(body, label, start, end, rows):
+def read_hro(body, label, start, end, rows, *, expected_year=None):
     """Collect requested rows, rejecting duplicates within the analysis window."""
     for line_number, line in enumerate(body.splitlines(), 1):
         columns = line.split()
@@ -42,6 +42,8 @@ def read_hro(body, label, start, end, rows):
             if len(columns) != 49:
                 raise ValueError("expected 49 columns of standard OMNIWeb 5-min ASCII")
             year, day, hour, minute = map(int, columns[:4])
+            if expected_year is not None and year != expected_year:
+                raise ValueError(f"record year {year} does not match source year {expected_year}")
             if not (
                 1 <= day <= 366 and 0 <= hour < 24 and 0 <= minute < 60 and minute % 5 == 0
             ):

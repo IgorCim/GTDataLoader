@@ -17,7 +17,7 @@
   ],
   "expected_counts": {
     "legacy": 190,
-    "unit": 324,
+    "unit": 337,
     "integration": 3
   }
 }

@@ -1108,7 +1108,7 @@
     },
     {
       "path": "src/gtdataloader/cli_commands.py",
-      "sha256": "757fce969e0b27cc8f1882d110ce7c3ee43ff21e46a90d13a77e1011470982c1",
+      "sha256": "365fa1c9f45ada510cebf6de3968e130ebc1168240f10f2c8a8d9eb9c56e9fc3",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -1648,7 +1648,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "f236459ba2990520d6a3fcd878f971681fb573c15f345ba959238ccd8c9db681"
+      "sha256": "6be84d2104cc144dac79f1ada4bf9fb37331e2ad86e28785a155df1c76ec96f2"
     },
     {
       "path": "src/gtdataloader/parsers/planetary.py",
@@ -1868,7 +1868,7 @@
     },
     {
       "path": "src/gtdataloader/services/igrf_fetch.py",
-      "sha256": "2f687f0c14817880a7f09ae59bf284dc8b522f949f22929d714a07085fad19f0",
+      "sha256": "e9419121e79208f125e420ed76ae04c5c29b9316be67261ea05bb2d6dffcb212",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2020,7 +2020,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "d1f34730b28a663e221226ba4ee8ac32ae89d1b74fd8b833364d0387dd5ea4ad"
+      "sha256": "b18581c9ded32210353e16a8ca75b543b19086b66247cf3df142dec75735ad94"
     },
     {
       "path": "src/gtdataloader/services/ta15_omni_bundle.py",
@@ -2032,7 +2032,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "951f71d2416ff08448eb95cc432e1eb9629961c92e0a0a34829bfce1d7eee59c"
+      "sha256": "fe65746b94ebcb6ccb1c7aa88bc6e62c80a6f1d6ffa7e0a55d18f4f131203693"
     },
     {
       "path": "src/gtdataloader/shc_encoding.py",
@@ -2097,6 +2097,18 @@
     {
       "path": "src/gtdataloader/sources/omni.py",
       "sha256": "a03ffcc5ca6329fcf654b28e80abd4184a001a1ea5abe0a3a4689f3fde7ac429",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "src/gtdataloader/sources/omni_hro.py",
+      "sha256": "4ec9b96f88451911bbab8c4bc2c80ef1cc83c89badbde3855ed8714d12ac843a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2408,7 +2420,7 @@
     },
     {
       "path": "tests/core-profile.json",
-      "sha256": "ecc2dabe6f5e27ad1e8af3af8a972991c7903d243dafab0203ddf021b223ba83",
+      "sha256": "cd985baa08ee80cd38cd4eb202fdf00d60eca933350c45152521ca17d8d8dc7a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -2840,7 +2852,7 @@
     },
     {
       "path": "tests/suite-counts.json",
-      "sha256": "ded965b7df4aab831fc23c4451e90e2e641daf6faba16cb1e785d72d295a50ac",
+      "sha256": "886a2430803b7b499175db21c9f75566d93f5d3c8dea717c0a970c3f3b2f9103",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3172,7 +3184,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "5fa72481b35c99d1f137e142e137a9199d2054659d14b967c510fad250c84730"
+      "sha256": "aa7f58cc41a38fb153e222d4f6f09afe74f0c77e3be358f226d24832f13e9d38"
     },
     {
       "path": "tests/unit/test_weather_source.py",
