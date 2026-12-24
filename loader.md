@@ -99,6 +99,7 @@ python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coe
 | Вход | Как запросить | Что получает потребитель |
 | --- | --- | --- |
 | T89, T96 | `fetch --source omni --date 2023-10-15` | Часовые параметры OMNI. T89 — категория Kp; T96 — давление, Dst, (B_y), (B_z) в GSM |
+| T96, HRO/HRO2 | `fetch --source omni --model t96 --omni-dataset hro --start … --end …` | Пятиминутные давление и поле GSM из выбранного HRO/HRO2; Dst из ближайшей часовой метки OMNI2, при равенстве ранней. [Правило, команды и GT](docs/t96-hro.md) |
 | T15B, готовый архив | `fetch --source ta15 --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z` | Готовые драйверы из авторского пятиминутного файла. Флаг интерполяции `2` допускается через `--allow-provider-interpolation` |
 | T15B, расчёт из OMNI | `derive-ta15 --omni-dataset hro --start … --end … --gsw-velocity … --b-index-frame gsw --for-gt` | Собственные `Pdyn`, (B_y), (B_z), B-index, скорость и наклон. Два явных режима GSW |
 | NRLMSIS | `fetch --source celestrak --date 2024-10-06 --strict-observed-window` | F10.7, F10.7a и семь значений Ap в каноническом формате и прежний драйверный выход. Нужен `[atmosphere]`; GT-пакет требует полного наблюдаемого 81-дневного окна |

@@ -62,6 +62,8 @@ def validate_gt_input(filename):
                 scope="complete original bundle validation, exact canonical bytes and public GT driver protocol",
                 gt_compatible=True,
                 requires_gt_external_input_protocol=1,
+                **({"requires_gt_companion": "0.4.1+gtdl.2"}
+                   if package.manifest["payload"]["schema"] == "drivers-t96-hro-v1" else {}),
             )
         identity, dynamic, anchor = _identity(source)
         family = package.manifest["identity"]["family"]

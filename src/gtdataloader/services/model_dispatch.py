@@ -7,6 +7,7 @@ from gtdataloader.mio_requests import MIORequest
 from gtdataloader.services.mio_fetch import fetch_mio
 from gtdataloader.services.mio_results import mio_content, export_mio, inspect_mio
 from gtdataloader.errors import RequestError
+from gtdataloader.t96_requests import T96HRORequest
 from gtdataloader.gauss_requests import IGRFRequest
 from gtdataloader.chaos_requests import CHAOSRequest
 from gtdataloader.planetary_requests import PlanetaryRequest
@@ -49,6 +50,9 @@ from gtdataloader.validation.bundle import inspect as inspect_metadata
 
 
 def fetch(request, *, cache=None):
+    if isinstance(request, T96HRORequest):
+        from gtdataloader.services.t96_hro import fetch_t96_hro
+        return fetch_t96_hro(request, cache=cache)
     if isinstance(request, JF12Request):
         raise RequestError("JF12 requires explicit generate; fetch never launches a random grid")
     if isinstance(request, MIORequest):
@@ -67,6 +71,11 @@ def fetch(request, *, cache=None):
 
 
 def convert(request, input_path):
+    if isinstance(request, T96HRORequest):
+        if request.input_dir is not None or request.offline:
+            raise RequestError("convert receives its explicit input directory separately")
+        from gtdataloader.services.t96_hro import fetch_t96_hro
+        return fetch_t96_hro(replace(request, input_dir=input_path))
     if isinstance(request, JF12Request):
         raise RequestError(
             "Arbitrary incoming JF12 files are not a declared profile; use generate or verified bundle replay"

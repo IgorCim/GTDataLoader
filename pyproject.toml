@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gtdataloader"
-version = "0.11.1"
+version = "0.12.0.dev1"
 description = "Standalone preparation of documented external inputs for GTsimulation"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

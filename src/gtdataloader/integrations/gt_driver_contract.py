@@ -12,6 +12,12 @@ PROFILES = {
 }
 
 
+def driver_profile(model, schema=None):
+    if model == "T96" and schema == "drivers-t96-hro-v1":
+        return schema, "GSM", 300
+    return PROFILES[model]
+
+
 def driver_identity(model):
     require(type(model) is str and model in PROFILES, "Unsupported external driver model")
     return dict(
@@ -50,7 +56,7 @@ def driver_time(arrays, step):
 def checked_drivers(package, model):
     """Check the complete time series and its exact original canonical binding."""
     require(package.manifest["identity"] == driver_identity(model), "Driver identity mismatch")
-    schema, frame, step = PROFILES[model]
+    schema, frame, step = driver_profile(model, package.manifest["payload"]["schema"])
     require(package.manifest["payload"]["schema"] == schema, "Wrong canonical driver schema")
     candidates = [
         x
@@ -72,8 +78,12 @@ def checked_drivers(package, model):
         "Model was not prepared in source bundle",
     )
     expected_source = {"T89": "omni", "T96": "omni", "T15B": "ta15", "NRLMSIS": "celestrak"}[model]
+    hro = schema == "drivers-t96-hro-v1"
+    if hro:
+        expected_source = "omni-hro"
     require(requests[0]["source"] == expected_source, "Wrong driver source")
     coordinates = {
+        "omni-hro": "GSM",
         "omni": "GSM",
         "ta15": "GSW (IMF and tilt); GSE (velocity)",
         "celestrak": "not_applicable",
@@ -84,7 +94,9 @@ def checked_drivers(package, model):
     )
     a = package.arrays
     fields = {"date": ("M8[s]", None)}
-    if model in {"T89", "T96"}:
+    if hro:
+        fields.update(t96=("f8", 4), t96_valid=("?", 4), dst_time=("M8[s]", None))
+    elif model in {"T89", "T96"}:
         fields.update(t89=("i1", None), t89_valid=("?", None), t96=("f8", 4), t96_valid=("?", 4))
     elif model == "T15B":
         fields.update(
@@ -125,6 +137,11 @@ def checked_drivers(package, model):
         "Invalid driver time grid",
     )
     require(package.manifest["time"] == driver_time(a, step), "Incorrect half-open time coverage")
+    if hro:
+        from .gt_t96_hro import check_series, check_metadata, check_sources
+        check_series(a, require)
+        check_metadata(requests[0], package.source_manifest["science"], require)
+        check_sources(a, requests[0], package.source_manifest, require)
     if model == "T89":
         require(
             np.all(a["t89_valid"]) and np.all((a["t89"] >= 1) & (a["t89"] <= 7)),

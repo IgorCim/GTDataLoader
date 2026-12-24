@@ -56,7 +56,7 @@ def describe(bundle):
                 "gt_input_file": str(exported) if exported.is_file() else None,
             }
         )
-    return {
+    result = {
         **{k: v for k, v in checked.items() if k != "metadata"},
         "source": request["source"],
         "products": products,
@@ -64,6 +64,10 @@ def describe(bundle):
         "limitations": checked["metadata"]["gt_profile"]["limitations"],
         "source_records": checked["metadata"]["quality"][0]["source_records"],
     }
+    if request["source"] == "omni-hro":
+        result.update(omni_dataset=request["dataset"], dst_policy=request["dst_policy"],
+                      requires_gt_companion="0.4.1+gtdl.2")
+    return result
 
 
 def _json_value(value):
@@ -117,7 +121,7 @@ def select_inputs(bundle, model, at):
     except (ValueError, TypeError) as exc:
         raise RequestError("Invalid selection timestamp") from exc
     dates = arrays["date"]
-    step = np.timedelta64(5, "m") if request["source"] == "ta15" else np.timedelta64(1, "h")
+    step = np.timedelta64(5, "m") if request["source"] in {"ta15", "omni-hro"} else np.timedelta64(1, "h")
     if value < dates[0] or value >= dates[-1] + step:
         raise DriverDataError("Timestamp outside bundle coverage")
     index = int(np.searchsorted(dates, value, side="right") - 1)
@@ -134,6 +138,8 @@ def select_inputs(bundle, model, at):
         ],
         "nrlmsis": ["f107", "f107a", "ap", "center81_observed_window_verified"],
     }[model]
+    if request["source"] == "omni-hro":
+        keys = [*keys, "dst_time"]
     return {
         "model": model,
         "date": _json_value(dates[index]),
@@ -166,6 +172,8 @@ def export(bundle, output_dir, *, target="gt"):
     if content is None:
         raise DriverDataError("Export requires a supported canonical driver bundle")
     request, arrays, _ = content
+    if request["source"] == "omni-hro":
+        raise RequestError("Five-minute T96 requires prepare-gt; legacy hourly export is not supported")
     manifest = checked["metadata"]
     root = Path(checked["bundle"])
     declarations = [

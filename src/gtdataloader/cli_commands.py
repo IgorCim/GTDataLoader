@@ -122,7 +122,7 @@ def parser():
             required=True,
         )
         sub.add_argument(
-            "--model", action="append", help="Repeat to select models; OMNI default is T89 and T96"
+            "--model", action="append", help="Repeat to select models; hourly OMNI2 defaults to T89 and T96; HRO/HRO2 supports T96 only"
         )
         sub.add_argument(
             "--generation", choices=["13", "14"], help="Required exact IGRF generation"
@@ -143,6 +143,8 @@ def parser():
         sub.add_argument("--allow-provider-interpolation", action="store_true")
         sub.add_argument("--strict-observed-window", action="store_true")
         sub.add_argument("--dataset", choices=["auto", "all", "recent"], default="auto")
+        sub.add_argument("--omni-dataset", choices=["omni2", "hro", "hro2"],
+                         help="OMNI inputs: hourly omni2 (default), or five-minute hro/hro2 for T96 only; Dst comes from OMNI2")
         sub.add_argument("--timeout", type=float, default=30)
         if name == "fetch":
             sub.add_argument("--cache-dir")
@@ -172,6 +174,23 @@ def parser():
 
 
 def _request(args):
+    if args.omni_dataset is not None and args.source != "omni":
+        raise RequestError("--omni-dataset applies to --source omni only")
+    if args.omni_dataset in {"hro", "hro2"}:
+        from gtdataloader.t96_requests import T96HRORequest
+        if (args.model is not None and [m.lower() for m in args.model] not in [["t96"], ["96"]]) or (
+            args.generation is not None or args.model_version is not None or args.component is not None
+            or args.allow_provider_interpolation or args.strict_observed_window or args.dataset != "auto"
+        ):
+            raise RequestError("HRO/HRO2 preparation supports T96 only; no other model/driver options")
+        if args.command == "convert" and args.format == "gt-npy":
+            raise RequestError("Five-minute T96 uses prepare-gt; the old hourly gt-npy format is not supported")
+        return T96HRORequest(
+            dataset=args.omni_dataset, start=args.start, end=args.end, date=args.date,
+            output_dir=args.output_dir, cache_dir=getattr(args, "cache_dir", None),
+            input_dir=getattr(args, "input_dir", None), offline=getattr(args, "offline", False),
+            timeout=args.timeout,
+        )
     if args.source == "difi" or (args.source == "cm6" and args.component == "ionosphere"):
         from gtdataloader.mio_requests import MIORequest, normalize_mio
         from gtdataloader.mio_profiles import profile_for

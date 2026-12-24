@@ -1,8 +1,9 @@
 {
   "passed": true,
   "profile": "full",
-  "date": "2026-12-22",
-  "source_fingerprint": "56f712d33c6c13332a95504a23a3ca190da712b17092d0fdfbe76034063116af",
+  "date": "2026-12-24",
+  "loader_version": "0.12.0.dev1",
+  "source_fingerprint": "89f1e091d39e2c154b67a721d43c182f820e2d439b1c4f8fe7a3cdbb25260845",
   "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
   "results": {
     "source": {
@@ -13,7 +14,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1757,
+        "tests": 1819,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -33,7 +34,7 @@
         "skipped": 0
       },
       "unit": {
-        "tests": 1757,
+        "tests": 1819,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -47,32 +48,77 @@
     }
   },
   "scientific_data_distributed": false,
-  "scope": "Full source and installed wheel regressions in Ubuntu WSL CPython 3.12.10 with the SHA-verified private corpus; cold network OMNI HRO/HRO2 and NOAA IGRF14 through companion GT, including manual PowerShell/WSL acceptance.",
+  "scope": "Full source and exact installed wheel regressions; preserved GT fields/defaults/trajectories and QA; new T96 HRO/HRO2 local imports of SHA-verified prior NASA downloads, GT handoffs, fields and independent trajectories. Fresh network is recorded separately and is not certified by this controlled PASS.",
   "core_counts": {
     "legacy": 190,
-    "unit": 337,
+    "unit": 399,
     "integration": 3
   },
-  "ta15_live_gt": {
-    "companion_version": "0.4.1+gtdl.1",
-    "date_utc": "2026-11-20T23:00:00Z",
-    "rows_per_mode": 12,
-    "trajectory_points_per_mode": 501,
-    "relative_energy_drift_max": 4.121147867408581e-15,
-    "external_field_difference_nT": 0.14658092462966466,
-    "final_position_difference_m": 0.20333959067669063,
-    "half_open_end_refused_both_modes": true,
-    "report_sha256": "091f5ad411ff64a9dc32c5c290a308020ed7fd564d2acc75465631ae63ed2bde"
+  "t96_hro": {
+    "companion_version": "0.4.1+gtdl.2",
+    "dst_policy": "nearest-hour-tie-earlier-v1",
+    "rows_per_dataset": 12,
+    "new_unit_tests": 62,
+    "acquisition": "local_import_of_verified_prior_NASA_downloads",
+    "independent_field_points": 168,
+    "trajectory_points_per_dataset": 501,
+    "fields_and_trajectories": "PASS",
+    "old_GT_unknown_schema_refusals": 2,
+    "numpy_only_producer": "PASS",
+    "original_files_unchanged": 4992
+  },
+  "fresh_network": {
+    "status": "INCOMPLETE_TLS",
+    "attempted": true,
+    "passed": false,
+    "report_sha256": "95e4309060735f4809b207879e13cd0c72b4968585fc76e43beff7c52db48e42",
+    "datasets": [
+      {
+        "dataset": "hro",
+        "passed": false,
+        "errors": [
+          {
+            "kind": "TransportError",
+            "message": "HTTP retrieval failed"
+          },
+          {
+            "kind": "URLError",
+            "message": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+          }
+        ]
+      },
+      {
+        "dataset": "hro2",
+        "passed": false,
+        "errors": [
+          {
+            "kind": "TransportError",
+            "message": "HTTP retrieval failed"
+          },
+          {
+            "kind": "URLError",
+            "message": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+          }
+        ]
+      }
+    ],
+    "reason": "Both current NASA HRO/HRO2 requests failed during TLS in a separate cold-cache run; stock urllib also failed before parsing. No fallback was counted as network success."
   },
   "local_evidence": {
-    "source/summary.json": "75b18f93743ea495fd3553dfdc64ef3bb185f1340352239b2bb6a017dcc01b65",
-    "wheel/summary.json": "fc6641ce26c48957f6af58428c2997b26bf45c7877029244414f7708dcd8e5ba"
+    "summary.json": "f5b5ad598ef7b4c65579857386e860919d386c458f64536425de891623087acb",
+    "controlled-GT.json": "3ef8eeafafdf63b0ad3192df3520fc70b49615787e39b03cfd677717d454cf45",
+    "t96-summary.json": "e67bb991d139ee33db7d7f5b9a483446041685575c34daaf2e9b324161fd0567",
+    "t96-physics-summary.json": "2b080f1574f29fd713a6c5bff203f695138fb55bc299136fccc2e0f9fd73d890",
+    "t96-ports-summary.json": "6f55d566b330c18f83f51613ce66139b7211dcd1f1fce765968cbffcbee1bc3a",
+    "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02",
+    "full-source/summary.json": "a2b98b9fc9b72c24be08562192d196af352e5815a9b8a762f77132e34d90fa62",
+    "full-wheel/summary.json": "82fc3a0030435d2b8dc8fda41c553de4b3e502ea6ad518a2472639348fac2073"
   },
-  "previous_http_acceptance": {
+  "previous_acceptance": {
     "passed": true,
     "profile": "full",
-    "date": "2026-12-14",
-    "source_fingerprint": "cca74227823c72d2d649f67bf6f430e1b5d3bf05acc43cab1739eee10e6a0a80",
+    "date": "2026-12-22",
+    "source_fingerprint": "56f712d33c6c13332a95504a23a3ca190da712b17092d0fdfbe76034063116af",
     "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
     "results": {
       "source": {
@@ -83,7 +129,7 @@
           "skipped": 0
         },
         "unit": {
-          "tests": 1727,
+          "tests": 1757,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -103,7 +149,7 @@
           "skipped": 0
         },
         "unit": {
-          "tests": 1727,
+          "tests": 1757,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -117,145 +163,216 @@
       }
     },
     "scientific_data_distributed": false,
-    "scope": "Fresh full source/wheel regressions of shared standard HTTP response deadline: status, headers, body, chunk framing and remaining TLS budget. No new empirical model validation or GT changes.",
+    "scope": "Full source and installed wheel regressions in Ubuntu WSL CPython 3.12.10 with the SHA-verified private corpus; cold network OMNI HRO/HRO2 and NOAA IGRF14 through companion GT, including manual PowerShell/WSL acceptance.",
     "core_counts": {
       "legacy": 190,
-      "unit": 307,
+      "unit": 337,
       "integration": 3
     },
-    "HTTP_deadline": {
-      "status": "QA-001_VERIFIED_FIX",
-      "new_regressions": 20,
-      "unchanged_external_QA_per_mode": 54,
-      "native_windows": {
-        "deadline": {
-          "tests": 20,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        },
-        "io": {
-          "tests": 3,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        }
-      },
-      "body_only_checkpoint": "d17427289afc6c09aca6ba2bdbb86689a957cb55",
-      "body_only_checkpoint_final": false,
-      "additional_header_TLS_failures_on_checkpoint": 5
+    "ta15_live_gt": {
+      "companion_version": "0.4.1+gtdl.1",
+      "date_utc": "2026-11-20T23:00:00Z",
+      "rows_per_mode": 12,
+      "trajectory_points_per_mode": 501,
+      "relative_energy_drift_max": 4.121147867408581e-15,
+      "external_field_difference_nT": 0.14658092462966466,
+      "final_position_difference_m": 0.20333959067669063,
+      "half_open_end_refused_both_modes": true,
+      "report_sha256": "091f5ad411ff64a9dc32c5c290a308020ed7fd564d2acc75465631ae63ed2bde"
     },
-    "previous_GT_acceptance": {
-      "date": "2026-12-13",
-      "report_sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
-      "companion": {
-        "commit": "e8717377337d26e9e1700cfc098970fb1b7383d5",
-        "version": "0.4.1+gtdl.1",
-        "patch_sha256": "e946342ba0f5657b6b03046251e688ba9ea07a330ab2c2cd8e0ec399023d0eed",
-        "contracts_per_mode": 48,
-        "original_defaults_per_mode": 23,
-        "original_tracks_bit_exact": true,
-        "independent_trajectories": 7,
-        "public_handoff": "PASS"
-      },
-      "fresh_run": false
-    },
-    "originals": {
-      "passed": true,
-      "files": 4992,
-      "archives": 3,
-      "git_bundle_and_shallow_metadata": true,
-      "originals": [
-        {
-          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-dev",
-          "files": 4717,
-          "unchanged": true
-        },
-        {
-          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-work",
-          "files": 256,
-          "unchanged": true
-        },
-        {
-          "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon",
-          "files": 19,
-          "unchanged": true
-        }
-      ]
-    },
-    "limits": "System DNS/uninterruptible OS calls and arbitrary user-provided opener startup are not a hard wall-clock guarantee.",
     "local_evidence": {
-      "regression-v2/summary.json": "415f0102653f35f1d2a3f7d86a8b640a4e6199ee0d50eb2ca35c3f0018011170",
-      "native-windows-v2/summary.json": "265940b08fafac2cdc2c85a7b51f383755327b5cf88dd093bb93a37fc2f9ae37",
-      "red-green/summary.json": "ab0209ae8d7b949cf21d5030c4f9fd4bfad20ef085a36baf3124ffa5cc0e7e07",
-      "red-green-v2/summary.json": "2604668d7b5b0f871c47e9398fa590f08515f88602375e3444aacd0ddfd41826",
-      "setup-v2/qa-source.xml": "368b59e78b7fe4e0523a07e34353396d18d611dad9e5166886ef7a2f89fc6556",
-      "setup-v2/qa-wheel.xml": "cebe3b034546f2593eb840d5b404c849a46082b9bf0c630c49cfd7d2dfb3e52c",
-      "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02"
-    }
-  },
-  "ta15_omni_auto_download": {
-    "implementation_commit": "60742f1fedbf12b30088c0d434c7110417975562",
-    "companion_version": "0.4.1+gtdl.1",
-    "scientific_data_distributed": false,
-    "cases": {
-      "hro_2023": {
-        "omni_dataset": "hro",
-        "date_utc": "2023-10-15T02:00:00Z",
-        "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
-        "omni_sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
-        "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
-        "source_modes_verified": [
-          "network",
-          "offline_replay"
-        ],
-        "rows_per_gsw_mode": 12,
-        "trajectory_points_per_mode": 501,
-        "external_field_difference_nT": 0.10240485612233563,
-        "final_position_difference_m": 0.12945288680255457,
-        "relative_energy_drift_max": 4.121147867408581e-15,
-        "half_open_end_refused_both_modes": true,
-        "automatic_report_sha256": "b978f4fb0b602ef9aaa4d58e0f93e8d29fb5ea321f2d2373d08ceaec7c23bb82",
-        "manual_report_sha256": "b978f4fb0b602ef9aaa4d58e0f93e8d29fb5ea321f2d2373d08ceaec7c23bb82",
-        "manual_vs_automatic_csv_bit_exact": true
+      "source/summary.json": "75b18f93743ea495fd3553dfdc64ef3bb185f1340352239b2bb6a017dcc01b65",
+      "wheel/summary.json": "fc6641ce26c48957f6af58428c2997b26bf45c7877029244414f7708dcd8e5ba"
+    },
+    "previous_http_acceptance": {
+      "passed": true,
+      "profile": "full",
+      "date": "2026-12-14",
+      "source_fingerprint": "cca74227823c72d2d649f67bf6f430e1b5d3bf05acc43cab1739eee10e6a0a80",
+      "test_data_id": "ef30e7dde3774727f6bb946e25e85506b79d4938a9925d4ef21d3c75a2302fd0",
+      "results": {
+        "source": {
+          "legacy": {
+            "tests": 190,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "unit": {
+            "tests": 1727,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "wheel": {
+          "legacy": {
+            "tests": 190,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "unit": {
+            "tests": 1727,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
-      "hro2_2023": {
-        "omni_dataset": "hro2",
-        "date_utc": "2023-10-15T02:00:00Z",
-        "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
-        "omni_sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
-        "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
-        "source_modes_verified": [
-          "network",
-          "offline_replay"
-        ],
-        "rows_per_gsw_mode": 12,
-        "trajectory_points_per_mode": 501,
-        "external_field_difference_nT": 0.11165229759707912,
-        "final_position_difference_m": 0.11452502963346449,
-        "relative_energy_drift_max": 4.121147867408581e-15,
-        "half_open_end_refused_both_modes": true,
-        "automatic_report_sha256": "d6056a22bf36ab246d43239d3213e100d9f5139739a6634a0a1c18cd0ef73a20",
-        "manual_report_sha256": "d6056a22bf36ab246d43239d3213e100d9f5139739a6634a0a1c18cd0ef73a20",
-        "manual_vs_automatic_csv_bit_exact": true
+      "scientific_data_distributed": false,
+      "scope": "Fresh full source/wheel regressions of shared standard HTTP response deadline: status, headers, body, chunk framing and remaining TLS budget. No new empirical model validation or GT changes.",
+      "core_counts": {
+        "legacy": 190,
+        "unit": 307,
+        "integration": 3
       },
-      "hro_2026": {
-        "omni_dataset": "hro",
-        "date_utc": "2026-11-20T23:00:00Z",
-        "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2026.asc",
-        "omni_sha256": "8f7f53a7a9c70a0b2ce0afd76401cfd3adcffe645b1297e1524ab350aeb29085",
-        "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
-        "source_modes_verified": [
-          "network",
-          "offline_replay"
-        ],
-        "rows_per_gsw_mode": 12,
-        "trajectory_points_per_mode": 501,
-        "external_field_difference_nT": 0.14658092462966119,
-        "final_position_difference_m": 0.20333959067669063,
-        "relative_energy_drift_max": 4.121147867408581e-15,
-        "half_open_end_refused_both_modes": true,
-        "automatic_report_sha256": "7e2fa831de1851c44f4dd65e48eb86829bc136e2efe09cc4bf0849e14b83ea0a"
+      "HTTP_deadline": {
+        "status": "QA-001_VERIFIED_FIX",
+        "new_regressions": 20,
+        "unchanged_external_QA_per_mode": 54,
+        "native_windows": {
+          "deadline": {
+            "tests": 20,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "io": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "body_only_checkpoint": "d17427289afc6c09aca6ba2bdbb86689a957cb55",
+        "body_only_checkpoint_final": false,
+        "additional_header_TLS_failures_on_checkpoint": 5
+      },
+      "previous_GT_acceptance": {
+        "date": "2026-12-13",
+        "report_sha256": "080b0c83299c4769c55f86161766ff16bb0c7acf877bb0ece24b87c172914250",
+        "companion": {
+          "commit": "e8717377337d26e9e1700cfc098970fb1b7383d5",
+          "version": "0.4.1+gtdl.1",
+          "patch_sha256": "e946342ba0f5657b6b03046251e688ba9ea07a330ab2c2cd8e0ec399023d0eed",
+          "contracts_per_mode": 48,
+          "original_defaults_per_mode": 23,
+          "original_tracks_bit_exact": true,
+          "independent_trajectories": 7,
+          "public_handoff": "PASS"
+        },
+        "fresh_run": false
+      },
+      "originals": {
+        "passed": true,
+        "files": 4992,
+        "archives": 3,
+        "git_bundle_and_shallow_metadata": true,
+        "originals": [
+          {
+            "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-dev",
+            "files": 4717,
+            "unchanged": true
+          },
+          {
+            "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon-work",
+            "files": 256,
+            "unchanged": true
+          },
+          {
+            "source": "/mnt/c/Users/User/Desktop/GTsimulation-addon",
+            "files": 19,
+            "unchanged": true
+          }
+        ]
+      },
+      "limits": "System DNS/uninterruptible OS calls and arbitrary user-provided opener startup are not a hard wall-clock guarantee.",
+      "local_evidence": {
+        "regression-v2/summary.json": "415f0102653f35f1d2a3f7d86a8b640a4e6199ee0d50eb2ca35c3f0018011170",
+        "native-windows-v2/summary.json": "265940b08fafac2cdc2c85a7b51f383755327b5cf88dd093bb93a37fc2f9ae37",
+        "red-green/summary.json": "ab0209ae8d7b949cf21d5030c4f9fd4bfad20ef085a36baf3124ffa5cc0e7e07",
+        "red-green-v2/summary.json": "2604668d7b5b0f871c47e9398fa590f08515f88602375e3444aacd0ddfd41826",
+        "setup-v2/qa-source.xml": "368b59e78b7fe4e0523a07e34353396d18d611dad9e5166886ef7a2f89fc6556",
+        "setup-v2/qa-wheel.xml": "cebe3b034546f2593eb840d5b404c849a46082b9bf0c630c49cfd7d2dfb3e52c",
+        "originals.json": "782573bfacde86e3499e0da80f9b48870e9531b4c3cce7b21034e81a86aa3c02"
+      }
+    },
+    "ta15_omni_auto_download": {
+      "implementation_commit": "60742f1fedbf12b30088c0d434c7110417975562",
+      "companion_version": "0.4.1+gtdl.1",
+      "scientific_data_distributed": false,
+      "cases": {
+        "hro_2023": {
+          "omni_dataset": "hro",
+          "date_utc": "2023-10-15T02:00:00Z",
+          "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+          "omni_sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+          "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+          "source_modes_verified": [
+            "network",
+            "offline_replay"
+          ],
+          "rows_per_gsw_mode": 12,
+          "trajectory_points_per_mode": 501,
+          "external_field_difference_nT": 0.10240485612233563,
+          "final_position_difference_m": 0.12945288680255457,
+          "relative_energy_drift_max": 4.121147867408581e-15,
+          "half_open_end_refused_both_modes": true,
+          "automatic_report_sha256": "b978f4fb0b602ef9aaa4d58e0f93e8d29fb5ea321f2d2373d08ceaec7c23bb82",
+          "manual_report_sha256": "b978f4fb0b602ef9aaa4d58e0f93e8d29fb5ea321f2d2373d08ceaec7c23bb82",
+          "manual_vs_automatic_csv_bit_exact": true
+        },
+        "hro2_2023": {
+          "omni_dataset": "hro2",
+          "date_utc": "2023-10-15T02:00:00Z",
+          "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+          "omni_sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+          "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+          "source_modes_verified": [
+            "network",
+            "offline_replay"
+          ],
+          "rows_per_gsw_mode": 12,
+          "trajectory_points_per_mode": 501,
+          "external_field_difference_nT": 0.11165229759707912,
+          "final_position_difference_m": 0.11452502963346449,
+          "relative_energy_drift_max": 4.121147867408581e-15,
+          "half_open_end_refused_both_modes": true,
+          "automatic_report_sha256": "d6056a22bf36ab246d43239d3213e100d9f5139739a6634a0a1c18cd0ef73a20",
+          "manual_report_sha256": "d6056a22bf36ab246d43239d3213e100d9f5139739a6634a0a1c18cd0ef73a20",
+          "manual_vs_automatic_csv_bit_exact": true
+        },
+        "hro_2026": {
+          "omni_dataset": "hro",
+          "date_utc": "2026-11-20T23:00:00Z",
+          "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2026.asc",
+          "omni_sha256": "8f7f53a7a9c70a0b2ce0afd76401cfd3adcffe645b1297e1524ab350aeb29085",
+          "igrf14_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+          "source_modes_verified": [
+            "network",
+            "offline_replay"
+          ],
+          "rows_per_gsw_mode": 12,
+          "trajectory_points_per_mode": 501,
+          "external_field_difference_nT": 0.14658092462966119,
+          "final_position_difference_m": 0.20333959067669063,
+          "relative_energy_drift_max": 4.121147867408581e-15,
+          "half_open_end_refused_both_modes": true,
+          "automatic_report_sha256": "7e2fa831de1851c44f4dd65e48eb86829bc136e2efe09cc4bf0849e14b83ea0a"
+        }
       }
     }
   }

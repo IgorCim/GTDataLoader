@@ -9,17 +9,20 @@ from gtdataloader.errors import BundleError
 from gtdataloader.schemas import OMNI_DTYPE, TA15_DTYPE, MSIS_DTYPE
 
 DRIVER_SCHEMAS = {
+    "drivers-t96-hro-v1": "omni-hro",
     "drivers-omni-v1": "omni",
     "drivers-ta15-v1": "ta15",
     "drivers-msis-v1": "celestrak",
 }
 CSV_SCHEMA = "space-weather-selection-v1"
 COORDINATES = {
+    "omni-hro": "GSM",
     "omni": "GSM",
     "ta15": "GSW (IMF and tilt); GSE (velocity)",
     "celestrak": "not_applicable",
 }
 MODELS = {"omni": ["t89", "t96"], "ta15": ["t15b"], "celestrak": ["nrlmsis"]}
+MODELS["omni-hro"] = ["t96"]
 DRIVER_UNITS = {
     "omni": {"t89": "category 1..7", "Pdyn": "nPa", "Dst": "nT", "By": "nT", "Bz": "nT"},
     "ta15": {
@@ -41,6 +44,12 @@ def load_npz(body):
 
 def validate_arrays(body, schema):
     arrays = load_npz(body)
+    if schema == "drivers-t96-hro-v1":
+        from gtdataloader.integrations.gt_t96_hro import check_series
+        def require(condition, message):
+            if not condition:
+                raise BundleError(message)
+        return check_series(arrays, require)
     common = {"date": ("M8[s]", None)}
     source = DRIVER_SCHEMAS[schema]
     if source == "omni":
@@ -219,7 +228,8 @@ def validate_links(manifest, payloads):
         or manifest["science"]["coordinates"] != COORDINATES[source]
     ):
         raise BundleError("Driver body/coordinate metadata mismatch")
-    if manifest["science"]["units"] != DRIVER_UNITS[source]:
+    expected_units = DRIVER_UNITS[source] if source != "omni-hro" else {"Pdyn": "nPa", "Dst": "nT", "By": "nT", "Bz": "nT"}
+    if manifest["science"]["units"] != expected_units:
         raise BundleError("Driver units do not match canonical schema")
     if manifest["science"]["time_law"] != "piecewise_constant_containing_interval":
         raise BundleError("Unknown driver selection rule")
@@ -261,7 +271,15 @@ def validate_links(manifest, payloads):
         or records[0]["final_url"] != manifest["origin"]["final_url"]
     ):
         raise BundleError("Primary source URL mismatch")
-    if source == "omni":
+    if source == "omni-hro":
+        from gtdataloader.integrations.gt_t96_hro import check_metadata, check_sources
+        def require(condition, message):
+            if not condition:
+                raise BundleError(message)
+        check_metadata(request, manifest["science"], require)
+        check_sources(a, request, manifest, require)
+        rows = None
+    elif source == "omni":
         if "t89" in models and not np.all(a["t89_valid"]):
             raise BundleError("Selected T89 has missing data")
         if "t96" in models and not np.all(a["t96_valid"]):
