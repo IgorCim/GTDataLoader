@@ -67,8 +67,8 @@ python -m gtdataloader fetch --source omni --model t96 --omni-dataset hro2 --sta
 источник вместе с `--omni-dataset hro/hro2` даёт ошибку запроса `2`.
 
 ```powershell
-python -m gtdataloader inspect --bundle <bundle> --rows 12 --json
-python -m gtdataloader validate --bundle <bundle> --json
+python -m gtdataloader inspect --bundle 'path\to\bundle' --rows 12 --json
+python -m gtdataloader validate --bundle 'path\to\bundle' --json
 ```
 
 В `head` видны `date`, четыре числа `t96`, маска `t96_valid` и `dst_time`.
@@ -96,8 +96,8 @@ python -m gtdataloader fetch --source omni --model t96 --omni-dataset hro --star
 `drivers-t96-hro-v1`, временной шаг — 300 секунд.
 
 ```powershell
-python -m gtdataloader prepare-gt --bundle <bundle> --model T96 --output-dir .\handoff --json
-python -m gtdataloader validate-gt --input <gt-input.json> --json
+python -m gtdataloader prepare-gt --bundle 'path\to\bundle' --model T96 --output-dir .\handoff --json
+python -m gtdataloader validate-gt --input 'path\to\gt-input.json' --json
 ```
 
 Нужна новая companion-сборка GT `0.4.1+gtdl.2`, читающая эту схему. Предыдущая
@@ -132,3 +132,7 @@ python -m gtdataloader fetch --source omni --model t96 --omni-dataset omni2 --da
 синтетических данных. Реальное поле и траектории проверяются отдельно на GT.
 Наличие новой функции само по себе не является заявлением об улучшении
 точности эмпирической T96 или о прохождении ещё не выполненных живых загрузок.
+
+Живые цепочки HRO/HRO2 и 14 сверок Dst зафиксированы отдельно в
+[приёмке 26 декабря 2026 года](../testing.md#свежая-цепочка-t96-и-ручная-проверка-dst).
+[Основной пошаговый пример, включая траекторию GT](../loader.md#t96-omni2-hro-и-hro2).

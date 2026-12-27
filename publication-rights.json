@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4568fe82e59d5c293ab51864a57010e53c5d492c0c7429d9939355a05d1ad07e",
+      "sha256": "6bf71b40f7c6455280ca40ad7cc10f4e99f53e7d7946fb75f430233771f64f36",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -420,7 +420,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "b96574d9511deaa8856cb64de5d4c1312ebd2ce95453cde051bdda65d3b98b7c"
+      "sha256": "84bc49d7d2d86a13142288ce7cf95352a411478dc62ab6066c5f2d747309682f"
     },
     {
       "path": "docs/ta15-omni-prototype.md",
@@ -592,7 +592,7 @@
     },
     {
       "path": "integrations/gtsimulation/README.md",
-      "sha256": "71c9a2b0ce20fa217fc68e7a6cf28ddac2b3a1eac36e29925addab6efc2c77c4",
+      "sha256": "420573bf98a898d65fcd21f4091582f6a4565f3e17799eaa18e11e6eee31c96b",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -612,7 +612,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "b2ea6e0bd8e3ed091d958bd519a890fca09ed63949d775885acba68e83b4f78e"
+      "sha256": "46b86361a4e708d721d84a68f76f0a1f4dbb6b8294f2852062d8943840784259"
     },
     {
       "path": "provenance.json",
@@ -2476,7 +2476,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "947f2dd1afab5b096e13fe26cbe3b04bb0324a0cbc7a797b12831ebb4ef6bcd6"
+      "sha256": "261efad0015eb343a47d0d08905830085451992b43f625527a1425e932d14b27"
     },
     {
       "path": "tests/conftest.py",
@@ -3287,6 +3287,18 @@
       "sha256": "a011f5dcebaf2d1db713c37b82c8440cf65102dbcac0f7574124fd38e6e76820",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "validation/t96-live-acceptance.json",
+      "sha256": "4d9530a20efb6a4a1a1b9342a99504062f8f6253334f5692369ec8fdb0a364d1",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only factual acceptance summary; counts, source metadata and derived error metrics only; no scientific payload or private machine paths.",
       "evidence": [
         {
           "path": "LICENSE",
