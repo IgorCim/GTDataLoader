@@ -1,0 +1,277 @@
+{
+  "schema": "gtdataloader-t96-live-acceptance-v1",
+  "date_utc": "2026-12-26",
+  "tested_runtime_commit": "3a01e821b27846eb19e37154aa385d3262df5ae9",
+  "loader_version": "0.12.0.dev1",
+  "gt_companion_version": "0.4.1+gtdl.2",
+  "source_fingerprint": "89f1e091d39e2c154b67a721d43c182f820e2d439b1c4f8fe7a3cdbb25260845",
+  "status": "CONTROLLED_PASS_EXTERNAL_PARTIAL",
+  "controlled": {
+    "tests": 4313,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "junit_counts_are_executions_not_unique_scenarios": true,
+  "full_each_install": {
+    "legacy": 190,
+    "unit": 1819,
+    "integration": 3,
+    "total": 2012
+  },
+  "gt_contracts_each_install": 48,
+  "gt_original_defaults_each_install": 23,
+  "independent_qa_each_install": 54,
+  "native_windows": {
+    "t96": 62,
+    "deadline": 20,
+    "io": 3
+  },
+  "original_files_unchanged": 4992,
+  "t96_fresh": [
+    {
+      "dataset": "hro",
+      "rows": 12,
+      "source_records": [
+        {
+          "request_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+          "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+          "version": "nasa-omni-hro-5min-ascii-v1/2023",
+          "mode": "network",
+          "retrieved_at": "2026-12-26T12:08:40.065536+00:00",
+          "sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+          "size": 34374240
+        },
+        {
+          "request_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat",
+          "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat",
+          "version": "omni-annual-text-v1/2023",
+          "mode": "network",
+          "retrieved_at": "2026-12-26T12:08:44.826419+00:00",
+          "sha256": "df74e09c22b126841835c0add8c46933b93118c33a1978f7e977f9488cf7d743",
+          "size": 2873280
+        }
+      ],
+      "independent_field_points": 72,
+      "max_field_error_nT": 2.5090003763494906e-07,
+      "field_tolerance_nT": 0.01,
+      "trajectory_samples": 501,
+      "max_trajectory_error_m": 6.949297357129264e-06,
+      "trajectory_tolerance_m": 0.05,
+      "relative_energy_drift": 4.121147867408581e-15
+    },
+    {
+      "dataset": "hro2",
+      "rows": 12,
+      "source_records": [
+        {
+          "request_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+          "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+          "version": "nasa-omni-hro2-5min-ascii-v1/2023",
+          "mode": "network",
+          "retrieved_at": "2026-12-26T12:09:04.926195+00:00",
+          "sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+          "size": 34374240
+        },
+        {
+          "request_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat",
+          "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat",
+          "version": "omni-annual-text-v1/2023",
+          "mode": "validated_cache",
+          "retrieved_at": "2026-12-26T12:08:44.826419+00:00",
+          "sha256": "df74e09c22b126841835c0add8c46933b93118c33a1978f7e977f9488cf7d743",
+          "size": 2873280
+        }
+      ],
+      "independent_field_points": 72,
+      "max_field_error_nT": 2.7251473611045185e-07,
+      "field_tolerance_nT": 0.01,
+      "trajectory_samples": 501,
+      "max_trajectory_error_m": 6.892034753747175e-06,
+      "trajectory_tolerance_m": 0.05,
+      "relative_energy_drift": 4.121147867408581e-15
+    }
+  ],
+  "t96_cache_scope": "One empty cache at batch start; HRO/HRO2 files fetched from network; HRO2 reuses the OMNI2 snapshot fetched by HRO in the same batch",
+  "dst_policy": "nearest-hour-tie-earlier-v1",
+  "dst_comparisons": [
+    {
+      "case": "omni2",
+      "dataset": "omni2",
+      "requested_utc": "2024-09-10T15:00:00Z",
+      "dst_source_utc": "2024-09-10T15:00:00Z",
+      "raw_dst_nT": 2.0,
+      "prepared_dst_nT": 2.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "hro",
+      "dataset": "hro",
+      "requested_utc": "2024-09-10T15:30:00Z",
+      "dst_source_utc": "2024-09-10T15:00:00Z",
+      "raw_dst_nT": 2.0,
+      "prepared_dst_nT": 2.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "hro2",
+      "dataset": "hro2",
+      "requested_utc": "2024-09-10T15:15:00Z",
+      "dst_source_utc": "2024-09-10T15:00:00Z",
+      "raw_dst_nT": 2.0,
+      "prepared_dst_nT": 2.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "omni2-1600",
+      "dataset": "omni2",
+      "requested_utc": "2024-09-10T16:00:00Z",
+      "dst_source_utc": "2024-09-10T16:00:00Z",
+      "raw_dst_nT": 5.0,
+      "prepared_dst_nT": 5.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "hro-1535",
+      "dataset": "hro",
+      "requested_utc": "2024-09-10T15:35:00Z",
+      "dst_source_utc": "2024-09-10T16:00:00Z",
+      "raw_dst_nT": 5.0,
+      "prepared_dst_nT": 5.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "hro2-1545",
+      "dataset": "hro2",
+      "requested_utc": "2024-09-10T15:45:00Z",
+      "dst_source_utc": "2024-09-10T16:00:00Z",
+      "raw_dst_nT": 5.0,
+      "prepared_dst_nT": 5.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    },
+    {
+      "case": "omni2-1700",
+      "dataset": "omni2",
+      "requested_utc": "2024-09-10T17:00:00Z",
+      "dst_source_utc": "2024-09-10T17:00:00Z",
+      "raw_dst_nT": 8.0,
+      "prepared_dst_nT": 8.0,
+      "independent_raw_columns_and_actual_gt_payload_checked": true
+    }
+  ],
+  "dst_values_checked": 14,
+  "ta15_four_fresh_chains": [
+    {
+      "case": "hro-as-provided",
+      "dataset": "hro",
+      "gsw_mode": "as-provided",
+      "vy_added_km_s": 0.0,
+      "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+      "omni_sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+      "igrf_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+      "omni_mode": "network",
+      "igrf_mode": "network",
+      "rows": 12,
+      "trajectory_points": 501,
+      "independent_field_and_trajectory_checks": "PASS"
+    },
+    {
+      "case": "hro-restore-aberration",
+      "dataset": "hro",
+      "gsw_mode": "restore-aberration",
+      "vy_added_km_s": 29.78,
+      "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+      "omni_sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+      "igrf_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+      "omni_mode": "network",
+      "igrf_mode": "network",
+      "rows": 12,
+      "trajectory_points": 501,
+      "independent_field_and_trajectory_checks": "PASS"
+    },
+    {
+      "case": "hro2-as-provided",
+      "dataset": "hro2",
+      "gsw_mode": "as-provided",
+      "vy_added_km_s": 0.0,
+      "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+      "omni_sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+      "igrf_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+      "omni_mode": "network",
+      "igrf_mode": "network",
+      "rows": 12,
+      "trajectory_points": 501,
+      "independent_field_and_trajectory_checks": "PASS"
+    },
+    {
+      "case": "hro2-restore-aberration",
+      "dataset": "hro2",
+      "gsw_mode": "restore-aberration",
+      "vy_added_km_s": 29.78,
+      "omni_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+      "omni_sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+      "igrf_sha256": "8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c",
+      "omni_mode": "network",
+      "igrf_mode": "network",
+      "rows": 12,
+      "trajectory_points": 501,
+      "independent_field_and_trajectory_checks": "PASS"
+    }
+  ],
+  "live_catalog": {
+    "Windows": {
+      "total": 26,
+      "passed": 14,
+      "unavailable": [
+        "CHAOS-7.18-core",
+        "CHAOS-7.18-static",
+        "CHAOS-8.5-core",
+        "CHAOS-8.5-static",
+        "cm6-core",
+        "cm6-static",
+        "cov-obs-internal",
+        "lcs-static",
+        "sifm-core",
+        "sifm-static",
+        "cm6-mio",
+        "TA15-author-archive"
+      ]
+    },
+    "WSL": {
+      "total": 26,
+      "passed": 14,
+      "unavailable": [
+        "CHAOS-7.18-core",
+        "CHAOS-7.18-static",
+        "CHAOS-8.5-core",
+        "CHAOS-8.5-static",
+        "cm6-core",
+        "cm6-static",
+        "cov-obs-internal",
+        "lcs-static",
+        "sifm-core",
+        "sifm-static",
+        "cm6-mio",
+        "TA15-author-archive"
+      ],
+      "CelesTrak_mode": "verified_transfer_from_current_Windows_network_snapshot"
+    }
+  },
+  "all_live_sources_passed": false,
+  "scientific_data_distributed": false,
+  "provenance": {
+    "summary_only": true,
+    "raw_files_arrays_and_machine_paths_omitted": true,
+    "initial_windows_harness_path_failure_retained": true,
+    "continuation_after_harness_only_storage_fix": true,
+    "combined_multiple_attempts": true,
+    "passed_controls_reused_with_integrity_checks": true
+  },
+  "limits": [
+    "No global empirical accuracy claim",
+    "No fresh download credit for the unavailable DTU and author TA15 archive",
+    "Source/wheel repeats are included in counts",
+    "WSL weather uses an explicitly SHA-verified transfer of the current Windows network snapshot",
+    "Native Windows working paths must remain short; arbitrary long-path support was not established"
+  ]
+}

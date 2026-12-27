@@ -43,6 +43,7 @@ NUMERIC_SCHEMAS = frozenset(
 
 NUMERIC_SCHEMAS = NUMERIC_SCHEMAS | {
     "drivers-omni-v1",
+    "drivers-t96-hro-v1",
     "drivers-ta15-v1",
     "drivers-msis-v1",
     "gauss-igrf-v1",

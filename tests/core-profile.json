@@ -13,11 +13,12 @@
     "test_publication_tooling.py",
     "test_http_deadline.py",
     "test_http_tls_deadline.py",
-    "test_ta15_omni_prototype.py"
+    "test_ta15_omni_prototype.py",
+    "test_t96_hro.py"
   ],
   "expected_counts": {
     "legacy": 190,
-    "unit": 337,
+    "unit": 399,
     "integration": 3
   }
 }

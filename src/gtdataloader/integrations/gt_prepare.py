@@ -217,6 +217,8 @@ def _write(output_dir, source, identity, temporal, payload, payload_schema):
         gt_compatible=True,
         requires_gt_external_input_protocol=1,
         limitations=_limitations(identity, temporal),
+        **({"requires_gt_companion": "0.4.1+gtdl.2"}
+           if payload_schema == "drivers-t96-hro-v1" else {}),
     )
 
 
@@ -270,7 +272,7 @@ def _prepare_gt(bundle, output_dir, *, model=None, at=None, purpose="model"):
 
     checked = inspect_source(bundle)
     from gtdataloader.services.driver_results import _driver
-    from .gt_driver_contract import driver_identity, driver_time, PROFILES
+    from .gt_driver_contract import driver_identity, driver_time, driver_profile, PROFILES
     from gtdataloader.services.mio_results import mio_content
     from .gt_mio_contract import mio_identity
 
@@ -335,7 +337,7 @@ def _prepare_gt(bundle, output_dir, *, model=None, at=None, purpose="model"):
             output_dir,
             checked["bundle"],
             driver_identity(selected),
-            driver_time(arrays, PROFILES[selected][2]),
+            driver_time(arrays, driver_profile(selected, row["schema"])[2]),
             payload,
             row["schema"],
         )

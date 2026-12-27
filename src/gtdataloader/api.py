@@ -53,6 +53,10 @@ __all__ += ["IGRFRequest", "select_coefficients"]
 
 __all__ += ["FetchRequest", "fetch", "convert", "export", "select_inputs"]
 
+from gtdataloader.t96_requests import T96HRORequest
+
+__all__ += ["T96HRORequest"]
+
 from gtdataloader.earth_requests import EarthModelRequest
 
 __all__ += ["EarthModelRequest"]

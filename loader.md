@@ -5,6 +5,7 @@
 - [Установка и первый запрос](#установка-и-первый-запрос)
 - [Команды и форматы](#команды-и-форматы)
 - [Поддерживаемые модели](#поддерживаемые-модели)
+- [T96: OMNI2, HRO и HRO2](#t96-omni2-hro-и-hro2)
 - [TA15-B из пятиминутного OMNI](#ta15-b-из-пятиминутного-omni)
 - [Физика преобразования](#физика-преобразования)
 - [Сравнение с архивом Цыганенко](#сравнение-с-архивом-цыганенко)
@@ -13,7 +14,7 @@
 
 ## Установка и первый запрос
 
-Loader — самостоятельный пакет Python 3.12. Базовая установка использует NumPy. Дополнение `[atmosphere]` добавляет pymsis для атмосферных входов, `[mat]` — SciPy для необязательного MAT-выхода JF12. Для контрольных расчётов GT используется отдельное окружение с [companion-сборкой `0.4.1+gtdl.1`](integrations/gtsimulation/README.md).
+Loader — самостоятельный пакет Python 3.12. Базовая установка использует NumPy. Дополнение `[atmosphere]` добавляет pymsis для атмосферных входов, `[mat]` — SciPy для необязательного MAT-выхода JF12. Для расчётов GT используется отдельное окружение с [companion-сборкой](integrations/gtsimulation/README.md): прежним входам достаточно `0.4.1+gtdl.1`, а пятиминутный T96 HRO/HRO2 требует расширения `0.4.1+gtdl.2`. Здесь описана предварительная версия Loader `0.12.0.dev1`, устанавливаемая из этого репозитория; публикация на PyPI — отдельное действие.
 
 В Linux или Ubuntu в WSL начните с отдельного окружения Loader.
 
@@ -67,7 +68,7 @@ python -m gtdataloader validate --bundle "$bundle" --json
 | `prepare-gt` | Bundle, модель и при необходимости эпоху или назначение | Путь `gt_input_file` к отдельному `gt-input.json` |
 | `validate-gt` | `gt-input.json` или его папку | Проверку протокола потребителя и содержимого файлов |
 
-Для драйверов задаётся `--date YYYY-MM-DD` или пара `--start` и `--end`. Начало включено, конец исключён. Время с часовым поясом приводится к UTC, время без зоны читается как UTC. T89/T96 и атмосферные входы используют часовую сетку, T15B — пятиминутную. Для коэффициентов указывается точная версия и компонент. Эпоха снимка задаётся при подготовке или экспорте, когда это предусмотрено профилем.
+Для драйверов задаётся `--date YYYY-MM-DD` или пара `--start` и `--end`. Начало включено, конец исключён. Время с часовым поясом приводится к UTC, время без зоны читается как UTC. T89, T96 из OMNI2 и атмосферные входы используют часовую сетку; T96 из HRO/HRO2 и T15B — пятиминутную. Для коэффициентов указывается точная версия и компонент. Эпоха снимка задаётся при подготовке или экспорте, когда это предусмотрено профилем.
 
 ```bash
 # Часовой OMNI с сохранением источника в проверяемый кэш
@@ -99,6 +100,7 @@ python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coe
 | Вход | Как запросить | Что получает потребитель |
 | --- | --- | --- |
 | T89, T96 | `fetch --source omni --date 2023-10-15` | Часовые параметры OMNI. T89 — категория Kp; T96 — давление, Dst, (B_y), (B_z) в GSM |
+| T96, HRO/HRO2 | `fetch --source omni --model t96 --omni-dataset hro --start … --end …` | Пятиминутные давление и поле GSM из выбранного HRO/HRO2; Dst из ближайшей часовой метки OMNI2, при равенстве ранней. [Правило, команды и GT](docs/t96-hro.md) |
 | T15B, готовый архив | `fetch --source ta15 --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z` | Готовые драйверы из авторского пятиминутного файла. Флаг интерполяции `2` допускается через `--allow-provider-interpolation` |
 | T15B, расчёт из OMNI | `derive-ta15 --omni-dataset hro --start … --end … --gsw-velocity … --b-index-frame gsw --for-gt` | Собственные `Pdyn`, (B_y), (B_z), B-index, скорость и наклон. Два явных режима GSW |
 | NRLMSIS | `fetch --source celestrak --date 2024-10-06 --strict-observed-window` | F10.7, F10.7a и семь значений Ap в каноническом формате и прежний драйверный выход. Нужен `[atmosphere]`; GT-пакет требует полного наблюдаемого 81-дневного окна |
@@ -110,6 +112,216 @@ python -m gtdataloader convert --source igrf --generation 14 --input ./igrf14coe
 | JF12 | `generate --model jf12 --algorithm gt-randomstate-v1 --seed 7 --grid 16 --box-size 10 --l-min 0.5 --l-max 2 --spectral-index 1.6666666666666667` | Воспроизводимая турбулентность NPZ, необязательный MAT и пакет `JF12mod`. Для оценки памяти и диска — `--dry-run`; предел сетки 128 |
 
 Для NRLMSIS daily/storm-time выбирается у потребителя. Для MIO канонический выход и вход `IonosphericMIO` сохраняют модель Фурье; обычный Gauss/legacy-экспорт отклоняется. Для шести планетарных профилей, взятых из закреплённого архива GT, каталог указывает архивное происхождение. UF23, Parker, Parker Uniform и Uniform Helio применяют встроенные возможности проверенной версии GT. [Полная матрица, пределы степеней и версии](docs/support-matrix.md) · [Рабочие конструкторы GT](docs/gt-integration.md)
+
+## T96: OMNI2, HRO и HRO2
+
+В `0.12.0.dev1` у T96 три явно выбираемых пути. Сама модель T96 и порядок
+её четырёх драйверов сохраняются: `[Pdyn, Dst, By_GSM, Bz_GSM]`.
+HRO/HRO2 — продукты данных NASA, а не новые модели магнитного поля.
+
+| `--omni-dataset` | Давление и ММП | Dst | Шаг выходного ряда |
+| --- | --- | --- | --- |
+| `omni2` | Часовой OMNI2 | Та же часовая строка OMNI2 | 1 час |
+| `hro` | Стандартный пятиминутный HRO | Отдельно из часового OMNI2 | 5 минут |
+| `hro2` | Пятиминутный HRO2 из `modified/` | Отдельно из часового OMNI2 | 5 минут |
+
+Без нового параметра прежний `fetch --source omni --date ...` по-прежнему
+готовит **оба часовых продукта T89 и T96**. Для явного выбора T96 укажите
+`--model t96`. T89 остаётся на OMNI2; новые варианты T96 не меняют его источник,
+подготовку атмосферы или алгоритм TA15-B.
+
+Явный прежний часовой вариант:
+
+```bash
+python -m gtdataloader fetch --source omni --model t96 --omni-dataset omni2 --date 2023-10-15 --output-dir ./t96-hourly --json
+```
+
+### Откуда берутся четыре числа T96
+
+В HRO/HRO2 берутся готовые столбцы NASA: `Flow pressure` в нПа и `By/Bz`
+в **GSM**, нТл. Плотность и скорость не пересчитываются в давление по формуле
+TA15. Нужный Dst берётся из **OMNI2**, нТл; `SYM-H` вместо него не используется.
+
+| Назначение | Адрес относительно `https://spdf.gsfc.nasa.gov/pub/data/omni/` |
+| --- | --- |
+| HRO: давление и поле GSM | `high_res_omni/omni_5minYYYY.asc` |
+| HRO2: давление и поле GSM | `high_res_omni/modified/omni_5minYYYY.asc` |
+| Dst | `low_res_omni/omni2_YYYY.dat` |
+
+В T96 нет GSW-поворота, поправки `+29,78 км/с`, B-index или 30-минутного
+усреднения TA15. Поле уже дано в требуемой GSM. Выбор продукта не является
+утверждением, что HRO2 всегда лучше HRO или что любой из них повышает
+эмпирическую точность T96.
+
+### Правило выбора Dst
+
+Используется согласованное правило `nearest-hour-tie-earlier-v1`: выбирается
+ближайшая **метка часового OMNI2**, при равенстве расстояний — ранняя.
+
+| Время пятиминутной строки UTC | Выбранная метка Dst UTC |
+| --- | --- |
+| 15:00, 15:05, …, **15:30** | 15:00 |
+| **15:35**, 15:40, …, 15:55 | 16:00 |
+| 23:35, …, 23:55 | 00:00 следующего дня |
+
+На границе года Loader получает необходимый OMNI2 следующего года. Это
+выбор метки, не линейная интерполяция и не расчёт нового пятиминутного Dst.
+Часовые значения OMNI2 являются средними; правило выбора введено здесь явно
+и не объявляется стандартом NASA. Во второй половине часа нужна будущая
+метка, поэтому такой способ предназначен для архивного расчёта, а не
+причинного прогноза в реальном времени.
+
+Если выбранный час отсутствует или содержит пропуск, запрос отклоняется
+с кодом `4`. Более далёкий Dst, `SYM-H`, другой продукт или интерполяция
+автоматически не подставляются. Давление и обе компоненты поля выбранного
+продукта также обязательны. [Границы значений и календарные случаи](docs/t96-hro.md)
+
+### Скачать T96 и физически посмотреть пакет
+
+Пример для Windows PowerShell 5.1, после установки Loader по инструкции выше.
+Для второго запроса поменяйте `hro` на `hro2` и повторите блок: будет создан
+отдельный рабочий каталог и новый кэш. Короткий путь полезен в Windows,
+где слишком глубокие имена кэша могут упереться в ограничения Win32.
+
+```powershell
+$loader = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+$dataset = 'hro'  # Второй продукт — 'hro2'.
+$work = Join-Path $env:LOCALAPPDATA ('GTDataLoader\t96-' + $dataset + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
+$json = & $loader -m gtdataloader fetch --source omni --model t96 `
+    --omni-dataset $dataset --start '2023-10-15T02:00:00Z' --end '2023-10-15T03:00:00Z' `
+    --timeout 300 --cache-dir "$work\cache" --output-dir "$work\data" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
+$json | Set-Content -LiteralPath "$work\fetch.json" -Encoding UTF8
+$download = ($json | ConvertFrom-Json).result
+$download.source_records | Format-Table mode, path, sha256
+$view = & $loader -m gtdataloader inspect --bundle $download.bundle --rows 12 --json
+if ($LASTEXITCODE -ne 0) { throw ($view -join [Environment]::NewLine) }
+($view | ConvertFrom-Json).result.head | ConvertTo-Json -Depth 6
+Invoke-Item -LiteralPath $download.bundle
+```
+
+Ожидаются 12 строк с шагом 5 минут. В `head` видны `date`, четыре числа
+`t96`, маска `t96_valid` и `dst_time`. В 02:30 метка Dst ещё 02:00, в 02:35
+уже 03:00. Папка содержит `raw/`, `canonical/drivers.npz`, `manifest.json`
+и результат проверки. `source_records` сохраняют отдельные URL, режимы,
+время получения и SHA256 обеих таблиц. Один общий кэш допустим: в нём HRO
+и HRO2 разделяются, а уже проверенный OMNI2 может использоваться повторно.
+Такое повторное использование видно по режиму конкретной исходной записи.
+
+`--date` выбирает сутки: для HRO/HRO2 это 288 пятиминутных строк, для
+OMNI2 — 24 часовых. Выдача требует полного покрытия и допустимых значений.
+
+В Python API этот путь представлен `api.T96HRORequest`: передайте
+`dataset='hro'` или `dataset='hro2'`, `start`, `end`, `cache_dir` и `output_dir`,
+затем вызовите `api.fetch(request)`. Для локальных исходников используется
+его `input_dir` с обеими годовыми таблицами. Часовой путь сохраняет
+`api.FetchRequest('omni', models=('t96',), ...)`.
+
+### Подготовить вход T96 для GT
+
+Продолжение примера в том же PowerShell:
+
+```powershell
+$json = & $loader -m gtdataloader prepare-gt --bundle $download.bundle `
+    --model T96 --output-dir "$work\handoff" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
+$handoff = ($json | ConvertFrom-Json).result
+$t96Input = $handoff.gt_input_file
+$check = & $loader -m gtdataloader validate-gt --input $t96Input --json
+if ($LASTEXITCODE -ne 0) { throw ($check -join [Environment]::NewLine) }
+$check
+Invoke-Item -LiteralPath (Split-Path -Parent $t96Input)
+```
+
+В этой папке находятся паспорт `gt-input.json`, фактический `input.npz`
+и копия исходного проверенного пакета. Схема пятиминутного ряда —
+`drivers-t96-hro-v1`. Старый часовой экспорт `gt-npy` для него отклоняется:
+используйте `prepare-gt`.
+
+GT читает этот файл по явному `input_file`; копировать его в исходные
+каталоги GT не требуется. Нужен потребитель **`0.4.1+gtdl.2`**:
+[базовый companion и дополнительный патч T96](integrations/gtsimulation/README.md#расширение-для-t96-hrohro2).
+Оригинальный GT и companion `gtdl.1` без расширения новый ряд не принимают.
+Отказ старого читателя проверен отдельно; часовые пакеты остаются совместимыми.
+
+`reference_file` — отдельный IGRF `earth-reference` для геометрии модели,
+это не источник Dst. Её и снимок внутреннего поля можно подготовить тем же
+Loader в продолжение PowerShell-примера:
+
+```powershell
+$json = & $loader -m gtdataloader fetch --source igrf --generation 14 `
+    --cache-dir "$work\cache" --output-dir "$work\coeffs" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
+$igrfBundle = ($json | ConvertFrom-Json).result.bundle
+$json = & $loader -m gtdataloader prepare-gt --bundle $igrfBundle `
+    --purpose earth-reference --output-dir "$work\handoff" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
+$referenceInput = ($json | ConvertFrom-Json).result.gt_input_file
+$json = & $loader -m gtdataloader prepare-gt --bundle $igrfBundle `
+    --at '2023-10-15T02:35:00Z' --output-dir "$work\handoff" --json
+if ($LASTEXITCODE -ne 0) { throw ($json -join [Environment]::NewLine) }
+$igrfSnapshotInput = ($json | ConvertFrom-Json).result.gt_input_file
+```
+
+Подставьте полученные пути вместо `path/to/...`. В окружении GT под WSL
+пути Windows нужно записывать как `/mnt/c/...`; содержимое паспортов менять
+не требуется. `referenceInput` нужен для геометрии, а `igrfSnapshotInput`
+используется в `Gauss` как внутреннее поле.
+
+Минимальное чтение в отдельном окружении GT:
+
+```python
+from datetime import datetime
+from gtsimulation.magnetic_field.magnetosphere import Tsyganenko
+
+date = datetime(2023, 10, 15, 2, 35)  # UTC
+external = Tsyganenko(date, '96', input_file='path/to/t96/gt-input.json',
+                     reference_file='path/to/earth-reference/gt-input.json')
+print(external.parmod[:4])  # Pdyn, Dst, By_GSM, Bz_GSM
+print(external.get_field(25_484_800., 1_000_000., 500_000.))  # GEO, метры -> тесла
+```
+
+Продолжение Python-примера выше: короткая траектория протона 100 МэВ в сумме
+IGRF14 и внешнего T96, с сохранением физически читаемого CSV:
+
+```python
+import numpy as np
+from gtsimulation.common import Regions
+from gtsimulation.magnetic_field.magnetosphere import Gauss
+from gtsimulation.particle import Flux
+from gtsimulation.particle.generator import distribution, spectrum
+from gtsimulation.pusher import BunemanBorisSimulator
+
+internal = Gauss(date, 'IGRF', 'core', 14,
+                 coefficients_file='path/to/igrf-snapshot/gt-input.json')
+particles = Flux(
+    Spectrum=spectrum.Monolines(energy=100.),
+    Distribution=distribution.UserInput(
+        R0=np.array([[4 * 6378137.1, 1_000_000., 500_000.]]),
+        V0=np.array([[0., 0.8, 0.6]])),
+    Names='proton', Nevents=1)
+simulation = BunemanBorisSimulator(
+    particles, Num=501, Step=1e-6, Bfield=internal + external, Date=date,
+    Region=Regions.Magnetosphere, Save=[1, {'Clock': True, 'Energy': True}],
+    Verbose=0, Output=None)
+track = simulation()[0][0]['Track']
+np.savetxt('t96-trajectory.csv', np.column_stack([
+    track['Clock'], track['Coordinates'], track['Energy']]), delimiter=',',
+    header='time_s,x_m,y_m,z_m,energy_MeV', comments='')
+print(len(track['Clock']), 'points written to t96-trajectory.csv')
+```
+
+Ожидаются 501 строка данных и заголовок CSV: время, координаты в метрах,
+энергия в МэВ. Это пример расчёта, не утверждение о точности модели
+относительно наблюдений.
+
+GT выбирает драйверы по содержащему интервалу:
+02:34:59 относится к строке 02:30, 02:35:00 — к строке 02:35. Правая граница
+всего пакета исключена; за ней GT возвращает ошибку, сохраняя прежнее состояние.
+
+[Локальная конвертация и offline](docs/t96-hro.md#локальная-конвертация-и-offline) ·
+[Свежие расчёты и 14 сверок Dst](testing.md#свежая-цепочка-t96-и-ручная-проверка-dst)
 
 ## TA15-B из пятиминутного OMNI
 
@@ -152,7 +364,9 @@ run_ta15() {
 run_ta15
 ```
 
-`--gsw-velocity as-provided` оставляет `Vy` как в файле, а `restore-aberration` добавляет `+29,78 км/с` перед построением GSW. Оба режима доступны для обоих продуктов. `--b-index-frame gsw` нужен для передачи в GT. Без `--for-gt` команда выдаёт диагностический CSV, в том числе для отдельного исследования индекса в GSM.
+`--gsw-velocity as-provided` оставляет `Vy` как в файле, а `restore-aberration` добавляет `+29,78 км/с` перед построением GSW. Оба режима доступны для обоих продуктов. Это четыре сочетания: HRO без поправки, HRO с поправкой, HRO2 без поправки и HRO2 с поправкой. Продукт NASA и режим GSW выбираются независимо. [Все четыре проверенные цепочки](testing.md#четыре-холодные-цепочки-ta15-b).
+
+`--b-index-frame gsw` нужен для передачи в GT. Без `--for-gt` команда выдаёт диагностический CSV, в том числе для отдельного исследования индекса в GSM. Новый выбор источников T96 не меняет этот преобразователь.
 
 После скачивания проверьте `result.omni_dataset`, `result.omni_sources` и `result.igrf14_source` в JSON. Там указаны URL, режим получения и SHA-256. В `result.csv` видны четыре драйвера, использованный вектор скорости, наклон и статус каждого окна. При `--for-gt` входные файлы скопированы в `raw/` исходного пакета с путём из `result.bundle`. Сетевой вариант принимает `--offline` для повторения из проверенного кэша. Без подходящего кэша возвращается код `3`. Неполное окно для GT возвращает код `4`, а диагностический CSV показывает причину.
 
@@ -313,6 +527,6 @@ reference = api.prepare_gt(result["bundle"], "./gt-inputs", purpose="earth-refer
 assert api.validate_gt_input(reference["gt_input_file"])["passed"]
 ```
 
-Для программного использования есть `FetchRequest`, `IGRFRequest`, `CHAOSRequest`, `EarthModelRequest`, `PlanetaryRequest`, `MIORequest`, `JF12Request`, функции `fetch`, `convert`, `select_inputs`, `select_coefficients`, `select_mio_coefficients`, `generate`, `estimate_jf12`, `prepare_gt`, `validate_gt_input` и инструменты проверки/повтора bundle. `derive-ta15` представлен отдельной CLI-командой; реализация видна в [`services/ta15_omni.py`](src/gtdataloader/services/ta15_omni.py).
+Для программного использования есть `FetchRequest`, `T96HRORequest`, `IGRFRequest`, `CHAOSRequest`, `EarthModelRequest`, `PlanetaryRequest`, `MIORequest`, `JF12Request`, функции `fetch`, `convert`, `select_inputs`, `select_coefficients`, `select_mio_coefficients`, `generate`, `estimate_jf12`, `prepare_gt`, `validate_gt_input` и инструменты проверки/повтора bundle. `derive-ta15` представлен отдельной CLI-командой; реализация видна в [`services/ta15_omni.py`](src/gtdataloader/services/ta15_omni.py).
 
 Исходный аддон 1.0.3 выделен из `IgorCim/GTsimulation` на коммите `be4bf16f3e699f721b26ca0c59a29e7c793ede82`. Шесть прежних `download_*` и `load_*` доступны через `gtdataloader.api` и `gtdataloader.compat.fetcher`. Кодсеты, версии, права на код и происхождение внешних данных описаны отдельно. [Миграция](docs/migration.md) · [Происхождение](provenance.json) · [Сторонние материалы](THIRD_PARTY_NOTICES.md)

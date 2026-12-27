@@ -25,6 +25,13 @@ def catalog():
                 "gt_integration": "explicit_companion_protocol_v1_verified",
             }
         )
+        if model == "t96":
+            entries[-1].update(
+                omni_datasets=["omni2", "hro", "hro2"],
+                hro_dst_source="omni2",
+                hro_dst_policy="nearest-hour-tie-earlier-v1",
+                hro_requires_gt_companion="0.4.1+gtdl.2",
+            )
     entries.append(
         {
             "source": "igrf",
