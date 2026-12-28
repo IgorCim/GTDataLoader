@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "659dc3caa58eaa54e1540771641f6451fdd1401992cfe10c239ab20d0633160b",
+      "sha256": "aa848cdd9819ed20792648dd73e73a75c7541da27f98013a7c451eefefb98ed9",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3275,6 +3275,18 @@
       "sha256": "c0b2eb54d29ac58a6d4f2ba0e362f7062b7c182332a1f3724674dcbb56777a5b",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "validation/acceptance-20261228.json",
+      "sha256": "2ebd6854b8c25e1e4453d8c29a8057eba2158ff53879be28df06480900333229",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only factual test summary: counts, provenance and failure metadata; no scientific payload or private machine paths.",
       "evidence": [
         {
           "path": "LICENSE",
