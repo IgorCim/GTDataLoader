@@ -1,0 +1,198 @@
+{
+  "schema": "gtdataloader-public-acceptance-summary-v1",
+  "date_utc": "2026-12-28",
+  "tested_commit": "51f8d356f75a5a2431fd11c7b579f946c3aa877d",
+  "source_fingerprint": "89f1e091d39e2c154b67a721d43c182f820e2d439b1c4f8fe7a3cdbb25260845",
+  "loader_version": "0.12.0.dev1",
+  "gt_companion_version": "0.4.1+gtdl.2",
+  "status": "CONTROLLED_PASS_EXTERNAL_PARTIAL",
+  "combined_multiple_attempts": true,
+  "full_run": {
+    "id": "user-20261228T130237Z-6afc68e6",
+    "summary_sha256": "c1c35675dc866a6b0738a5b1286afb423ba9df4f48a8b8efc4746929a247065a",
+    "junit": {
+      "tests": 4313,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full_loader_each_install": {
+      "legacy": 190,
+      "unit": 1819,
+      "integration": 3,
+      "total": 2012
+    },
+    "gt_contracts_each_install": 48,
+    "independent_qa_each_install": 54,
+    "native_windows": {
+      "t96": 62,
+      "http_tls": 20,
+      "io": 3
+    },
+    "gt_original_defaults_each_install": 23,
+    "t96_fresh_datasets_passed": 2,
+    "ta15_four_cold_chains": [
+      {
+        "case": "hro-as-provided",
+        "dataset": "hro",
+        "gsw_mode": "as-provided",
+        "rows": 12,
+        "trajectory_samples": 501,
+        "omni_mode": "network",
+        "igrf_mode": "network",
+        "independent_fields_and_trajectory": "PASS"
+      },
+      {
+        "case": "hro-restore-aberration",
+        "dataset": "hro",
+        "gsw_mode": "restore-aberration",
+        "rows": 12,
+        "trajectory_samples": 501,
+        "omni_mode": "network",
+        "igrf_mode": "network",
+        "independent_fields_and_trajectory": "PASS"
+      },
+      {
+        "case": "hro2-as-provided",
+        "dataset": "hro2",
+        "gsw_mode": "as-provided",
+        "rows": 12,
+        "trajectory_samples": 501,
+        "omni_mode": "network",
+        "igrf_mode": "network",
+        "independent_fields_and_trajectory": "PASS"
+      },
+      {
+        "case": "hro2-restore-aberration",
+        "dataset": "hro2",
+        "gsw_mode": "restore-aberration",
+        "rows": 12,
+        "trajectory_samples": 501,
+        "omni_mode": "network",
+        "igrf_mode": "network",
+        "independent_fields_and_trajectory": "PASS"
+      }
+    ],
+    "actual_user_t96": {
+      "packets": 3,
+      "rows": 7,
+      "independent_field_points": 42,
+      "trajectories": 3,
+      "samples_each": 501
+    },
+    "unchanged_original_files": 4992,
+    "verified_backups": 3
+  },
+  "targeted_retry": {
+    "id": "20261228T144045Z-d1849e",
+    "summary_sha256": "4f89996a2befb1130c867b7039bf9de1219b81fe024026315cd9e462c24ccb10",
+    "passed_checks": 3,
+    "total_checks": 3,
+    "initial_data_cache": "empty for each request",
+    "automatic_retries": 0,
+    "cases": [
+      "IGRF14-Windows",
+      "IGRF14-WSL",
+      "HRO2-Dst-2024-09-10T15:15Z"
+    ],
+    "igrf14_windows_and_wsl_to_actual_gt": "PASS",
+    "exact_hro2_query_utc": "2024-09-10T15:15:00Z",
+    "selected_dst_utc": "2024-09-10T15:00:00Z",
+    "raw_canonical_and_gt_values_checked": true,
+    "independent_t96_field_points": 6,
+    "source_modes": [
+      "network",
+      "network"
+    ]
+  },
+  "network_catalog": {
+    "Windows": {
+      "first_run_passed": 13,
+      "total": 26,
+      "passed_across_full_run_and_retry": 14,
+      "remaining_unavailable": [
+        "CHAOS-7.18-core",
+        "CHAOS-7.18-static",
+        "CHAOS-8.5-core",
+        "CHAOS-8.5-static",
+        "cm6-core",
+        "cm6-static",
+        "cov-obs-internal",
+        "lcs-static",
+        "sifm-core",
+        "sifm-static",
+        "cm6-mio",
+        "TA15-author-archive"
+      ]
+    },
+    "WSL": {
+      "first_run_passed": 13,
+      "total": 26,
+      "passed_across_full_run_and_retry": 14,
+      "remaining_unavailable": [
+        "CHAOS-7.18-core",
+        "CHAOS-7.18-static",
+        "CHAOS-8.5-core",
+        "CHAOS-8.5-static",
+        "cm6-core",
+        "cm6-static",
+        "cov-obs-internal",
+        "lcs-static",
+        "sifm-core",
+        "sifm-static",
+        "cm6-mio",
+        "TA15-author-archive"
+      ],
+      "CelesTrak_mode": "verified_transfer_from_current_Windows_network_snapshot"
+    }
+  },
+  "dst_queries": {
+    "first_full_run_passed": 6,
+    "total": 7,
+    "passed_across_full_run_and_retry": 7,
+    "note": "Six original passes plus one separate successful retry; not a single all-pass seven-request run"
+  },
+  "independent_curl_control": {
+    "results": [
+      {
+        "name": "IGRF14",
+        "url": "https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt",
+        "exit_code": 0,
+        "bytes": 42411
+      },
+      {
+        "name": "HRO2-2024",
+        "url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2024.asc",
+        "exit_code": 56,
+        "bytes": 19488000
+      },
+      {
+        "name": "OMNI2-2024",
+        "url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2024.dat",
+        "exit_code": 0,
+        "bytes": 2881152
+      }
+    ],
+    "counted_separately_from_loader": true,
+    "Windows_target_IPv4_routes": "physical Wi-Fi",
+    "system_proxy_enabled": false,
+    "user_reported_vpn_disabled": true,
+    "hro2_loader_complete_bytes": 34468416,
+    "hro2_curl_error": "Recv failure: Connection was reset",
+    "root_cause_of_reset": "not established"
+  },
+  "scientific_data_distributed": false,
+  "limits": [
+    "Counts are executions including source/wheel repeats, not unique physical cases",
+    "Full run and targeted retries are separate retained attempts; initial failures remain recorded",
+    "DTU and the author TA15 archive remained unavailable in the tested routes",
+    "The independent curl HRO2 transfer failed although Loader acquired the complete file",
+    "OMNI2 with VPN was not established by the separate VPN-disabled retry",
+    "No claim of model accuracy against observations or correctness for every input/OS",
+    "GT Geant4 interactions are outside this external-data acceptance scope"
+  ],
+  "provenance": {
+    "summary_only": true,
+    "raw_files_arrays_and_private_machine_paths_omitted": true
+  }
+}
