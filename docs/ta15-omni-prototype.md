@@ -1,5 +1,13 @@
 # Прототип расчёта TA15-B из OMNI
 
+> Эта страница сохраняет описание исследовательского прототипа и
+> локального способа обработки. В текущем Loader есть также
+> **автоматическая загрузка HRO/HRO2** через `--omni-dataset` и
+> подготовка пакета GT через `--for-gt`.
+> Начните с [актуального руководства](../loader.md#ta15-b-из-пятиминутного-omni)
+> и [сравнения OMNI2/HRO/HRO2](../loader.md#какой-продукт-выбрать-для-конкретной-модели).
+> Ниже результаты прежних сравнений сохранены как исторические.
+
 Команда `derive-ta15` готовит локальный диагностический CSV для сравнения
 научных вариантов. Источники задаются явно. Нужен стандартный 49-колоночный
 OMNIWeb HRO ASCII с шагом пять минут и таблица коэффициентов NOAA IGRF14.
@@ -55,9 +63,13 @@ CSV показывает рассчитанные величины, давлен
 Неполное окно или выход величин за пределы протокола GT даёт код `4`.
 
 ```powershell
-python -m gtdataloader prepare-gt --bundle <bundle> --model T15B --output-dir .\gt-inputs --json
-python -m gtdataloader validate-gt --input <gt_input_file> --json
+python -m gtdataloader prepare-gt --bundle 'path\to\bundle' --model T15B --output-dir .\gt-inputs --json
+python -m gtdataloader validate-gt --input 'path\to\gt-input.json' --json
 ```
+
+Замените обозначения `path\to\...` реальными путями из результатов команд.
+Это описание T15B; его не следует переносить на часовой путь T96 или
+на пятиминутный T96 с отдельным Dst.
 
 GT companion `0.4.1+gtdl.1` читает `gt-input.json` через `Tsyganenko(...,
 input_file=..., reference_file=...)`. Подготовьте `reference_file` из тех же
