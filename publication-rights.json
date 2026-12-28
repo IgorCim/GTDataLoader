@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "6bf71b40f7c6455280ca40ad7cc10f4e99f53e7d7946fb75f430233771f64f36",
+      "sha256": "659dc3caa58eaa54e1540771641f6451fdd1401992cfe10c239ab20d0633160b",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -124,7 +124,7 @@
     },
     {
       "path": "docs/cli-stage3.md",
-      "sha256": "025d43f525d2b04a4bdc9bdf05ef31713ce112d29f5ab02f5b7c85bc94738552",
+      "sha256": "b7494b44acb07804bf41f3a80b2d9ba7b902bdcc6b28ab6a8f4b0db2a194769e",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -420,7 +420,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "84bc49d7d2d86a13142288ce7cf95352a411478dc62ab6066c5f2d747309682f"
+      "sha256": "9f7c5a81e562ceb7e6f24abf287be8497e14bab80d6375ae838ab7fcb416e671"
     },
     {
       "path": "docs/ta15-omni-prototype.md",
@@ -432,7 +432,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "817dfbee6be32f6a503a6ff1f8be9341a30aefea782736327c1716de99bf1781"
+      "sha256": "e0a3925cbe2fc793173c5d6675e0ebc708f972fb648e78ac952cf4cd7372af91"
     },
     {
       "path": "docs/testing.md",
@@ -612,7 +612,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "44f8c233dd9db288a0825e7d00234eae463d93f2b9596fbf152307aa1446df99"
+      "sha256": "c1060561f22cf2ace0727315b6456fead1840346b2b51b40b8d46ca42454a718"
     },
     {
       "path": "provenance.json",
@@ -2476,7 +2476,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "261efad0015eb343a47d0d08905830085451992b43f625527a1425e932d14b27"
+      "sha256": "71f2618369a459a7252b6e81a05b65266ee443b21bdf05702f39b236ac93193f"
     },
     {
       "path": "tests/conftest.py",
