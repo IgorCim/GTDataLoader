@@ -52,7 +52,7 @@ $root = Join-Path $env:LOCALAPPDATA ('GTDL\reader-' + (Get-Date -Format 'yyyyMMd
 $sourceRef = 'main'
 & {
     $ErrorActionPreference = 'Stop'
-    $basePython = (Get-Command python -CommandType Application -ErrorAction Stop).Source
+    $basePython = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     & $basePython -I -c "import sys; assert sys.version_info[:2] == (3,12), sys.version; print(sys.version)"
     if ($LASTEXITCODE -ne 0) { throw 'Нужен Python 3.12' }
     New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null

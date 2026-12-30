@@ -10,7 +10,7 @@ function Invoke-GTProgram {
         [Parameter(Mandatory=$true)][string] $LogDirectory,
         [string] $Label = 'command'
     )
-    $executablePath = (Get-Command $Executable -CommandType Application -ErrorAction Stop).Source
+    $executablePath = (Get-Command $Executable -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $safeLabel = ([regex]::Replace($Label, '[^A-Za-z0-9_-]', '-')).Substring(0, [Math]::Min(48, $Label.Length))
     if (-not $safeLabel) { $safeLabel = 'command' }
     $log = Join-Path $LogDirectory ($safeLabel + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))

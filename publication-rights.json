@@ -376,7 +376,7 @@
     },
     {
       "path": "docs/powershell/Invoke-GTDataLoader.ps1",
-      "sha256": "d4266123b39bb7a99ad951030f09bf1fd6b54a4212eacb27d18af8381fa4a15c",
+      "sha256": "78a462c1204f5b4799a8d42dab0dd60f91dc9a6c4fcad193aa42ca502f765f2d",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -660,7 +660,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "b1879eed9ecd6f675e3698fbdc8d4f56f4a0531f26ff99adb86a4bbba17bd054"
+      "sha256": "502dee2654c8ba2428316365237521759f431c6b7e63e4d1c806a52b6dbcd577"
     },
     {
       "path": "provenance.json",
