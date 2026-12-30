@@ -76,7 +76,7 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "3e7166d151f7fb447a98d5372019e6dfa35def8c93a392c6d0d3111649a2b339",
+      "sha256": "e402921a406165e84b3af221e1cce18d8ff6ca300495c7e8c1c3504e8c0d77e5",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "aa848cdd9819ed20792648dd73e73a75c7541da27f98013a7c451eefefb98ed9",
+      "sha256": "e67ea0570383a0e7018402de02016c0aa8bdc9af8fc999de8e054b6e41f9af37",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -115,6 +115,18 @@
       "sha256": "21a40036e3d08c497bcb74cd7320e08e169ddfd0abb39aeedd106d925b13206a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "docs/cli-reference.md",
+      "sha256": "a3bc615e1eee2156b0366d6b43b52a63c5b2b99945d6f495782bea1fe5b4eb0e",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
         {
           "path": "LICENSE",
@@ -355,6 +367,42 @@
       "sha256": "e4c425cf5b75e5d75dcc3a504dda506ae6182a92c06e0f6e1790372a279a88a4",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "docs/powershell/Invoke-GTDataLoader.ps1",
+      "sha256": "d4266123b39bb7a99ad951030f09bf1fd6b54a4212eacb27d18af8381fa4a15c",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "docs/reader/run_gt.py",
+      "sha256": "6d77bfd66e55e87167d94820c5ba90bdf0b1cd56837a1684fb4383a6e2f88ecd",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "docs/reader/setup_gt.sh",
+      "sha256": "df83a49163c6f4c52fb329c85ed0cffc5e023d225a5e1156f34fd53bdcd36af6",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
         {
           "path": "LICENSE",
@@ -612,7 +660,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "c1060561f22cf2ace0727315b6456fead1840346b2b51b40b8d46ca42454a718"
+      "sha256": "b1879eed9ecd6f675e3698fbdc8d4f56f4a0531f26ff99adb86a4bbba17bd054"
     },
     {
       "path": "provenance.json",
