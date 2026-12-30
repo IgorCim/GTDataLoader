@@ -5,6 +5,9 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 from gtsimulation.common import Regions
 from gtsimulation.magnetic_field.magnetosphere import Gauss, Tsyganenko
 from gtsimulation.particle import Flux
@@ -51,19 +54,16 @@ def main():
                header="x_m,y_m,z_m,Bx_external_nT,By_external_nT,Bz_external_nT,Bx_total_nT,By_total_nT,Bz_total_nT")
     np.savetxt(args.output / "trajectory.csv", table, delimiter=",", comments="",
                header="time_s,x_m,y_m,z_m,energy_MeV")
-    # A dependency-free plot that can be opened in a browser.
-    xy = table[:, 1:3]
-    low, span = xy.min(axis=0), np.ptp(xy, axis=0)
-    span[span == 0] = 1.
-    xy = (xy - low) / span
-    points = " ".join(f"{40+720*x:.3f},{360-320*y:.3f}" for x, y in xy)
-    (args.output / "trajectory.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410">'
-        '<rect width="800" height="410" fill="white"/>'
-        '<text x="40" y="24" font-size="16">Proton 100 MeV; GEO x-y projection; independent axis scales</text>'
-        f'<polyline points="{points}" fill="none" stroke="#125a9c" stroke-width="2"/>'
-        '<text x="40" y="395" font-size="14">Numeric coordinates and SI units: trajectory.csv</text></svg>',
-        encoding="utf-8")
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.plot(table[:, 1], table[:, 2], color="#125a9c", label="trajectory")
+    ax.scatter(table[[0, -1], 1], table[[0, -1], 2], color=["green", "red"], zorder=3)
+    ax.set(xlabel="GEO x, m", ylabel="GEO y, m",
+           title=f"Proton 100 MeV; IGRF14 + T{args.model}; x-y projection")
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(args.output / "trajectory.svg", metadata={"Date": None})
+    plt.close(fig)
     print("UTC", args.at, "model", args.model, "drivers", np.atleast_1d(external.parmod)[:4])
     print("EXTERNAL_GEO_nT", external_nt)
     print("TOTAL_GEO_nT", total_nt)

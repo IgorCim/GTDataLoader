@@ -388,7 +388,7 @@
     },
     {
       "path": "docs/reader/run_gt.py",
-      "sha256": "1e8b93d6b00f508230a187891f6e33cd4bada0cbd071094f4e5292897808b6f6",
+      "sha256": "e85ae985c07980eb1192ec938d06a9afe15cef9fdb3a800fddb8753065002428",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -400,7 +400,7 @@
     },
     {
       "path": "docs/reader/setup_gt.sh",
-      "sha256": "1d10364cf30eabc8c355fe4fca1c443bef48ee83d8a5754f3707e8f3fa764dd9",
+      "sha256": "799c042c3402cc825ac3b34eb11dfeba179e86b62f22dd382c880cfc3dc4fd76",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -660,7 +660,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "fb57a9cc64d16d154d4cde0c38c4b22c388f881cb6a5486eafb87f52a3bbdde3"
+      "sha256": "92eb949e1b9dc8dfd2d7455cf000508e22b08a2574e4dc9053712af5319bb29c"
     },
     {
       "path": "provenance.json",

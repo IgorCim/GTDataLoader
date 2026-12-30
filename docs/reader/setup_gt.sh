@@ -25,7 +25,7 @@ git -C "$gt_work/source" -c user.name='GTDataLoader reader' -c user.email='reade
     am "$loader_repo/integrations/gtsimulation/GTsimulation-external-inputs.patch"
 git -C "$gt_work/source" apply --check "$loader_repo/docs/integrations/GT-t96-hro.patch"
 git -C "$gt_work/source" apply "$loader_repo/docs/integrations/GT-t96-hro.patch"
-"$gt_work/env/bin/python" -m pip install --no-cache-dir "$gt_work/source" \
+"$gt_work/env/bin/python" -m pip install --no-cache-dir "$gt_work/source" 'matplotlib>=3.10,<4' \
     --config-settings=cmake.define.BUILD_GEANT4_COMPONENTS=OFF
 "$gt_work/env/bin/python" -B -I -c "import importlib.metadata as m, importlib.util as u; import gtsimulation; assert m.version('GTsimulation') == '0.4.1+gtdl.2'; assert u.find_spec('gtdataloader') is None; print('GT_SETUP_PASS', m.version('GTsimulation'), 'LOADER_ABSENT')"
 printf 'GT Python: %s\n' "$gt_work/env/bin/python"
