@@ -1,76 +1,552 @@
-# GTDataLoader: руководство пользователя и описание преобразований
+# GTDataLoader: от установки до расчёта в GT
 
-[О проекте](README.md) · [Проверки и результаты](testing.md) · [Исходный код](src/gtdataloader)
+GTDataLoader загружает научные исходники, проверяет их и готовит файлы для
+магнитных и атмосферных моделей. GTsimulation читает подготовленные файлы
+и рассчитывает поле и движение частиц. Это два отдельных Python-пакета.
 
-GTDataLoader получает внешние данные, проверяет их и подготавливает файлы для
-GTsimulation. GT затем читает эти файлы по явно указанным путям. Например,
-для T96 Loader подготавливает давление солнечного ветра, Dst и две компоненты
-межпланетного магнитного поля; модель GT использует их для расчёта поля,
-а симулятор — для расчёта движения частицы.
+Руководство состоит из трёх частей:
 
-Это руководство описывает **Loader `0.12.0.dev1`** из этого репозитория.
-Для нового пятиминутного T96 нужен **GT companion `0.4.1+gtdl.2`**.
-Companion — отдельная копия GT с опубликованными здесь изменениями интерфейса.
-Обычный GT `0.4.1` новых аргументов чтения файлов не предоставляет.
-Прежние внешние входы поддерживаются также companion `0.4.1+gtdl.1`.
+1. **Практический маршрут ниже:** установка → NASA OMNI → четыре входа T96 →
+   пакет GT → настоящее поле и траектория. Затем — четыре варианта TA15-B.
+2. **[Справочник всех команд и флагов](docs/cli-reference.md):** как составить
+   собственный запрос, допустимые значения, единицы и ограничения.
+3. **[Научное описание](#научное-описание):** происхождение данных, OMNI2/HRO/HRO2,
+   правило Dst, оба режима скорости, формулы, качество и границы проверки.
 
-У руководства два маршрута чтения:
+Версии этого интерфейса: **Loader 0.12.0.dev1**, **GT companion 0.4.1+gtdl.2**.
+Пакет пока устанавливается из GitHub, а не из опубликованного релиза PyPI.
+Обычный GT 0.4.1 не имеет показанных ниже аргументов внешних файлов.
 
-- **Первый запуск:** [установка](#установка-и-первый-запрос) →
-  [часовой OMNI](#первый-запрос-часовые-t89-и-t96) →
-  [содержимое пакета](#как-устроены-файлы-и-как-посмотреть-числа) →
-  [подключение к GT](#пакеты-в-симуляции).
-- **Расчёт для исследования:** [выбор источника](#поддерживаемые-модели) →
-  [T96](#t96-omni2-hro-и-hro2) или [TA15-B](#ta15-b-из-пятиминутного-omni) →
-  [физика TA15](#физика-преобразования) →
-  [поле и траектория](#расчёт-поля-и-траектории-в-gt) →
-  [сохранение воспроизводимого расчёта](#воспроизводимость-и-границы-проверок).
+## 1. Что потребуется и что получится
 
-## Содержание
+Основной маршрут написан для **Windows PowerShell 5.1**, Python **3.12**,
+Git и уже установленной Ubuntu в WSL. Loader работает в Windows; GT — в Ubuntu.
+Здесь используются GitHub (включая официальный архив uv от Astral), PyPI, NASA и NOAA.
+Проверка TLS остаётся включённой. Смена VPN не является обязательным шагом:
+при сетевом отказе сохраняется неуспешная попытка, следующие шаги не запускаются.
 
-**TA15-B: нужны данные без поправки или с `+29,78 км/с`?**
-Перейдите к [выбору режима скорости](#как-выбрать-режим-скорости):
-там объяснены физический смысл поправки, её источник, два сценария
-применения и влияние на входы модели.
+В конце у вас будет собственная новая папка с исходниками, исходными таблицами,
+пакетами, четырьмя числами T96/TA15-B в CSV, полем в CSV, траекторией из 501 точки
+и графиком SVG. Научные файлы загружаются отдельно и не входят в Git-репозиторий.
 
-1. [Роль Loader и граница с GT](#роль-loader-и-граница-с-gt)
-2. [Поддерживаемые модели и выбор источника](#поддерживаемые-модели)
+**Как выполнять:** копируйте блоки PowerShell целиком, по порядку, в одно окно.
+Знак приглашения `PS C:\...>` копировать не нужно. Каждый блок заключён в `& { ... }`:
+ошибка останавливает этот блок. Не переходите к следующему, пока не увидели его
+надпись `PASS`. После перезапуска PowerShell достаточно восстановить `$root`
+путём из первого шага: остальные настройки читаются из `session.json`.
 
-   - [OMNI2, HRO, HRO2: что это за продукты и чем они различаются](#что-означают-omni2-hro-и-hro2)
-   - [Какая модель что получает: общая таблица](#какой-продукт-выбрать-для-конкретной-модели)
-   - [Что произойдёт без явного выбора продукта](#как-выбор-продукта-связан-с-командой)
+Это учебный расчёт для **15 октября 2023, 02:35 UTC**. Интервал драйверов —
+`[02:00, 03:00)`. Дату, эпоху расчёта и выбранный Git ref задаём один раз.
+Для другой задачи меняйте их согласованно; время всегда UTC.
 
-3. [Установка и первый запрос](#установка-и-первый-запрос)
-4. [Команды, время, ответы и коды завершения](#команды-и-форматы)
-5. [Файлы пакета и просмотр чисел](#как-устроены-файлы-и-как-посмотреть-числа)
-6. [T89: категория Kp](#t89-категория-kp)
-7. [T96: OMNI2, HRO и HRO2](#t96-omni2-hro-и-hro2)
+## 2. Скачать проект и установить Loader
 
-   - [Почему T96 HRO/HRO2 автоматически получает Dst из OMNI2](#почему-при-запросе-hro-скачивается-omni2)
-   - [Dst: правило 30/35 минут, примеры и границы](#правило-выбора-dst)
-   - [Два разных выбора времени: подготовка Dst и чтение строки GT](#как-gt-использует-уже-подготовленный-dst)
-   - [Посмотреть время Dst и все четыре числа в CSV](#как-увидеть-dst-и-все-четыре-числа-отдельными-столбцами)
+Python 3.12 и Git должны находиться в `PATH`. Проверка версии остановит установку,
+если команда `python` указывает на другой Python. Если Python установлен по
+другому пути, замените только строку `$basePython = ...` его полным путём.
+Ничего активировать и менять политику выполнения PowerShell не требуется.
 
-8. [TA15-B: загрузка и четыре сочетания режимов](#ta15-b-из-пятиминутного-omni)
+<!-- reader:install -->
+```powershell
+$root = Join-Path $env:LOCALAPPDATA ('GTDL\reader-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$sourceRef = 'main'
+& {
+    $ErrorActionPreference = 'Stop'
+    $basePython = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    & $basePython -I -c "import sys; assert sys.version_info[:2] == (3,12), sys.version; print(sys.version)"
+    if ($LASTEXITCODE -ne 0) { throw 'Нужен Python 3.12' }
+    New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+    $code = Join-Path $root 'code'
+    git clone --branch $sourceRef --single-branch https://github.com/IgorCim/GTDataLoader.git $code
+    if ($LASTEXITCODE -ne 0) { throw 'Git clone не завершён; установка остановлена' }
+    $commit = git -C $code rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось прочитать commit' }
+    & $basePython -m venv "$root\env"
+    if ($LASTEXITCODE -ne 0) { throw 'Окружение не создано' }
+    $python = Join-Path $root 'env\Scripts\python.exe'
+    & $python -m pip install --no-cache-dir --index-url https://pypi.org/simple $code
+    if ($LASTEXITCODE -ne 0) { throw 'Установка Loader не завершена' }
+    & $python -B -I -m gtdataloader --version
+    if ($LASTEXITCODE -ne 0) { throw 'Loader не запускается' }
+    $catalog = & $python -B -I -X utf8 -m gtdataloader catalog --json
+    if ($LASTEXITCODE -ne 0) { throw 'Каталог Loader не получен' }
+    $catalog | Set-Content -LiteralPath "$root\catalog.json" -Encoding UTF8
+    @{ root=$root; code=$code; python=$python; commit="$commit";
+       start='2023-10-15T02:00:00Z'; end='2023-10-15T03:00:00Z';
+       at='2023-10-15T02:35:00Z' } |
+        ConvertTo-Json | Set-Content -LiteralPath "$root\session.json" -Encoding UTF8
+    "INSTALL PASS: $root; commit=$commit"
+    Invoke-Item -LiteralPath $root
+}
+```
 
-   - [Без поправки или +29,78 км/с: как выбрать](#как-выбрать-режим-скорости)
-   - [Откуда берётся поправка: движение Земли и документация NASA](#откуда-берётся-поправка)
-   - [Два сценария применения и параметры команды](#сценарии-применения)
-   - [Что меняется в четырёх входах TA15-B](#что-меняется-в-четырёх-входах)
-   - [Почему выбор HRO/HRO2 не выбирает поправку автоматически](#выбор-режима-и-источника-omni)
+Ожидается `gtdataloader 0.12.0.dev1`, затем `INSTALL PASS`. Откроется новая папка:
+`code` — код проекта, `env` — установленная программа, `session.json` — ваши пути
+и время. Это ещё не загруженные научные данные.
 
-9. [TA15-B: формулы, координаты, окно, качество](#физика-преобразования)
-10. [Сравнение с архивом Цыганенко](#сравнение-с-архивом-цыганенко)
-11. [Атмосферные входы NRLMSIS](#атмосферные-входы-nrlmsis)
-12. [IGRF, CHAOS и другие коэффициентные модели](#коэффициенты-магнитного-поля)
-13. [Ионосферные модели DIFI-6 и CM6 MIO](#ионосферные-модели-difi-6-и-cm6-mio)
-14. [Генерация турбулентности JF12](#генерация-турбулентности-jf12)
-15. [Пакеты, companion и расчёт в GT](#пакеты-в-симуляции)
-16. [Кэш, offline и локальные данные](#кэш-offline-и-локальные-данные)
-17. [Диагностика ошибок](#если-команда-не-сработала)
-18. [Воспроизводимость и проверки](#воспроизводимость-и-границы-проверок)
-19. [Архитектура и Python API](#архитектура-и-python-api)
-20. [Ответы на частые вопросы](#ответы-на-частые-вопросы)
+<a id="команды-и-форматы"></a>
+<a id="как-устроены-файлы-и-как-посмотреть-числа"></a>
+<a id="как-увидеть-dst-и-все-четыре-числа-отдельными-столбцами"></a>
+<a id="скачать-t96-и-физически-посмотреть-пакет"></a>
+## 3. Загрузить T96 HRO и открыть все четыре числа
+
+Выбираем **HRO, пятиминутный OMNI**. Loader загрузит два годовых файла:
+HRO — давление и GSM-поле; **OMNI2 — часовой Dst**. Подробно это объяснено
+[в научном разделе T96](#t96-omni2-hro-и-hro2). Для HRO2 меняется только значение
+`--omni-dataset hro2`; часовой вариант — `omni2`.
+
+Помощник `Invoke-GTDataLoader` запускает обычную CLI-команду, сохраняет раздельно
+JSON, диагностику и настоящий код завершения. Это устраняет ложный красный
+`NativeCommandError` Windows PowerShell для обычного сообщения о ходе работы.
+Он не скрывает настоящие ошибки: при ненулевом коде блок останавливается.
+
+<!-- reader:fetch -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $r = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 't96-hro' -Arguments @(
+        'fetch', '--source','omni', '--model','t96', '--omni-dataset','hro',
+        '--start',$s.start, '--end',$s.end, '--timeout','300',
+        '--cache-dir',"$root\cache", '--output-dir',"$root\data"
+    )
+    $r | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath "$root\t96.json" -Encoding UTF8
+    $r.source_records | Format-List path,mode,size,sha256,final_url
+    $view = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'inspect' -Arguments @(
+        'inspect','--bundle',$r.bundle,'--rows','12'
+    )
+    function NumberText([double]$value) {
+        $value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+    }
+    $table = @($view.head | ForEach-Object {
+        [pscustomobject]@{UTC=$_.date; Pdyn_nPa=(NumberText $_.t96[0]); Dst_nT=(NumberText $_.t96[1]);
+                        By_GSM_nT=(NumberText $_.t96[2]); Bz_GSM_nT=(NumberText $_.t96[3])}
+    })
+    $table | Export-Csv -LiteralPath "$root\t96-drivers.csv" -NoTypeInformation -Encoding UTF8
+    $table | Format-Table -AutoSize
+    "FETCH AND INSPECT PASS: $($r.bundle)"
+    Invoke-Item -LiteralPath $r.bundle
+    Invoke-Item -LiteralPath "$root\t96-drivers.csv"
+}
+```
+
+Успех: **12 строк**, четыре числовых столбца, два `source_records`. В новой папке
+режим первого получения должен быть `network`. При явном повторном запуске
+с тем же кэшем допустим `validated_cache`; это не новая загрузка.
+В пакете лежат `raw` (оригинальные таблицы), `canonical/drivers.npz` (числа),
+`manifest.json` (происхождение, единицы, хеши), `validation.json` (проверка).
+CSV открывается обычной таблицей; если Excel показал один столбец, импортируйте
+его с разделителем **запятая**, либо посмотрите `Import-Csv "$root\t96-drivers.csv"`.
+Десятичный знак в CSV — **точка**, независимо от локали PowerShell.
+
+## 4. Подготовить три пакета для GT
+
+Для внешнего T96 нужен пакет драйверов. Дополнительно скачиваем IGRF14:
+**опора** нужна GT для геометрии магнитосферной модели, а **снимок** — для
+внутреннего поля на выбранную эпоху. IGRF не заменяет T96 и не является его Dst.
+Один пакет IGRF служит источником обоих представлений.
+
+<!-- reader:handoff -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $r = Get-Content -LiteralPath "$root\t96.json" -Raw | ConvertFrom-Json
+    $drivers = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'prepare-t96' -Arguments @(
+        'prepare-gt','--bundle',$r.bundle,'--model','T96','--output-dir',"$root\handoff"
+    )
+    $ig = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'igrf14' -Arguments @(
+        'fetch','--source','igrf','--generation','14','--timeout','300',
+        '--cache-dir',"$root\cache",'--output-dir',"$root\igrf"
+    )
+    $reference = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'earth-reference' -Arguments @(
+        'prepare-gt','--bundle',$ig.bundle,'--purpose','earth-reference','--output-dir',"$root\handoff"
+    )
+    $snapshot = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'igrf-snapshot' -Arguments @(
+        'prepare-gt','--bundle',$ig.bundle,'--at',$s.at,'--output-dir',"$root\handoff"
+    )
+    foreach ($packet in @($drivers,$reference,$snapshot)) {
+        $null = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'validate-gt' -Arguments @(
+            'validate-gt','--input',$packet.gt_input_file
+        )
+    }
+    @{drivers=$drivers.gt_input_file; reference=$reference.gt_input_file;
+      snapshot=$snapshot.gt_input_file} | ConvertTo-Json |
+        Set-Content -LiteralPath "$root\gt-files.json" -Encoding UTF8
+    'GT INPUTS PASS'
+    Invoke-Item -LiteralPath "$root\handoff"
+}
+```
+
+Ожидается `GT INPUTS PASS` и **три новых каталога `gt-input-...`**.
+В каждом есть паспорт `gt-input.json` и числовой `input.npz`;
+паспорт передаётся GT, а не редактируется вручную. `validate-gt` проверяет
+целостность и соответствие протоколу, но ещё не запускает симуляцию.
+
+## 5. Установить совместимый GT в отдельную Ubuntu-копию
+
+Убедитесь командой `wsl --list --verbose`, что дистрибутив называется `Ubuntu`.
+В Ubuntu x86_64 нужны `bash`, `curl`, `git`, `tar`, `xz`, `sha256sum`; административных команд здесь нет.
+Скрипт ниже скачает **uv 0.14.0**, отдельный Python **3.12.10**, исходный GT и
+зависимости. Применит два публичных патча **только к новой копии** и установит
+GT с `BUILD_GEANT4_COMPONENTS=OFF`. В этом режиме C++/Fortran-компиляторы и Geant4
+для данного сценария не нужны. Loader в окружение GT не устанавливается.
+Загружается закреплённый исходный commit GT без всей истории репозитория;
+исходные таблицы, входящие в сам GT, при этом не вырезаются.
+
+Все действия доступны для чтения в [setup_gt.sh](docs/reader/setup_gt.sh).
+uv скачивается из [официального выпуска 0.14.0](https://github.com/astral-sh/uv/releases/tag/0.14.0)
+с проверкой SHA256 архива. uv и Python остаются внутри нового каталога;
+профили оболочки и системный Python не изменяются.
+[Управляемый Python](https://docs.astral.sh/uv/guides/install-python/) описан у Astral.
+На загрузку и сборку может потребоваться несколько минут.
+
+<!-- reader:gt-install -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $codeLinux = wsl --distribution Ubuntu --exec wslpath -a -u $s.code
+    if ($LASTEXITCODE -ne 0) { throw 'WSL не преобразовал путь проекта' }
+    $codeLinux = ($codeLinux -join '').Trim()
+    $linuxUserHome = wsl --distribution Ubuntu --exec printenv HOME
+    if ($LASTEXITCODE -ne 0) { throw 'Не определён домашний каталог Ubuntu' }
+    $gtRoot = ($linuxUserHome -join '').Trim() + '/gtdl-reader-gt-' + [guid]::NewGuid().ToString('N').Substring(0,12)
+    $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'gt-install' -Arguments @(
+        '--distribution','Ubuntu','--exec','bash',"$codeLinux/docs/reader/setup_gt.sh",$codeLinux,$gtRoot
+    )
+    if ($p.ExitCode -ne 0) { throw "GT не установлен. Журнал: $($p.LogDirectory)" }
+    $p.StdOut
+    @{python="$gtRoot/env/bin/python"; root=$gtRoot; code=$codeLinux} | ConvertTo-Json |
+        Set-Content -LiteralPath "$root\gt-session.json" -Encoding UTF8
+    'GT INSTALL PASS'
+}
+```
+
+Ожидается `GT_SETUP_PASS 0.4.1+gtdl.2 LOADER_ABSENT`, затем `GT INSTALL PASS`.
+`STILL_RUNNING` означает, что дочерний процесс ещё работает; это не результат
+теста. Полный вывод установки сохраняется в напечатанном каталоге `logs`.
+Файлы `stdout.txt` и `stderr.txt` появляются сразу и обновляются во время
+работы. При медленной загрузке их можно открыть, не дожидаясь конца установки.
+Первая установка с новым Python и всеми зависимостями может занять десятки
+минут; это зависит от соединения. Надпись `GT INSTALL PASS` ставится только
+после настоящего импорта GT и проверки его версии.
+
+<a id="пакеты-в-симуляции"></a>
+## 6. Рассчитать поле и траекторию
+
+Готовый [run_gt.py](docs/reader/run_gt.py) — открытый пример использования GT,
+не дополнительная модель. Он получает пути к трём паспортам и время, вызывает
+публичные конструкторы GT, считает поле в одной точке GEO и движение протона
+100 МэВ в суммарном поле IGRF14 + T96. Единицы записаны в заголовках CSV.
+График Matplotlib — проекция x–y в метрах с одинаковым масштабом осей;
+он показывает рассчитанный короткий участок траектории, не магнитосферу целиком.
+
+<!-- reader:simulate -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    $g = Get-Content -LiteralPath "$root\gt-session.json" -Raw | ConvertFrom-Json
+    $f = Get-Content -LiteralPath "$root\gt-files.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    function LinuxPath([string]$path) {
+        $v = wsl --distribution Ubuntu --exec wslpath -a -u $path
+        if ($LASTEXITCODE -ne 0) { throw "Не преобразован путь: $path" }
+        ($v -join '').Trim()
+    }
+    $output = Join-Path $root ('sim-t96-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+    $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'gt-t96' -Arguments @(
+        '--distribution','Ubuntu','--exec',$g.python,'-B','-I',"$($g.code)/docs/reader/run_gt.py",
+        '--model','96','--at',$s.at,'--drivers',(LinuxPath $f.drivers),
+        '--reference',(LinuxPath $f.reference),'--snapshot',(LinuxPath $f.snapshot),
+        '--output',(LinuxPath $output)
+    )
+    if ($p.ExitCode -ne 0) { throw "GT завершился с ошибкой: $($p.LogDirectory)" }
+    $p.StdOut
+    Import-Csv -LiteralPath "$output\field.csv" | Format-List
+    $count = @(Import-Csv -LiteralPath "$output\trajectory.csv").Count
+    if ($count -ne 501) { throw "Ожидалась 501 точка, получено $count" }
+    'SIMULATION PASS: 501 points'
+    Invoke-Item -LiteralPath $output
+    Invoke-Item -LiteralPath "$output\trajectory.svg"
+}
+```
+
+Теперь полный путь T96 выполнен: **скачали → проверили → подготовили → GT прочитал
+пакет → рассчитали поле и движение**. Материальные результаты — `field.csv`,
+`trajectory.csv`, `trajectory.svg`. Это проверка выполнения сценария, а не
+независимое доказательство физической точности T96 на любых условиях.
+
+<a id="автоматическая-загрузка-и-расчёт"></a>
+## 7. TA15-B: все четыре цепочки
+
+Здесь два независимых выбора:
+
+| Выбор | Значения | Что меняется |
+| --- | --- | --- |
+| Источник OMNI | `hro` / `hro2` | Обычный каталог NASA / каталог `modified/` |
+| Скорость для GSW | `as-provided` / `restore-aberration` | Использовать Vy как в файле / добавить +29.78 км/с перед построением GSW |
+
+HRO2 не является переключателем +29.78. Оба режима скорости остаются доступными
+для обоих источников. [Когда выбирать поправку и почему](#как-выбрать-режим-скорости).
+Для передачи GT используется `--b-index-frame gsw --for-gt`.
+В этом примере все четыре цепочки доходят до поля и траектории; файл автора
+Цыганенко не используется как источник. IGRF-опора из шага 4 используется повторно.
+
+<!-- reader:ta15-four -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    $g = Get-Content -LiteralPath "$root\gt-session.json" -Raw | ConvertFrom-Json
+    $f = Get-Content -LiteralPath "$root\gt-files.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    function LinuxPath([string]$path) {
+        $v = wsl --distribution Ubuntu --exec wslpath -a -u $path
+        if ($LASTEXITCODE -ne 0) { throw "Не преобразован путь: $path" }
+        ($v -join '').Trim()
+    }
+    $summary = @()
+    function NumberText([double]$value) {
+        $value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+    }
+    $taRoot = Join-Path $root ('ta15-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+    New-Item -ItemType Directory -Path $taRoot -ErrorAction Stop | Out-Null
+    foreach ($dataset in @('hro','hro2')) {
+        foreach ($velocity in @('as-provided','restore-aberration')) {
+            $name = "$dataset-$velocity"
+            $d = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label $name -Arguments @(
+                'derive-ta15','--omni-dataset',$dataset,'--start',$s.start,'--end',$s.end,
+                '--gsw-velocity',$velocity,'--b-index-frame','gsw','--for-gt','--timeout','300',
+                '--cache-dir',"$root\cache",'--output-dir',"$taRoot\$name"
+            )
+            $d | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath "$taRoot\$name.json" -Encoding UTF8
+            $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label "gt-$name" -Arguments @(
+                'prepare-gt','--bundle',$d.bundle,'--model','T15B','--output-dir',"$root\ta15-handoff"
+            )
+            $null = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label "check-$name" -Arguments @(
+                'validate-gt','--input',$h.gt_input_file
+            )
+            $v = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label "view-$name" -Arguments @(
+                'inspect','--bundle',$d.bundle,'--rows','12'
+            )
+            $rows = @($v.head | ForEach-Object {
+                [pscustomobject]@{UTC=$_.date; Pdyn_nPa=(NumberText $_.t15b[0]); By_GSW_nT=(NumberText $_.t15b[1]);
+                                 Bz_GSW_nT=(NumberText $_.t15b[2]); B_index=(NumberText $_.t15b[3])}
+            })
+            $rows | Export-Csv -LiteralPath "$taRoot\$name-drivers.csv" -NoTypeInformation -Encoding UTF8
+            $output = "$taRoot\simulation-$name"
+            $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label "simulate-$name" -Arguments @(
+                '--distribution','Ubuntu','--exec',$g.python,'-B','-I',"$($g.code)/docs/reader/run_gt.py",
+                '--model','15B','--at',$s.at,'--drivers',(LinuxPath $h.gt_input_file),
+                '--reference',(LinuxPath $f.reference),'--snapshot',(LinuxPath $f.snapshot),
+                '--output',(LinuxPath $output)
+            )
+            if ($p.ExitCode -ne 0) { throw "GT отказал для $name; $($p.LogDirectory)" }
+            $p.StdOut
+            $summary += [pscustomobject]@{case=$name; bundle=$d.bundle; drivers_csv="$taRoot\$name-drivers.csv";
+                                         gt_input=$h.gt_input_file; simulation=$output}
+        }
+    }
+    $summary | Export-Csv -LiteralPath "$root\ta15-four.csv" -NoTypeInformation -Encoding UTF8
+    $summary | Format-Table case,drivers_csv -AutoSize
+    'TA15 FOUR CHAINS PASS'
+    Invoke-Item -LiteralPath $taRoot
+}
+```
+
+Ожидается `TA15 FOUR CHAINS PASS`. В открывшейся новой папке `ta15-...` — четыре CSV драйверов и четыре каталога
+`simulation-hro...` / `simulation-hro2...` с числовыми результатами и SVG.
+`ta15-four.csv` — указатель на результаты каждой цепочки. Один годовой файл на
+источник используется повторно через проверенный кэш, а не скачивается четыре
+раза. Это намеренная экономия загрузок, не четыре независимых холодных GET.
+Здесь явно используется тот же `$root\cache`, что в T96: уже загруженные
+в этом маршруте HRO и IGRF14 могут иметь режим `validated_cache`. HRO2 — другой
+URL и отдельная запись. Для каждого источника ответ сохраняет фактические
+режим, время и SHA256; использование кэша не записывается как новая загрузка.
+Для отдельной холодной попытки задайте новый `--cache-dir` и новый каталог вывода.
+Повторный запуск блока создаёт другую папку `ta15-...`; прежние полные и
+неполные попытки сохраняются. Шаг 6 аналогично создаёт новый `sim-t96-...`.
+
+## 8. Offline, локальный импорт и ожидаемый отказ
+
+В этом блоке проверяем ещё три обычных действия: повторение без сети,
+импорт уже скачанных исходников и отказ на невозможную дату.
+Неуспешный запрос должен дать код **2**, а не создать пригодный пакет.
+
+<!-- reader:offline -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    $r = Get-Content -LiteralPath "$root\t96.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $replay = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'offline' -Arguments @(
+        'fetch','--source','omni','--model','t96','--omni-dataset','hro',
+        '--start',$s.start,'--end',$s.end,'--offline','--cache-dir',"$root\cache",'--output-dir',"$root\replay"
+    )
+    $replay.source_records | Format-Table mode,sha256
+    $imported = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'local-import' -Arguments @(
+        'convert','--source','omni','--model','t96','--omni-dataset','hro',
+        '--start',$s.start,'--end',$s.end,'--input',"$($r.bundle)\raw",'--output-dir',"$root\imported"
+    )
+    $null = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'validate' -Arguments @(
+        'validate','--bundle',$imported.bundle
+    )
+    $bad = Invoke-GTProgram -Executable $s.python -LogDirectory "$root\logs" -Label 'bad-date' -Arguments @(
+        '-B','-I','-m','gtdataloader','fetch','--json','--source','omni','--date','2023-02-30',
+        '--output-dir',"$root\bad-date"
+    )
+    if ($bad.ExitCode -ne 2) { throw "Ожидался код 2, получен $($bad.ExitCode)" }
+    $bad.StdOut
+    'OFFLINE IMPORT AND REFUSAL PASS'
+}
+```
+
+Ожидается `offline_replay`, затем `OFFLINE IMPORT AND REFUSAL PASS`.
+Перечень повреждений пакета, пропусков и других отказов находится
+[в testing.md](testing.md). Полная научная регрессия требует отдельного
+контрольного корпуса; она не равна прохождению одного этого маршрута.
+
+## 9. Как написать свою команду
+
+Обычный вызов: `python -m gtdataloader КОМАНДА ФЛАГ ЗНАЧЕНИЕ ...`.
+У логических флагов (`--offline`, `--for-gt`, `--json`) отдельного значения нет.
+Пример `--model t96` выбирает модель, а `--omni-dataset hro2` выбирает её источник.
+`--source ta15` означает **готовый архив автора**; `derive-ta15` означает **наш
+расчёт из NASA OMNI**. Это разные пути получения входов одной модели.
+
+| Команда | Когда использовать | Что получает следующий этап |
+| --- | --- | --- |
+| `catalog` | Узнать модели, источники и ограничения установленной версии | JSON каталога |
+| `fetch` | Получить исходники из сети или проверенного кэша | Проверенный bundle |
+| `convert` | Есть локальные исходники, нужно преобразование без сети | Проверенный bundle |
+| `derive-ta15` | Рассчитать TA15-B из пятиминутного OMNI | Диагностика; с `--for-gt` — bundle T15B |
+| `generate` | Создать воспроизводимую турбулентность JF12 | Bundle пространственной сетки |
+| `inspect` | Посмотреть метаданные и первые строки | JSON, исходный bundle не меняется |
+| `validate` | Проверить Loader bundle | Результат целостности и числовых схем |
+| `export` | Получить отдельный формат из bundle | Новый экспортированный bundle |
+| `prepare-gt` | Сформировать явный вход публичного GT companion | Путь к `gt-input.json` |
+| `validate-gt` | Проверить паспорт и его файлы без установленного GT | Результат совместимости с протоколом |
+
+**[Полная таблица: каждая команда, каждый флаг, значения и смысл →](docs/cli-reference.md)**
+
+Не все флаги подходят всем источникам. В справочнике сначала выберите профиль
+источника, затем команду, затем её флаги. Справка именно установленной версии:
+`python -m gtdataloader --help` и `python -m gtdataloader fetch --help`.
+`--help` и `--version` дают текст, поэтому их запускают напрямую, без JSON-помощника.
+
+## 10. Другие модели и форматы
+
+Следующие команды — самостоятельные рецепты **после шага 2**. Они используют
+сохранённый `session.json`, не требуют уже выполненного T96 и не запускают GT.
+В переменной `$flags` показаны именно аргументы CLI. Выберите один рецепт;
+это не перечень команд, которые обязательно выполнять все подряд.
+
+В базовой установке из шага 2 есть NumPy. **Для `fetch/convert --source celestrak`
+сначала требуется extra `atmosphere` (pymsis)**; без него команда корректно
+откажет с кодом 5. Extra `mat` (SciPy) нужен для JF12 MAT-экспорта, но не для
+канонической генерации и нового числового входа GT.
+
+Для атмосферных входов выполните перед соответствующим рецептом:
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    & $s.python -m pip install "$($s.code)[atmosphere]"
+    if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
+}
+```
+
+Для MAT аналогично используется `"$($s.code)[mat]"`, для обоих дополнений —
+`"$($s.code)[atmosphere,mat]"`. Установка дополнений не меняет выбранный
+продукт NASA и не переключает режим скорости GSW. Зависимости тестирования
+устанавливаются отдельно по [testing.md](testing.md).
+
+| Задача | Аргументы для `$flags` | Дальше |
+| --- | --- | --- |
+| T89 и T96, часовые | `@('fetch','--source','omni','--date','2023-10-15')` | `prepare-gt --model T89` или `T96` |
+| T96 HRO2 | `@('fetch','--source','omni','--model','t96','--omni-dataset','hro2','--date','2023-10-15')` | `prepare-gt --model T96` |
+| IGRF13 | `@('fetch','--source','igrf','--generation','13')` | `prepare-gt --at <UTC>` |
+| CHAOS core | `@('fetch','--source','chaos','--model-version','7.18','--component','core')` | `prepare-gt --at <UTC>` |
+| CM6 static | `@('fetch','--source','cm6','--component','static')` | `prepare-gt` |
+| COV-OBS internal | `@('fetch','--source','cov-obs','--component','internal')` | `prepare-gt --at <UTC>` |
+| LCS static | `@('fetch','--source','lcs','--component','static')` | `prepare-gt` |
+| SIFM core | `@('fetch','--source','sifm','--component','core')` | `prepare-gt --at <UTC>` |
+| Юпитер JRM33 | `@('fetch','--source','planetary','--model','jrm33')` | `prepare-gt` |
+| DIFI6 MIO | `@('fetch','--source','difi','--model-version','6')` | `prepare-gt`, потребитель `IonosphericMIO` |
+| CM6 MIO | `@('fetch','--source','cm6','--component','ionosphere')` | `prepare-gt`, потребитель `IonosphericMIO` |
+| Атмосферные входы | `@('fetch','--source','celestrak','--date','2024-10-06')` | Сначала установить `atmosphere`; затем `prepare-gt` |
+
+Например, для Юпитера заменяется только `$flags`:
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $flags = @('fetch','--source','planetary','--model','jrm33')
+    $r = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'other-model' -Arguments (
+        $flags + @('--timeout','300','--cache-dir',"$root\other-cache",'--output-dir',"$root\other-data")
+    )
+    $r | ConvertTo-Json -Depth 30
+    Invoke-Item -LiteralPath $r.bundle
+}
+```
+
+Внешние сайты могут быть недоступны. Отказ получения DTU или архива автора
+не следует записывать как успешную загрузку или заменять скрытым старым файлом.
+Для уже имеющихся законно полученных исходников предусмотрен `convert`.
+
+JF12 не скачивается из OMNI. Пример небольшой воспроизводимой сетки:
+
+<!-- reader:jf12 -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $argsJF = @('generate','--model','jf12','--algorithm','gt-randomstate-v1','--seed','7',
+        '--grid','16','--box-size','10','--l-min','2','--l-max','4',
+        '--spectral-index','1.6666666666666667','--output-dir',"$root\jf12")
+    $plan = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-plan' -Arguments ($argsJF + @('--dry-run'))
+    $plan | ConvertTo-Json -Depth 10
+    $grid = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-generate' -Arguments $argsJF
+    $copy = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-export' -Arguments @(
+        'export','--bundle',$grid.bundle,'--target','canonical','--output-dir',"$root\jf12-export"
+    )
+    $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-gt' -Arguments @(
+        'prepare-gt','--bundle',$grid.bundle,'--output-dir',"$root\jf12-handoff"
+    )
+    'JF12 PLAN GENERATE EXPORT AND HANDOFF PASS'
+    Invoke-Item -LiteralPath $grid.bundle
+}
+```
+
+`--dry-run` только оценивает ресурсы. Реальная сетка 512³ в этой версии
+отклоняется до выделения памяти; увеличение бюджета не снимает проверенный
+предел 128. Потребитель GT — `JF12mod(input_file=...)`, не `Tsyganenko`.
+
+<a id="воспроизводимость-и-границы-проверок"></a>
+## Научное описание
+
+Далее приведены определения и ограничения. Практический маршрут выше завершён;
+эти разделы не добавляют скрытых обязательных шагов к его выполнению.
+
+### Навигация по физике и данным
+
+- [OMNI2, HRO, HRO2: что это и какой продукт выбрать](#что-означают-omni2-hro-и-hro2).
+- [T96: четыре величины и выбор часового Dst](#t96-omni2-hro-и-hro2).
+- [TA15-B: исходные столбцы, давление, GSW, B-index и усреднение](#физика-преобразования).
+- [Без +29.78 и с +29.78: сценарий, источник правила, последствия](#как-выбрать-режим-скорости).
+- [Сравнение с архивом Цыганенко](#сравнение-с-архивом-цыганенко).
+- [Публичные конструкторы GT и единицы](docs/gt-integration.md).
+- [Тесты и фактические ограничения приёмки](testing.md).
 
 ## Роль Loader и граница с GT
 
@@ -232,276 +708,9 @@ Loader не берёт HRO, а при отказе OMNI2 не заменяет D
 зависимости. `ready` означает наличие реализации, а не успешное соединение
 с сайтом сейчас. В каталоге MIO сохранена историческая метка
 `raw_canonical_only`: она относится к обычному Gauss/legacy-экспорту;
-отдельный путь `prepare-gt → IonosphericMIO` описан ниже. Для T96 HRO/HRO2
+отдельный путь `prepare-gt → IonosphericMIO` описан в [интерфейсе GT](docs/gt-integration.md). Для T96 HRO/HRO2
 учитывайте специальное поле `hro_requires_gt_companion`, требующее
 `gtdl.2`, а не только общий профиль `gtdl.1`.
-
-## Установка и первый запрос
-
-### Требования и выбор окружения
-
-Нужен **Python 3.12**: пакет объявляет `>=3.12,<3.13`. Версия Python 3.14
-или 3.11 не является подходящей заменой для этого выпуска.
-Базовая зависимость — NumPy. Дополнения ставятся по задаче:
-
-| Установка из каталога репозитория | Для чего |
-| --- | --- |
-| `python -m pip install .` | Загрузка, T89/T96, TA15, коэффициенты, MIO и числовая генерация JF12 |
-| `python -m pip install '.[atmosphere]'` | Дополнительно pymsis для подготовки атмосферных входов |
-| `python -m pip install '.[mat]'` | Дополнительно SciPy для MAT-экспорта JF12 и работы с такими пакетами |
-| `python -m pip install '.[atmosphere,mat]'` | Оба дополнения |
-
-Установка из GitHub не скачивает научные данные заранее. В репозитории,
-wheel и sdist нет внешнего научного корпуса; пользователь получает его
-отдельными командами. Здесь устанавливается код из GitHub,
-а не предполагается наличие этой версии на PyPI.
-
-Полная численная приёмка выполнялась на Linux/Ubuntu в WSL с CPython
-3.12.10. Для Windows отдельно проверены базовый Loader, файловые операции,
-транспорт и T96. На контрольном ПК политика Windows блокировала бинарный
-pymsis; GT и атмосферные расчёты выполнялись в WSL. Это не основание
-отключать политику безопасности или считать все Windows-окружения
-проверенными.
-
-### Установка в Windows PowerShell
-
-Ниже команды для **PowerShell 5.1**. Предполагаются установленные Git и
-Python 3.12. Выполняйте их в каталоге, где ещё нет папки `GTDataLoader`:
-
-```powershell
-git clone https://github.com/IgorCim/GTDataLoader.git
-if ($LASTEXITCODE -ne 0) { throw 'Не удалось клонировать репозиторий' }
-Set-Location -LiteralPath '.\GTDataLoader'
-py -3.12 -m venv .venv
-if ($LASTEXITCODE -ne 0) { throw 'Не удалось создать окружение Python 3.12' }
-$repo = (Get-Location).Path
-$loader = Join-Path $repo '.venv\Scripts\python.exe'
-& $loader -m pip install .
-if ($LASTEXITCODE -ne 0) { throw 'Установка Loader не завершена' }
-& $loader -B -I -m gtdataloader --version
-git rev-parse HEAD
-```
-
-Ожидается `gtdataloader 0.12.0.dev1`, затем Git-коммит вашей копии.
-Окружение не нужно активировать: `$loader` указывает конкретный Python.
-Сохраните эту переменную до конца примеров PowerShell.
-
-### Рабочая папка и проверка ответа
-
-В **той же PowerShell-сессии** выполните следующий блок один раз.
-Он создаёт новую короткую папку данных и функцию вызова CLI. Короткий
-путь важен для Windows: подготовленный GT-пакет содержит вложенную
-копию исходного пакета, а длинные пути могут превысить ограничения
-файловой системы или оболочки.
-
-```powershell
-$work = Join-Path $env:LOCALAPPDATA ('GTDL\r-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
-$cache = Join-Path $work 'cache'
-
-function Invoke-Loader {
-    param(
-        [Parameter(Mandatory=$true)][string] $Log,
-        [Parameter(Mandatory=$true)][string[]] $Arguments
-    )
-    $lines = & $loader -B -I -X utf8 -m gtdataloader @Arguments --json
-    $code = $LASTEXITCODE
-    $text = $lines -join [Environment]::NewLine
-    Set-Content -LiteralPath (Join-Path $work ($Log + '.json')) -Value $text -Encoding UTF8
-    if ($code -ne 0) { throw "Loader: код $code. См. $work\$Log.json. Ответ: $text" }
-    $reply = $text | ConvertFrom-Json
-    if ($reply.ok -ne $true) { throw 'CLI не подтвердил успешное выполнение' }
-    $reply.result
-}
-
-"Данные и журналы: $work"
-```
-
-Функция сохраняет JSON, проверяет код и возвращает `result` только при
-успехе. После ошибки следующий шаг выполнять не нужно. Это защищает от
-ситуации, когда скачивание не произошло, а следующая команда пытается
-открыть пустую переменную `bundle`.
-
-### Первый запрос: часовые T89 и T96
-
-```powershell
-$omni = Invoke-Loader -Log '01-omni' -Arguments @(
-    'fetch', '--source', 'omni', '--date', '2023-10-15',
-    '--timeout', '180', '--cache-dir', $cache, '--output-dir', "$work\omni"
-)
-$omni.products | Format-Table model,rows,canonical_file -AutoSize
-$omni.source_records | Format-List mode,retrieved_at,final_url,size,sha256
-Invoke-Item -LiteralPath $omni.bundle
-
-$preview = Invoke-Loader -Log '01-inspect' -Arguments @(
-    'inspect', '--bundle', $omni.bundle, '--rows', '3'
-)
-$preview.head | ConvertTo-Json -Depth 6
-```
-
-При полном покрытии вы увидите два продукта: `t89` и `t96`, по **24 строки**.
-Откроется реальная папка с `raw/`, `canonical/`, `manifest.json`,
-`validation.json` и драйверным экспортом `gt/`. В первых трёх строках
-будут UTC-метки, категория T89, четыре параметра T96 и маски валидности.
-Числа зависят от сохранённого снимка источника; структура и смысл полей
-не зависят от оформления консоли.
-
-В `mode` свежего получения ожидается `network`. Повтор с тем же кэшем
-может дать `validated_cache`. Это успешное повторное использование,
-но не новое скачивание. Для T89 отдельно используйте `--model t89`;
-для часового T96 отдельно — `--model t96 --omni-dataset omni2`.
-
-### Установка в Linux или Ubuntu в WSL
-
-Следующие команды выполняются **в оболочке Ubuntu**, а не в PowerShell:
-
-```bash
-git clone https://github.com/IgorCim/GTDataLoader.git
-cd GTDataLoader
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-python -m gtdataloader --version
-git rev-parse HEAD
-python -m gtdataloader catalog --json
-```
-
-Чтобы обновить собственную чистую копию, сначала сохраните номер
-коммита и результаты прежнего расчёта, затем выполните
-`git pull --ff-only` и повторную установку в выбранное окружение.
-Не обновляйте код в середине воспроизводимого расчёта.
-
-## Команды и форматы
-
-Обычный вызов: `python -m gtdataloader КОМАНДА ...`. После установки
-доступен также `gtdataloader`, но явный Python помогает не перепутать
-окружения Loader и GT.
-
-| Команда | Что делает | Что не следует из её успеха |
-| --- | --- | --- |
-| `catalog` | Показывает реализованные профили и зависимости | Не проверяет текущую доступность сайтов |
-| `fetch` | Получает исходник из сети/кэша, проверяет и конвертирует | Не запускает симуляцию |
-| `convert` | Конвертирует явно выбранный локальный исходник | Не доказывает, когда и откуда пользователь его скачал |
-| `derive-ta15` | Считает TA15-B из пятиминутного OMNI | Без `--for-gt` выдаёт диагностику, а не вход симуляции |
-| `inspect` | Проверяет пакет и показывает метаданные/строки | Не является независимой наблюдательной проверкой модели |
-| `validate` | Проверяет bundle и согласованность численных данных | Не подтверждает эмпирическую точность модели |
-| `export` | Создаёт новый bundle в поддержанном целевом формате | Не равнозначен `prepare-gt` |
-| `generate` | Генерирует JF12 по явному рецепту | Не запускается автоматически при `fetch` |
-| `prepare-gt` | Создаёт отдельный вход публичного companion API | Не устанавливает companion и не копирует данные внутрь GT |
-| `validate-gt` | Проверяет этот вход без GT | Не выполняет расчёт поля или траектории |
-
-Точные аргументы доступны через `python -m gtdataloader КОМАНДА --help`.
-Старый флаговый CLI аддона сохранён отдельно для совместимости; его
-исторические коды и сетевая политика не заменяются правилами нового CLI.
-[Миграция](docs/migration.md)
-
-### Время и покрытие
-
-- `--date 2023-10-15` означает весь UTC-день `[00:00, 24:00)`.
-- `--start` включён; `--end` исключён. Не добавляйте последнюю строку
-  в правый конец вручную.
-- Суффикс `Z` явно означает UTC. Время с зоной приводится к UTC;
-  время без зоны трактуется как UTC, а не как местное время компьютера.
-- Границы часовых драйверов должны лежать на целых часах.
-  Для TA15 и T96 HRO/HRO2 нужны метки, кратные пяти минутам.
-- Один час пятиминутных данных даёт 12 строк, один день — 288.
-  Для одной строки 15:35 запросите `[15:35,15:40)`, а не равные
-  начало и конец.
-- Срок действия коэффициентной модели проверяется отдельно; у её
-  закрытого интервала конечная эпоха может быть допустима.
-  Это не правило полуоткрытого покрытия драйверов.
-
-### JSON, stdout и stderr
-
-С `--json` stdout содержит один объект:
-
-```json
-{"schema":"gtdataloader-cli-v1","operation":"fetch","ok":true,"result":{}}
-```
-
-Здесь пустой `result` — только иллюстрация оболочки ответа. В реальном
-результате находятся пути и метаданные. Сообщения вроде
-`Preparing source: omni` идут в stderr и сами по себе не означают ошибку.
-Не смешивайте stderr с stdout командой `2>&1`, если собираетесь читать
-ответ через `ConvertFrom-Json`.
-
-| Код завершения нового CLI | Смысл | Следующее действие |
-| --- | --- | --- |
-| `0` | Выбранная операция выполнена | Проверить результат; для диагностического TA15 ещё и `status_counts` |
-| `2` | Неверный запрос | Исправить дату, модель, версию, шаг или сочетание флагов |
-| `3` | Данные не получены | Изучить транспорт, покрытие кэша, cooldown; не переходить к GT |
-| `4` | Данные или пакет не подходят | Изучить пропуски, схему, диапазон, целостность |
-| `5` | Сбой окружения или записи | Проверить зависимости, бинарные модули, права, диск и пути |
-
-В PowerShell сохраняйте `$LASTEXITCODE` **сразу после Python**. Код
-ожидаемого отказа `2/3/4` в отрицательном тесте является правильным
-результатом, но не успешной подготовкой данных.
-
-## Как устроены файлы и как посмотреть числа
-
-**Bundle** — папка результата Loader. Её паспорт `manifest.json`
-описывает модель, версии, происхождение, операции, единицы, координаты
-и файлы. `validation.json` фиксирует проверку и связан с паспортом.
-
-```text
-bundle-<идентификатор>/
-├── manifest.json
-├── validation.json
-├── raw/                    исходные байты поставщика
-├── canonical/              проверенные численные NPZ
-└── gt/                     отдельный старый экспорт, если он предусмотрен
-```
-
-**Подготовленный вход GT** — другая папка, создаваемая `prepare-gt`:
-
-```text
-gt-input-<идентификатор>/
-├── gt-input.json            модель, роль, время, массивы, размеры и хеши
-├── input.npz                численные данные именно для потребителя GT
-└── source/                  полная копия исходного bundle
-```
-
-Для передачи другому человеку сохраняйте **всю папку**. Один
-`gt-input.json` без соседних файлов непригоден. Пути внутри паспорта
-относительные: папку можно перенести целиком и затем указать её новый путь.
-Не редактируйте `input.npz` или паспорт ради изменения одного числа:
-изменение данных требует нового подготовленного пакета.
-
-### Просмотр без бинарного редактора
-
-Для драйверов достаточно `inspect --rows N`; допустимо `0…1000`.
-Для T96 поля `t96` идут в порядке `[Pdyn, Dst, By_GSM, Bz_GSM]`.
-Для T15B `t15b` идёт в порядке `[Pdyn, By_GSW, Bz_GSW, B-index]`.
-T96 HRO/HRO2 дополнительно сохраняет `dst_time`, поэтому выбранный
-час Dst можно увидеть, а не выводить из совпадения значений.
-
-В уже созданной PowerShell-сессии:
-
-```powershell
-Get-ChildItem -LiteralPath $omni.bundle
-$m = Get-Content -LiteralPath $omni.manifest -Raw -Encoding UTF8 | ConvertFrom-Json
-$m.science | ConvertTo-Json -Depth 8
-$omni.source_records | Format-Table mode,path,size,sha256 -AutoSize
-$rawFile = Join-Path $omni.bundle $omni.source_records[0].path
-Get-FileHash -LiteralPath $rawFile -Algorithm SHA256
-Get-Content -LiteralPath $rawFile -TotalCount 3
-```
-
-NPZ — контейнер массивов NumPy, а не текстовый файл. Его можно открыть
-численно и сохранить маленький CSV; для новых форматов используйте
-`np.load(..., allow_pickle=False)`. Готовый пример чтения T96 приведён
-в разделе GT ниже. Исходный годовой ASCII можно открыть текстовым
-редактором; десятки мегабайт в Блокноте могут открываться долго.
-
-`products[].gt_input_file` в результате старого драйверного экспорта
-может указывать на `.npy`. **Для публичного companion API нужен
-`gt_input_file` именно из ответа `prepare-gt`: путь к `gt-input.json`.**
-Одноимённое поле в разных операциях не делает форматы взаимозаменяемыми.
-
-SHA-256 подтверждает неизменность байтов относительно сохранённого
-паспорта, а не научную точность измерений и не подлинность произвольно
-переписанного пользователем паспорта. Доверие к источнику и корректность
-численных преобразований проверяются дополнительно.
 
 ## T89: категория Kp
 
@@ -520,21 +729,6 @@ category = min(7, floor((Kp_code + 3) / 10) + 1)
 [Реализация](src/gtdataloader/converters/tsyganenko.py)
 
 Выбор только T89 сохраняет часовой путь OMNI2:
-
-```powershell
-$t89Data = Invoke-Loader -Log 't89-fetch' -Arguments @(
-    'fetch', '--source', 'omni', '--model', 't89', '--date', '2023-10-15',
-    '--cache-dir', $cache, '--output-dir', "$work\t89"
-)
-$t89Input = Invoke-Loader -Log 't89-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $t89Data.bundle, '--model', 'T89',
-    '--output-dir', "$work\gt"
-)
-```
-
-Дальше применяется `Tsyganenko(..., '89', input_file=...,
-reference_file=...)`, как описано для T96; параметры и физический
-смысл моделей при этом различаются.
 
 ## T96: OMNI2, HRO и HRO2
 
@@ -650,124 +844,6 @@ reference_file=...)`, как описано для T96; параметры и ф
 число из исходного OMNI2 и число в подготовленном `input.npz`.
 Это сделано в [14 исходных/подготовленных сверках](testing.md#свежая-цепочка-t96-и-ручная-проверка-dst).
 
-### Скачать T96 и физически посмотреть пакет
-
-Продолжайте PowerShell-сессию из установки. Для часа на HRO:
-
-```powershell
-$t96Hro = Invoke-Loader -Log 't96-hro' -Arguments @(
-    'fetch', '--source', 'omni', '--model', 't96', '--omni-dataset', 'hro',
-    '--start', '2023-10-15T02:00:00Z', '--end', '2023-10-15T03:00:00Z',
-    '--timeout', '180', '--cache-dir', $cache, '--output-dir', "$work\t96-hro"
-)
-$t96Hro.products | Format-Table model,rows
-$t96Hro.source_records | Format-List path,mode,final_url,size,sha256
-$viewHro = Invoke-Loader -Log 't96-hro-inspect' -Arguments @(
-    'inspect', '--bundle', $t96Hro.bundle, '--rows', '12'
-)
-$viewHro.head | ConvertTo-Json -Depth 6
-Invoke-Item -LiteralPath $t96Hro.bundle
-```
-
-Ожидаются **12 строк T96**, исходник `omni_5min2023.asc`, исходник
-`omni2_2023.dat` и `canonical/drivers.npz`. В просмотре есть
-`date`, `t96`, `t96_valid`, `dst_time`.
-В 02:30 `dst_time` равен 02:00, в 02:35 — 03:00.
-
-### Как увидеть Dst и все четыре числа отдельными столбцами
-
-После блока HRO выше переменная `$viewHro` содержит просмотр
-**первых 12 строк**. Следующий блок делает из него маленький CSV:
-
-```powershell
-$csvCulture = [Globalization.CultureInfo]::InvariantCulture
-$t96Table = @($viewHro.head | ForEach-Object {
-    [pscustomobject]@{
-        utc = $_.date
-        dst_utc = $_.dst_time
-        Pdyn_nPa = ([double]$_.t96[0]).ToString('R', $csvCulture)
-        Dst_nT = ([double]$_.t96[1]).ToString('R', $csvCulture)
-        By_GSM_nT = ([double]$_.t96[2]).ToString('R', $csvCulture)
-        Bz_GSM_nT = ([double]$_.t96[3]).ToString('R', $csvCulture)
-    }
-})
-$t96Table | Format-Table -AutoSize
-$t96Table | Export-Csv -LiteralPath "$work\t96-hro-first12.csv" -NoTypeInformation -Encoding UTF8
-Invoke-Item -LiteralPath "$work\t96-hro-first12.csv"
-```
-
-В этом примере числа записываются с десятичной **точкой**, независимо
-от региональных настроек Windows. Это формат текстового просмотра;
-численные массивы NPZ и сами величины не меняются.
-
-В таблице отдельно видны время выходной строки `utc` и час источника
-Dst `dst_utc`. Например, у строки 02:35 должно быть `dst_utc=03:00`.
-Это просмотр подготовленных данных. Для независимой проверки
-исходная строка читается отдельно из `raw/omni2_2023.dat`;
-её формат и номера столбцов описаны в
-[спецификации NASA](https://omniweb.gsfc.nasa.gov/html/ow_data.html#3).
-
-#### Получить те же данные из HRO2
-
-Для HRO2 выполняется отдельный запрос:
-
-```powershell
-$t96Hro2 = Invoke-Loader -Log 't96-hro2' -Arguments @(
-    'fetch', '--source', 'omni', '--model', 't96', '--omni-dataset', 'hro2',
-    '--start', '2023-10-15T02:00:00Z', '--end', '2023-10-15T03:00:00Z',
-    '--timeout', '180', '--cache-dir', $cache, '--output-dir', "$work\t96-hro2"
-)
-$t96Hro2.source_records | Format-List path,mode,final_url,size,sha256
-Invoke-Item -LiteralPath $t96Hro2.bundle
-```
-
-В URL пятиминутного HRO2 должен быть каталог `/modified/`.
-При общем кэше ранее полученный OMNI2 может иметь
-`mode=validated_cache`: источники Dst у обоих запросов одинаковы.
-Поэтому одинаковый выбранный час даёт один и тот же Dst при
-сохранённых одинаковых байтах OMNI2, даже если давление и ММП
-HRO/HRO2 различаются.
-Для независимого свежего скачивания задайте каждому запросу новый
-`--cache-dir`; необходимость такой проверки не означает, что общий
-кэш неправильно работает.
-
-#### Получить часовой вариант OMNI2
-
-Для часового варианта:
-
-```powershell
-$t96Hourly = Invoke-Loader -Log 't96-hourly' -Arguments @(
-    'fetch', '--source', 'omni', '--model', 't96', '--omni-dataset', 'omni2',
-    '--date', '2023-10-15', '--cache-dir', $cache, '--output-dir', "$work\t96-hourly"
-)
-```
-
-### Подготовить T96 для GT
-
-```powershell
-$t96Input = Invoke-Loader -Log 't96-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $t96Hro.bundle, '--model', 'T96',
-    '--output-dir', "$work\gt"
-)
-$t96Checked = Invoke-Loader -Log 't96-validate' -Arguments @(
-    'validate-gt', '--input', $t96Input.gt_input_file
-)
-$t96Input.gt_input_file
-Invoke-Item -LiteralPath $t96Input.bundle
-```
-
-Вы получите папку с `gt-input.json`, `input.npz` и `source/`.
-Ответ указывает требование companion `0.4.1+gtdl.2`.
-Для HRO2 повторите `prepare-gt` с `$t96Hro2.bundle`; для часового
-варианта — с `$t96Hourly.bundle`.
-
-Пятиминутный T96 использует схему `drivers-t96-hro-v1`. Старый
-часовой `gt-npy` не выражает её и намеренно не поддерживается.
-Используйте `prepare-gt`, а не попытку переименовать NPZ в NPY.
-Следующие шаги — [опора IGRF и реальный запуск GT](#пакеты-в-симуляции).
-[Локальная конвертация T96](#кэш-offline-и-локальные-данные) ·
-[Подробный контракт](docs/t96-hro.md)
-
 ## TA15-B из пятиминутного OMNI
 
 Здесь T15B, TA15-B и ветка `'15B'` в GT обозначают используемый
@@ -809,174 +885,6 @@ B-вариант модели Tsyganenko–Andreeva 2015. Loader подгота�
 Для публичного входа GT укажите `--b-index-frame gsw --for-gt`.
 Диагностический расчёт B-index в GSM доступен отдельно и не
 принимается `--for-gt`.
-
-### Автоматическая загрузка и расчёт
-
-Продолжение PowerShell-сессии. Выберите одно сочетание:
-
-```powershell
-$dataset = 'hro'                 # Второй продукт: 'hro2'
-$velocityMode = 'as-provided'     # Второй режим: 'restore-aberration'
-$case = "$dataset-$velocityMode"
-$ta15 = Invoke-Loader -Log "ta15-$case" -Arguments @(
-    'derive-ta15', '--omni-dataset', $dataset,
-    '--start', '2023-10-15T02:00:00Z', '--end', '2023-10-15T03:00:00Z',
-    '--gsw-velocity', $velocityMode, '--b-index-frame', 'gsw', '--for-gt',
-    '--timeout', '180', '--cache-dir', $cache, '--output-dir', "$work\$case"
-)
-$ta15.omni_sources | Format-List name,mode,final_url,size,sha256
-$ta15.igrf14_source | Format-List name,mode,final_url,size,sha256
-$ta15.status_counts | Format-List
-Import-Csv -LiteralPath $ta15.csv | Select-Object -First 3 | Format-List
-Invoke-Item -LiteralPath (Split-Path -Path $ta15.csv -Parent)
-
-$ta15Input = Invoke-Loader -Log "ta15-gt-$case" -Arguments @(
-    'prepare-gt', '--bundle', $ta15.bundle, '--model', 'T15B',
-    '--output-dir', "$work\gt"
-)
-$ta15Checked = Invoke-Loader -Log "ta15-check-$case" -Arguments @(
-    'validate-gt', '--input', $ta15Input.gt_input_file
-)
-```
-
-Что происходит:
-
-1. Loader получает необходимые годовые OMNI ASCII и таблицу IGRF14 NOAA.
-   При общем кэше часть исходников может быть повторно использована.
-2. Для первого результата в 02:00 он читает историю с 01:30.
-   При переходе через Новый год автоматически нужен предыдущий год.
-3. Парсер превращает специальные коды заполнения в пропуски и проверяет
-   метки/формат; конвертер выполняет описанные ниже вычисления.
-4. Внешний результат `ta15-diagnostics-…` содержит читаемый
-   `drivers.csv`, диагностический `manifest.json` и, с `--for-gt`,
-   вложенный обычный `bundle-…`.
-5. `prepare-gt` из этого bundle создаёт отдельный вход GT.
-
-Для выбранного полного часа ожидаются **12 строк CSV**,
-`status_counts = {"complete": 12}`, четыре драйвера, наклон и три
-компоненты использованной скорости. В `$ta15.bundle` находятся
-`raw/omni-01/omni_5min2023.asc`, `raw/igrf14coeffs.txt` и
-`canonical/drivers.npz`. При нескольких годах будут `omni-02` и далее.
-
-Путь `result.csv` — маленькая таблица для просмотра, `result.bundle` —
-численный исходный пакет для `prepare-gt`, `gt_input_file` из
-ответа `prepare-gt` — путь потребителя. Не стройте путь к сырому
-OMNI прибавлением `raw/` к CSV-папке: между ними есть вложенный bundle.
-
-### Как выполнить все четыре сочетания
-
-Следующий блок выполняет все четыре запроса и подготавливает четыре
-входа GT. У каждого свой изначально пустой кэш. Это удобно для приёмки
-**свежих загрузок**; в обычной работе общий кэш экономит трафик.
-
-```powershell
-$ta15Cases = @()
-foreach ($ds in @('hro', 'hro2')) {
-    foreach ($vm in @('as-provided', 'restore-aberration')) {
-        $name = "$ds-$vm"
-        $derived = Invoke-Loader -Log "four-$name" -Arguments @(
-            'derive-ta15', '--omni-dataset', $ds,
-            '--start', '2023-10-15T02:00:00Z', '--end', '2023-10-15T03:00:00Z',
-            '--gsw-velocity', $vm, '--b-index-frame', 'gsw', '--for-gt',
-            '--timeout', '180', '--cache-dir', "$work\c-$name",
-            '--output-dir', "$work\d-$name"
-        )
-        $handoff = Invoke-Loader -Log "four-gt-$name" -Arguments @(
-            'prepare-gt', '--bundle', $derived.bundle, '--model', 'T15B',
-            '--output-dir', "$work\gt"
-        )
-        $null = Invoke-Loader -Log "four-check-$name" -Arguments @(
-            'validate-gt', '--input', $handoff.gt_input_file
-        )
-        $ta15Cases += [pscustomobject]@{
-            case = $name
-            csv = $derived.csv
-            bundle = $derived.bundle
-            gt_input_file = $handoff.gt_input_file
-            rows = $derived.rows
-        }
-    }
-}
-$ta15Cases | Format-Table case,rows,gt_input_file -AutoSize
-$ta15Cases | Export-Csv -LiteralPath "$work\ta15-cases.csv" -NoTypeInformation -Encoding UTF8
-Invoke-Item -LiteralPath $work
-```
-
-На этом шаге пройдены загрузка, преобразование и подготовка входа.
-**Расчёт GT ещё не запускался.** Чтобы завершить каждую цепочку,
-передайте соответствующий `gt_input_file` скрипту из
-[раздела запуска GT](#расчёт-поля-и-траектории-в-gt).
-[Сохранённые результаты всех четырёх полных цепочек](testing.md#четыре-холодные-цепочки-ta15-b)
-
-В Ubuntu возможен более короткий вариант для двух режимов одного
-продукта. Этот блок самостоятельный; нужен установленный Loader в
-активном Python-окружении. Переменная `ta15_run` потребуется в
-Ubuntu-примере подготовки IGRF ниже.
-
-```bash
-set -e
-dataset=hro  # Второй продукт: hro2.
-start=2023-10-15T02:00:00Z
-end=2023-10-15T03:00:00Z
-ta15_run=$(mktemp -d)
-result_path() {
-  python -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"][sys.argv[2]])' "$1" "$2"
-}
-for mode in as-provided restore-aberration; do
-  python -m gtdataloader derive-ta15 --omni-dataset "$dataset" \
-    --start "$start" --end "$end" --gsw-velocity "$mode" --b-index-frame gsw \
-    --cache-dir "$ta15_run/cache" --timeout 180 --for-gt \
-    --output-dir "$ta15_run/derived" --json > "$ta15_run/derive-$mode.json"
-  bundle=$(result_path "$ta15_run/derive-$mode.json" bundle)
-  python -m gtdataloader prepare-gt --bundle "$bundle" --model T15B \
-    --output-dir "$ta15_run/gt" --json > "$ta15_run/gt-$mode.json"
-  python -m gtdataloader validate-gt \
-    --input "$(result_path "$ta15_run/gt-$mode.json" gt_input_file)" --json
-done
-printf '%s\n' "$ta15_run"
-```
-
-### Расчёт из локальных файлов
-
-Если файлы уже получены, передайте их явно. Локальный путь не требует
-выбора каталога NASA, но пользователь обязан знать происхождение
-файла: одинаковая 49-колоночная структура сама не удостоверяет HRO/HRO2.
-При нескольких файлах передавайте один продукт, без дублирования меток.
-
-```bash
-python -m gtdataloader derive-ta15 \
-  --omni ./nasa/omni_5min2023.asc --igrf14 ./nasa/igrf14coeffs.txt \
-  --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z \
-  --gsw-velocity as-provided --b-index-frame gsw --for-gt \
-  --output-dir ./ta15-local --json
-```
-
-Повторите `--omni` для дополнительного годового файла, если окно
-пересекает границу года. В локальном режиме `--igrf14` обязателен.
-Сетевой режим также позволяет явно передать локальный IGRF14:
-тогда происхождение OMNI и IGRF в результате будет различаться.
-
-### Готовый архив Цыганенко — отдельная команда
-
-```powershell
-$authorTa15 = Invoke-Loader -Log 'ta15-author' -Arguments @(
-    'fetch', '--source', 'ta15',
-    '--start', '2023-10-15T02:00:00Z', '--end', '2023-10-15T03:00:00Z',
-    '--timeout', '180', '--cache-dir', $cache, '--output-dir', "$work\author"
-)
-```
-
-Этот путь получает готовый авторский файл
-`https://geo.phys.spbu.ru/~tsyganenko/models/ta15/YYYY_OMNI_5m_with_TA15_drivers.dat`.
-Он не является запросом HRO или HRO2 к NASA и не вызывает новый
-преобразователь. При недоступности архива Loader не заменяет его
-собственным расчётом незаметно: результатом будет ошибка получения.
-
-Авторские флаги IMF/SW `1` и `2` означают разные условия подготовки.
-По умолчанию интерполированные автором данные отклоняются. Флаг
-`--allow-provider-interpolation` разрешает такие строки явно,
-с сохранением исходных флагов. Это не включает интерполяцию
-в собственном `derive-ta15`.
 
 ## Физика преобразования
 
@@ -1343,53 +1251,6 @@ Loader готовит **входные индексы**, а не таблицу 
 
 В PowerShell сначала установите дополнение в то же окружение:
 
-```powershell
-& $loader -m pip install "$repo[atmosphere]"
-if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
-$weather = Invoke-Loader -Log 'weather-fetch' -Arguments @(
-    'fetch', '--source', 'celestrak', '--date', '2024-10-06',
-    '--strict-observed-window', '--dataset', 'all', '--timeout', '180',
-    '--cache-dir', $cache, '--output-dir', "$work\weather"
-)
-$weatherInput = Invoke-Loader -Log 'weather-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $weather.bundle, '--output-dir', "$work\gt"
-)
-$weatherView = Invoke-Loader -Log 'weather-inspect' -Arguments @(
-    'inspect', '--bundle', $weather.bundle, '--rows', '3'
-)
-$weatherView.head | ConvertTo-Json -Depth 6
-```
-
-Для всего дня ожидаются 24 строки; Ap содержит ровно семь значений.
-`--dataset all` явно выбирает полный CSV,
-`recent` — Last5Years, `auto` выбирает по дате запроса и нужной истории.
-Для воспроизводимого повтора сохраняйте фактический URL и выбранный
-dataset. Предсказанные значения не заменяют требуемые наблюдаемые.
-[Код выбора индексов](src/gtdataloader/converters/weather_quality.py) ·
-[Источник CelesTrak](https://celestrak.org/SpaceData/)
-
-У потребителя GT режим активности задаётся **отдельно**:
-
-```python
-from datetime import datetime
-from gtsimulation.medium.magnetosphere import GTnrlmsis
-
-medium = GTnrlmsis(
-    datetime(2024, 10, 6, 12), version=0,
-    input_file="path/to/weather/gt-input.json",
-    geomagnetic_activity=-1,
-)
-medium.calculate_model(6_878_137.1, 0., 0.)  # GEO, метры
-print(medium.get_density())                  # кг/м³
-```
-
-`geomagnetic_activity=-1` включает storm-time Ap[7]; `1` — дневной
-режим. Само наличие семи Ap не включает storm-time.
-Версии модели `0`, `2.0`, `2.1` — выбор потребителя.
-Нельзя смешивать явный файл с неполным набором вручную заданных индексов.
-Центрированное окно использует будущие дни и не предназначено для
-наблюдаемого прогноза «прямо сейчас».
-
 ## Коэффициенты магнитного поля
 
 Для IGRF, CHAOS, CM6, COV-OBS, LCS, SIFM и планет `fetch` получает
@@ -1422,21 +1283,6 @@ SV является производной, а не ещё одним набор
 
 В PowerShell:
 
-```powershell
-$igrf = Invoke-Loader -Log 'igrf14-fetch' -Arguments @(
-    'fetch', '--source', 'igrf', '--generation', '14',
-    '--cache-dir', $cache, '--output-dir', "$work\igrf"
-)
-$igrfSnapshot = Invoke-Loader -Log 'igrf14-snapshot' -Arguments @(
-    'prepare-gt', '--bundle', $igrf.bundle, '--at', '2023-10-15T02:35:00Z',
-    '--output-dir', "$work\gt"
-)
-```
-
-Полученный снимок используется в `Gauss(..., coefficients_file=...)`.
-Это не полная IGRF-опора геометрии: она готовится другим назначением,
-`--purpose earth-reference`, как показано в разделе GT.
-
 ### CHAOS и остальные земные модели
 
 | Профиль | Выбираемый компонент | Время и ограничения |
@@ -1455,34 +1301,6 @@ $igrfSnapshot = Invoke-Loader -Log 'igrf14-snapshot' -Arguments @(
 отдельным выбором исследователя.
 
 Примеры независимых запросов в Ubuntu:
-
-```bash
-python -m gtdataloader fetch --source chaos --model-version 8.5 --component core --output-dir ./chaos --json
-python -m gtdataloader fetch --source cm6 --component core --output-dir ./cm6 --json
-python -m gtdataloader fetch --source cov-obs --component internal --output-dir ./covobs --json
-python -m gtdataloader fetch --source lcs --component static --output-dir ./lcs --json
-python -m gtdataloader fetch --source sifm --component static --output-dir ./sifm --json
-```
-
-Затем укажите реальный путь из ответа соответствующего запроса:
-
-```bash
-python -m gtdataloader prepare-gt --bundle './chaos/bundle-UUID' --at '2024-01-01T00:00:00Z' --output-dir ./gt-inputs --json
-python -m gtdataloader prepare-gt --bundle './cm6/bundle-UUID' --at 2010.25 --output-dir ./gt-inputs --json
-python -m gtdataloader prepare-gt --bundle './lcs/bundle-UUID' --output-dir ./gt-inputs --json
-```
-
-`bundle-UUID` здесь — обозначение, которое нужно заменить, а не
-буквальное имя готовой папки. Для постоянного компонента `--at`
-не задаётся. Для меняющегося снимка другая дата требует нового пакета.
-Авторские компоненты и версии не заменяются похожими при сетевой ошибке.
-Для закреплённых SHC/планетарных/MIO-поставок проверяются точные
-размеры и SHA исходника. Новый файл под прежним именем не принимается
-как незаметное обновление: ему нужен новый проверенный профиль.
-Текущие годовые OMNI и таблицы IGRF проверяются по своему формату,
-версии и содержимому; номер поколения всё равно выбирается явно.
-[CHAOS: форматы и шкала времени](docs/formats/chaos-v1.md) ·
-[Земные модели: пределы и исходные профили](docs/formats/earth-v1.md)
 
 ### Планеты и Ганимед
 
@@ -1507,27 +1325,6 @@ JRM09/JRM33 получаются из NASA PDS, Langlais2019 — из автор
 разрешённый диапазон. Отдельный внешний диполь JRM33 не прибавляется
 к внутреннему полю.
 
-```powershell
-$planetData = Invoke-Loader -Log 'jrm33-fetch' -Arguments @(
-    'fetch', '--source', 'planetary', '--model', 'jrm33',
-    '--cache-dir', $cache, '--output-dir', "$work\jrm33"
-)
-$planetInput = Invoke-Loader -Log 'jrm33-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $planetData.bundle, '--output-dir', "$work\gt"
-)
-```
-
-Это постоянные внутренние поля: в профиле нет векового прогноза или
-модели внешних токов. Даты и `--at` для них отклоняются. Радиус и
-система координат принадлежат соответствующему телу; земной GEO и
-радиус нельзя переносить на Юпитер или Ганимед.
-
-В GT выбираются согласованные имя/тело/компонент, например
-`Gauss(date, 'JRM33', 'core', planet='Jupiter', coefficients_file=...)`.
-Для Ганимеда нужен `moon='Ganymede'`; для Langlais2019 компонент
-называется `static`.
-[Все девять форматов, системы тел и происхождение](docs/formats/planetary-v1.md)
-
 ### Форматы экспорта и числовая безопасность
 
 Основной путь: `raw → canonical NPZ → prepare-gt → input.npz`.
@@ -1549,43 +1346,6 @@ pickle/объектный NPY не является поддержанным ф�
 и сезонную/суточную зависимость. Для GT используется отдельный класс
 `IonosphericMIO`; обычный Gauss/legacy-экспорт отклоняется.
 
-```powershell
-$mio = Invoke-Loader -Log 'difi6-fetch' -Arguments @(
-    'fetch', '--source', 'difi', '--model-version', '6',
-    '--cache-dir', $cache, '--output-dir', "$work\difi6"
-)
-$mioInput = Invoke-Loader -Log 'difi6-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $mio.bundle, '--output-dir', "$work\gt"
-)
-```
-
-Для CM6 MIO замените источник на `--source cm6 --component ionosphere`.
-F10.7 для расчёта поля задаёт пользователь; автоматической подстановки
-атмосферного F10.7 или скачивания солнечного индекса этот путь не делает.
-
-```python
-from datetime import datetime
-from gtsimulation.magnetic_field.magnetosphere import IonosphericMIO
-
-model = IonosphericMIO(
-    datetime(2024, 1, 1), "path/to/mio/gt-input.json",
-    f107=140., component="total", allow_unverified_applicability=True,
-)
-print(model.calc_field(6821.2, 0., 0.))  # GEO, км → нТл
-```
-
-Первичное поле внешнее ниже токового слоя и внутреннее выше; induced
-внутреннее по обе стороны. Слой находится на высоте 110 км от
-радиуса 6371,2 км; на самом слое требуется явный выбор стороны.
-Геомагнитное универсальное время MUT не равно просто часу UTC.
-
-Применимость к тихим условиям и диапазону квазидипольной широты здесь
-автоматически не проверяется. Поэтому нужен явный
-`allow_unverified_applicability=True`: он признаёт ограничение,
-а не снимает его физически.
-[Модель MIO и массивы](docs/formats/mio-v1.md) ·
-[Потребитель и единицы](docs/gt-integration.md#ионосферный-mio)
-
 ## Генерация турбулентности JF12
 
 Для JF12 Loader генерирует безразмерный периодический векторный куб
@@ -1595,318 +1355,6 @@ print(model.calc_field(6821.2, 0., 0.))  # GEO, км → нТл
 исходного генератора GT.
 
 Сначала оцените ресурсы, затем выполните генерацию с тем же рецептом:
-
-```powershell
-$jfArgs = @(
-    'generate', '--model', 'jf12', '--algorithm', 'gt-randomstate-v1',
-    '--seed', '7', '--grid', '16', '--box-size', '10',
-    '--l-min', '2', '--l-max', '4', '--spectral-index', '1.6666666666666667',
-    '--output-dir', "$work\jf12"
-)
-$jfPlan = Invoke-Loader -Log 'jf12-plan' -Arguments ($jfArgs + @('--dry-run'))
-$jfPlan | ConvertTo-Json -Depth 8
-$jf = Invoke-Loader -Log 'jf12-generate' -Arguments $jfArgs
-$jfInput = Invoke-Loader -Log 'jf12-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $jf.bundle, '--output-dir', "$work\gt"
-)
-```
-
-Длины задаются в кпк. Для сетки 16 и ящика 10 кпк нижняя допустимая
-длина волны `2×10/16 = 1.25` кпк, поэтому выбраны 2…4 кпк.
-`--dry-run` не выделяет куб и не создаёт пакет.
-
-Куб имеет общий векторный RMS=1, а не RMS=1 у каждой компоненты.
-Физические амплитуды применяет GT один раз; домножать входной куб
-на микрогауссы перед передачей не нужно.
-
-Поддержаны степени двойки `grid=4…128`; должно выполняться
-`2*box_size/grid ≤ l_min ≤ l_max ≤ box_size` и
-`0 < spectral_index < 4`. Бюджеты по умолчанию — 512 MiB памяти и
-256 MiB сохраняемого выхода. Для сетки 128 требуется явно больший
-бюджет памяти. `512³` намеренно не поддерживается: увеличение бюджета
-не снимает предел выпуска.
-
-MAT нужен только для отдельного совместимого выхода:
-`export --target gt-mat` требует дополнение `mat`. Численный
-`prepare-gt → JF12mod(input_file=...)` не требует MAT-экспорта.
-В GT применяется периодический выбор нижней ячейки, не трилинейная
-интерполяция.
-[Рецепт, ограничения, RNG и проверки](docs/formats/jf12-v1.md)
-
-## Пакеты в симуляции
-
-### Какие файлы получает GT
-
-Для магнитосферного расчёта различайте три роли:
-
-| Роль | Как готовится | Аргумент GT | Что даёт |
-| --- | --- | --- | --- |
-| Драйверы T89/T96/T15B | `prepare-gt --model ...` | `input_file` у Tsyganenko | Внешние условия на интервале |
-| Полная IGRF14-опора | `prepare-gt --purpose earth-reference` | `reference_file` | Направление диполя и согласованную геометрию |
-| Снимок внутреннего поля | `prepare-gt --at ...` | `coefficients_file` у Gauss | Внутреннее магнитное поле выбранной эпохи |
-
-Опора не добавляет внутреннее поле автоматически. Если требуется
-`IGRF14 + T96` или `IGRF14 + T15B`, создайте Gauss и сложите его с
-внешней моделью. Для одного внешнего поля снимок Gauss не нужен,
-но опора геометрии нужна.
-
-После получения T96 или TA15 в PowerShell подготовьте общую IGRF14.
-Для TA15 используйте **те же байты IGRF14**, что использовались при
-преобразовании. Если сетевой `derive-ta15` выше работал с `$cache`
-и автоматически скачивал IGRF14, её можно получить offline:
-
-```powershell
-$igrfForGt = Invoke-Loader -Log 'igrf-for-gt' -Arguments @(
-    'fetch', '--source', 'igrf', '--generation', '14',
-    '--cache-dir', $cache, '--output-dir', "$work\igrf-for-gt"
-)
-$reference = Invoke-Loader -Log 'reference-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $igrfForGt.bundle, '--purpose', 'earth-reference',
-    '--output-dir', "$work\gt"
-)
-$snapshot = Invoke-Loader -Log 'snapshot-prepare' -Arguments @(
-    'prepare-gt', '--bundle', $igrfForGt.bundle, '--at', '2023-10-15T02:35:00Z',
-    '--output-dir', "$work\gt"
-)
-$reference.gt_input_file
-$snapshot.gt_input_file
-```
-
-Для явного повтора добавьте `--offline` в `fetch`: он требует уже
-сохранённый IGRF14. Для отдельного пустого кэша четырёх TA15-цепочек
-используйте соответствующий `c-ИМЯ` или импортируйте IGRF14 непосредственно
-из `raw/igrf14coeffs.txt` данного bundle. Разные непроверенные таблицы
-в преобразователе и потребителе не считаются согласованной опорой.
-
-Ubuntu-вариант для `ta15_run` из примера двух режимов:
-
-```bash
-python -m gtdataloader fetch --source igrf --generation 14 --offline \
-  --cache-dir "$ta15_run/cache" --output-dir "$ta15_run/coeffs" --json > "$ta15_run/igrf.json"
-igrf=$(result_path "$ta15_run/igrf.json" bundle)
-python -m gtdataloader prepare-gt --bundle "$igrf" --purpose earth-reference \
-  --output-dir "$ta15_run/gt" --json > "$ta15_run/reference.json"
-python -m gtdataloader prepare-gt --bundle "$igrf" --at 2023-10-15T02:35:00Z \
-  --output-dir "$ta15_run/gt" --json > "$ta15_run/igrf-field.json"
-```
-
-### Получение совместимого GT
-
-Простая установка оригинального GT или копирование его каталога
-не добавляет новый интерфейс. В отдельной своей копии применяются:
-
-1. Базовый `GTsimulation-external-inputs.patch` → `0.4.1+gtdl.1`.
-2. Дополнительный `GT-t96-hro.patch` → `0.4.1+gtdl.2`.
-
-Вторая сборка нужна T96 HRO/HRO2 и сохраняет поддержку прежних входов.
-Полные инструкции и контрольные коммиты находятся
-[в поставке companion](integrations/gtsimulation/README.md).
-Следующий пример выполняется **в Ubuntu**, начиная из корня клона
-GTDataLoader. Он создаёт новый каталог GT и новое Python-окружение;
-существующую рабочую копию автора не использует.
-
-```bash
-set -e
-loader_repo=$(pwd)
-gt_work=$(mktemp -d)
-python3.12 -m venv "$gt_work/venv"
-gt_python="$gt_work/venv/bin/python"
-git clone --no-checkout https://github.com/IgorCim/GTsimulation.git "$gt_work/source"
-git -C "$gt_work/source" switch -c codex/gtdataloader-inputs 095dc71b0561cbe19a7ee436f65eda62fc2baff3
-git -C "$gt_work/source" am "$loader_repo/integrations/gtsimulation/GTsimulation-external-inputs.patch"
-git -C "$gt_work/source" apply --check "$loader_repo/docs/integrations/GT-t96-hro.patch"
-git -C "$gt_work/source" apply "$loader_repo/docs/integrations/GT-t96-hro.patch"
-"$gt_python" -m pip install "$gt_work/source" --config-settings=cmake.define.BUILD_GEANT4_COMPONENTS=OFF
-"$gt_python" -c "import importlib.metadata as m; import gtsimulation; print(m.version('gtsimulation'))"
-printf 'GT Python: %s\n' "$gt_python"
-```
-
-Нужны рабочие инструменты сборки C++/Fortran и Git с настроенной
-идентичностью для `git am`; подробности сборки принадлежат GT.
-При успешной установке последняя проверка выводит
-`0.4.1+gtdl.2`. Geant4 здесь отключён: приёмка интерфейса данных
-не проверяет его взаимодействия частиц.
-Сохраните напечатанный путь к GT Python.
-
-### Windows-пути и WSL-пути
-
-Windows Loader и GT в Ubuntu могут читать одни файлы на диске C:,
-но путь передаётся в синтаксисе потребителя:
-
-| Где работает команда | Путь |
-| --- | --- |
-| Windows | `C:\Users\...\gt-input.json` |
-| Ubuntu в WSL | `/mnt/c/Users/.../gt-input.json` |
-| Проводник к файлу внутри Ubuntu | `\\wsl.localhost\Ubuntu\home\...\gt-input.json` |
-
-В PowerShell удобнее преобразовывать существующий путь через WSL:
-
-```powershell
-function To-WslPath([string] $WindowsPath) {
-    $full = (Resolve-Path -LiteralPath $WindowsPath -ErrorAction Stop).Path
-    $converted = wsl --distribution Ubuntu --exec wslpath -a -u $full
-    if ($LASTEXITCODE -ne 0) { throw 'Не удалось перевести путь в WSL' }
-    ($converted -join '').Trim()
-}
-```
-
-Эта функция предназначена для существующих Windows-файлов.
-Каталог вывода создайте заранее. Содержимое паспорта вручную
-заменять на Windows/Linux-пути не требуется.
-
-### Расчёт поля и траектории в GT
-
-Следующий самостоятельный Python-скрипт читает **реальный подготовленный
-вход** T96 или T15B, рассчитывает поле и сохраняет траекторию протона
-100 МэВ в сумме IGRF14 и внешнего поля.
-
-Сохраните его как `run_gt.py`. В PowerShell можно открыть редактор
-командой `notepad.exe "$work\run_gt.py"`, вставить код и сохранить
-файл именно с расширением `.py`, не `.py.txt`.
-
-```python
-from datetime import datetime
-import argparse
-from pathlib import Path
-import numpy as np
-from gtsimulation.common import Regions
-from gtsimulation.magnetic_field.magnetosphere import Gauss, Tsyganenko
-from gtsimulation.particle import Flux
-from gtsimulation.particle.generator import distribution, spectrum
-from gtsimulation.pusher import BunemanBorisSimulator
-
-p = argparse.ArgumentParser()
-p.add_argument("--model", choices=["96", "15B"], required=True)
-p.add_argument("--drivers", required=True)
-p.add_argument("--reference", required=True)
-p.add_argument("--snapshot", required=True)
-p.add_argument("--output", required=True)
-a = p.parse_args()
-
-# Совпадает с эпохой снимка в командах этого примера. Naive datetime = UTC.
-date = datetime(2023, 10, 15, 2, 35)
-output = Path(a.output)
-output.mkdir(parents=True, exist_ok=True)
-external = Tsyganenko(
-    date, a.model, input_file=a.drivers, reference_file=a.reference,
-)
-internal = Gauss(date, "IGRF", "core", 14, coefficients_file=a.snapshot)
-field = internal + external
-point = (25_484_800., 1_000_000., 500_000.)  # GEO, метры
-external_nt = np.asarray(external.get_field(*point)) * 1e9
-total_nt = np.asarray(field.get_field(*point)) * 1e9
-print("Модель:", a.model, "UTC:", date.isoformat())
-print("Четыре драйвера:", external.parmod[:4])
-print("Внешнее поле GEO, нТл:", external_nt)
-print("Суммарное поле GEO, нТл:", total_nt)
-np.savetxt(
-    output / "field.csv",
-    np.array([[*point, *external_nt, *total_nt]]), delimiter=",",
-    header="x_m,y_m,z_m,Bx_external_nT,By_external_nT,Bz_external_nT,Bx_total_nT,By_total_nT,Bz_total_nT",
-    comments="",
-)
-particles = Flux(
-    Spectrum=spectrum.Monolines(energy=100.),
-    Distribution=distribution.UserInput(
-        R0=np.array([[4 * 6378137.1, 1_000_000., 500_000.]]),
-        V0=np.array([[0., 0.8, 0.6]]),
-    ),
-    Names="proton", Nevents=1,
-)
-simulation = BunemanBorisSimulator(
-    particles, Num=501, Step=1e-6, Bfield=field, Date=date,
-    Region=Regions.Magnetosphere, Save=[1, {"Clock": True, "Energy": True}],
-    Verbose=0, Output=None,
-)
-track = simulation()[0][0]["Track"]
-table = np.column_stack([track["Clock"], track["Coordinates"], track["Energy"]])
-if len(table) != 501 or not np.isfinite(table).all():
-    raise RuntimeError("Нет ожидаемых 501 конечных отсчётов")
-np.savetxt(
-    output / "trajectory.csv", table, delimiter=",",
-    header="time_s,x_m,y_m,z_m,energy_MeV", comments="",
-)
-print("Сохранены field.csv и trajectory.csv:", output)
-```
-
-Для **другой даты** измените дату скрипта и заново подготовьте снимок
-IGRF на ту же точную эпоху; драйверы должны покрывать эту дату.
-Это пример короткого магнитного расчёта, без потерь энергии и
-материальных взаимодействий. Сохранение энергии само по себе не
-доказывает правильность всего физического поля.
-
-#### Запуск T96 из PowerShell с GT в WSL
-
-Вместо пути в первой строке укажите реальный GT Python, напечатанный
-при сборке. Остальные переменные получены блоками этого руководства.
-
-```powershell
-$gtPython = '/absolute/path/to/gt-venv/bin/python'
-$gtOutput = Join-Path $work 'gt-t96'
-New-Item -ItemType Directory -Path $gtOutput -ErrorAction Stop | Out-Null
-$gtArgs = @(
-    '-B', '-I', (To-WslPath "$work\run_gt.py"), '--model', '96',
-    '--drivers', (To-WslPath $t96Input.gt_input_file),
-    '--reference', (To-WslPath $reference.gt_input_file),
-    '--snapshot', (To-WslPath $snapshot.gt_input_file),
-    '--output', (To-WslPath $gtOutput)
-)
-wsl --distribution Ubuntu --exec $gtPython @gtArgs
-if ($LASTEXITCODE -ne 0) { throw 'Расчёт GT не завершён' }
-Import-Csv -LiteralPath "$gtOutput\field.csv" | Format-List
-Import-Csv -LiteralPath "$gtOutput\trajectory.csv" | Select-Object -First 5 | Format-Table
-Invoke-Item -LiteralPath $gtOutput
-```
-
-Вы увидите четыре драйвера, три компоненты внешнего и суммарного поля
-в нТл, затем два CSV-файла. В траектории — 501 строка плюс заголовок:
-время в секундах, GEO-координаты в метрах, кинетическая энергия в МэВ.
-Поле `get_field` возвращает тесла; умножение на `1e9` в примере
-выполняется только для удобства вывода.
-
-Для HRO2 используйте его подготовленный вход вместо `$t96Input`.
-Для всех четырёх TA15-случаев из таблицы `$ta15Cases`:
-
-```powershell
-foreach ($row in $ta15Cases) {
-    $out = Join-Path $work ('gt-' + $row.case)
-    New-Item -ItemType Directory -Path $out -ErrorAction Stop | Out-Null
-    $gtArgs = @(
-        '-B', '-I', (To-WslPath "$work\run_gt.py"), '--model', '15B',
-        '--drivers', (To-WslPath $row.gt_input_file),
-        '--reference', (To-WslPath $reference.gt_input_file),
-        '--snapshot', (To-WslPath $snapshot.gt_input_file),
-        '--output', (To-WslPath $out)
-    )
-    wsl --distribution Ubuntu --exec $gtPython @gtArgs
-    if ($LASTEXITCODE -ne 0) { throw "GT не завершён: $($row.case)" }
-    Import-Csv -LiteralPath "$out\field.csv" | Format-List
-}
-```
-
-Этот цикл завершает именно **четыре пути до расчёта в GT**, а не
-только проверку файлов. Для них используйте опору/снимок из тех же
-байтов IGRF14; при разных SHA подготовьте соответствующие пары
-отдельно. Сравнивайте результаты при одинаковых дате, точке,
-опоре и настройках частицы.
-
-#### Как GT выбирает строку
-
-GT использует содержащий интервал без дополнительной интерполяции:
-02:34:59 относится к пятиминутной строке 02:30,
-02:35:00 — к строке 02:35. Для часового T96 действует тот же принцип
-с шагом один час. На правом конце пакета выдаётся отказ.
-
-Внешнее поле T89/T96 считается в GSM, T15B — в GSW; пользовательский
-интерфейс поля принимает GEO в метрах и возвращает GEO-вектор в тесла.
-Повороты выполняет companion. Новый явный путь использует радиус
-6371,2 км внутри магнитосферной модели; старые вызовы без явных
-входов сохраняют прежнее поведение GT.
-
-При неверной дате, чужой модели или испорченном файле явный вход
-отклоняется, а не заменяется встроенным. Проверка новой даты
-предшествует изменению состояния объекта.
-[Все конструкторы и ограничения GT](docs/gt-integration.md)
 
 ## Кэш, offline и локальные данные
 
@@ -1932,60 +1380,6 @@ Offline-повтор не делает источник «свежим». Для
 Для шести планетарных архивных профилей научное происхождение
 `gt_archive` отдельно от технического канала загрузки.
 
-### Повторение без сети
-
-Используйте тот же источник, версию и кэш, что в успешном запросе:
-
-```powershell
-$replay = Invoke-Loader -Log 'omni-offline' -Arguments @(
-    'fetch', '--source', 'omni', '--date', '2023-10-15', '--offline',
-    '--cache-dir', $cache, '--output-dir', "$work\offline"
-)
-$replay.source_records | Format-Table mode,sha256
-$sameBytes = $replay.source_records[0].sha256 -eq $omni.source_records[0].sha256
-"Исходный SHA-256 совпадает: $sameBytes"
-if (-not $sameBytes) { throw 'Источники отличаются: изучите паспорта' }
-```
-
-Ожидаются `offline_replay` и `True`. Пустой или повреждённый кэш
-не даёт разрешения скачать данные скрытно: offline завершится отказом.
-Возраст кэша может быть больше обычного TTL; целостность и пригодность
-для запрошенного интервала всё равно проверяются.
-
-### Импорт уже скачанного исходника
-
-Для часового OMNI можно передать файл из сохранённого bundle:
-
-```powershell
-$omniRaw = Join-Path $omni.bundle $omni.source_records[0].path
-$imported = Invoke-Loader -Log 'omni-local' -Arguments @(
-    'convert', '--source', 'omni', '--date', '2023-10-15',
-    '--input', $omniRaw, '--output-dir', "$work\imported"
-)
-$imported.source_records | Format-List mode,final_url,sha256
-```
-
-Для T96 HRO/HRO2 нужны оба типа исходников в каталоге:
-
-```text
-local-t96/
-├── omni_5min2023.asc          один выбранный продукт HRO ИЛИ HRO2
-└── omni2_2023.dat             источник Dst
-```
-
-Пример Ubuntu:
-
-```bash
-python -m gtdataloader convert --source omni --model t96 --omni-dataset hro2 \
-  --start 2023-10-15T02:00:00Z --end 2023-10-15T03:00:00Z \
-  --input ./local-t96 --output-dir ./t96-local --json
-```
-
-На границе года добавьте необходимые годовые файлы. Если в каталоге
-лежит HRO, не объявляйте его HRO2: одинаковый формат не доказывает
-происхождение. Для TA15 локальные OMNI/IGRF передаются отдельными
-аргументами `derive-ta15`, как показано выше.
-
 ### Сетевой бюджет и политика CelesTrak
 
 `--timeout` задаёт бюджет одной операции получения источника,
@@ -2009,6 +1403,8 @@ python -m gtdataloader convert --source omni --model t96 --omni-dataset hro2 \
 При нескольких потребителях используйте согласованный общий кэш;
 разные ПК не координируются одним локальным lock.
 [Точный контракт транспорта и CelesTrak](docs/sources/cache-and-celestrak.md)
+
+
 
 ## Если команда не сработала
 
@@ -2036,20 +1432,16 @@ python -m gtdataloader convert --source omni --model t96 --omni-dataset hro2 \
 
 Независимая проверка загрузки в PowerShell, на примере часового OMNI:
 
-```powershell
-$url = 'https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat'
-curl.exe --fail --location --show-error --connect-timeout 30 --max-time 180 --output "$work\curl-omni.dat" $url
-$curlCode = $LASTEXITCODE
-"curl exit=$curlCode"
-if ($curlCode -eq 0) {
-    Get-FileHash -LiteralPath "$work\curl-omni.dat" -Algorithm SHA256
-}
-```
+### Красный NativeCommandError при успешном результате
 
-Сама по себе загрузка через curl не является тестом конвертера.
-Передача такого файла в `convert` отдельно проверяет тракт
-обработки данных. Не отключайте TLS-проверку и не считайте
-оборванный ответ успешным ради прохождения теста.
+В Windows PowerShell 5.1 запись нативной программы в stderr при захвате stdout
+может отображаться красным как NativeCommandError. Сообщение
+`Preparing source: omni` — сообщение о ходе получения, не отказ Loader.
+На снимке пользователя режим был validated_cache, программа вернула строки
+T89/T96: это использование проверенного кэша, а не доказательство нового GET.
+Реальный результат оценивают по коду завершения и ok в JSON.
+Помощник из шага 3 читает потоки раздельно и сохраняет оба. Подавлять все
+ошибки `$ErrorActionPreference = 'SilentlyContinue'` для этого не нужно.
 
 ### Где отказ ожидается
 
@@ -2066,49 +1458,6 @@ if ($curlCode -eq 0) {
 
 Проверяйте порчу только на новой копии пакета; целый контрольный вход
 должен продолжать проходить. [Команды и результаты отрицательных проверок](testing.md)
-
-## Воспроизводимость и границы проверок
-
-Для научного расчёта сохраняйте:
-
-1. Git-коммит и версию Loader; версию companion GT; Python и зависимости.
-2. Точные команды, UTC-интервал и выбранные модели/компоненты.
-3. Исходные файлы вместе с URL, SHA-256 и временем получения.
-4. Исходный bundle и всю папку входа GT.
-5. Для TA15 — HRO/HRO2, режим скорости, систему B-index, окно и IGRF14.
-6. Для T96 HRO/HRO2 — продукт, правило Dst и `dst_time` каждой строки.
-7. Выходные CSV/траектории и параметры симуляции, а не только надпись PASS.
-
-Базовая фиксация окружения в PowerShell:
-
-```powershell
-git -C $repo rev-parse HEAD | Set-Content -LiteralPath "$work\loader-commit.txt" -Encoding UTF8
-& $loader -m pip freeze | Set-Content -LiteralPath "$work\loader-environment.txt" -Encoding UTF8
-& $loader -m gtdataloader --version | Set-Content -LiteralPath "$work\loader-version.txt" -Encoding UTF8
-```
-
-В [testing.md](testing.md) разделены проверки исходников и wheel,
-проверки GT и независимые численные сравнения, отрицательные тесты,
-свежие загрузки и повторы по сохранённым данным.
-
-Полная зафиксированная приёмка текущего кода содержит 4313
-JUnit-выполнений с failures/errors/skipped = 0/0/0, включая повторы
-разных поставок. Это не 4313 независимых физических ситуаций.
-Четыре TA15-цепочки, два новых T96-пути и семь видимых Dst-запросов
-описаны отдельно.
-
-В последней сохранённой большой приёмке управляемые проверки прошли,
-а каталог свежих источников был доступен частично: **14/26** в
-Windows и WSL. Недоступные DTU-позиции и старый авторский TA15-архив
-не объявлены успешно скачанными. Для WSL CelesTrak использовалась
-проверенная передача свежих Windows-байтов из-за ограничения частоты:
-это не вторая независимая HTTP-загрузка.
-
-Ни PASS формата, ни сравнение с другой реализацией не доказывают
-физическую точность эмпирической модели относительно измерений
-для любых условий. Они подтверждают перечисленный объём проверки
-и выбранные допуски. Универсальная работоспособность всех ОС,
-всех будущих выпусков данных и Geant4 здесь не заявляется.
 
 ## Архитектура и Python API
 

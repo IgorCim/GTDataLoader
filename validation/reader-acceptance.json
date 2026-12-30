@@ -1,0 +1,189 @@
+{
+  "schema": "gtdataloader-reader-acceptance-v1",
+  "date": "2026-12-30",
+  "status": "DOCUMENTED_WORKFLOWS_PASS_AFTER_RECORDED_FIXES_AND_TRANSPORT_FAILURES",
+  "loader_version": "0.12.0.dev1",
+  "gt_version": "0.4.1+gtdl.2",
+  "scope": "Executed ordered guide blocks using a fresh public candidate clone, new Windows Loader venv and new managed-Python GT source build in WSL; iterated documentation and reran affected blocks. GUI open calls checked existing targets instead of launching windows. No claim of one uninterrupted cold run or all external sources.",
+  "initial_installed_candidate": "2fc5ae8c0d2fb2bc026793443e46a24d586c9fe2",
+  "code_baseline": "3a01e821b27846eb19e37154aa385d3262df5ae9",
+  "installed_loader_python_files_identical": 119,
+  "gt_python_files_identical_after_crlf_normalization": 78,
+  "scientific_data_distributed": false,
+  "commands": 10,
+  "modern_option_records": 94,
+  "scenarios": {
+    "hro-as-provided": {
+      "driver_rows": 12,
+      "field_rows": 1,
+      "track_rows": 501,
+      "relative_energy_drift": 4.107825191113079e-15
+    },
+    "hro-restore-aberration": {
+      "driver_rows": 12,
+      "field_rows": 1,
+      "track_rows": 501,
+      "relative_energy_drift": 4.107825191113079e-15
+    },
+    "hro2-as-provided": {
+      "driver_rows": 12,
+      "field_rows": 1,
+      "track_rows": 501,
+      "relative_energy_drift": 4.107825191113079e-15
+    },
+    "hro2-restore-aberration": {
+      "driver_rows": 12,
+      "field_rows": 1,
+      "track_rows": 501,
+      "relative_energy_drift": 4.107825191113079e-15
+    },
+    "t96": {
+      "field_rows": 1,
+      "track_rows": 501,
+      "relative_energy_drift": 4.107825191113079e-15
+    }
+  },
+  "t96_sources": [
+    {
+      "mode": "network",
+      "sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+      "size": 34374240,
+      "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc"
+    },
+    {
+      "mode": "network",
+      "sha256": "df74e09c22b126841835c0add8c46933b93118c33a1978f7e977f9488cf7d743",
+      "size": 2873280,
+      "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/low_res_omni/omni2_2023.dat"
+    }
+  ],
+  "ta15_sources": {
+    "hro-as-provided": [
+      {
+        "name": "omni_5min2023.asc",
+        "mode": "validated_cache",
+        "sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+        "size": 34374240,
+        "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+        "retrieved_at": "2026-12-30T08:56:10.433048+00:00"
+      }
+    ],
+    "hro-restore-aberration": [
+      {
+        "name": "omni_5min2023.asc",
+        "mode": "validated_cache",
+        "sha256": "56b292db051af3be09f086c0c5091ed18e36f28b5f9db29003bca5c5e3d6a402",
+        "size": 34374240,
+        "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_5min2023.asc",
+        "retrieved_at": "2026-12-30T08:56:10.433048+00:00"
+      }
+    ],
+    "hro2-as-provided": [
+      {
+        "name": "omni_5min2023.asc",
+        "mode": "network",
+        "sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+        "size": 34374240,
+        "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+        "retrieved_at": "2026-12-30T09:36:22.272933+00:00"
+      }
+    ],
+    "hro2-restore-aberration": [
+      {
+        "name": "omni_5min2023.asc",
+        "mode": "validated_cache",
+        "sha256": "6e77798f47086ee5e6350b25769143cdbebcb537c3e944d3cf080e9711b0223c",
+        "size": 34374240,
+        "final_url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/modified/omni_5min2023.asc",
+        "retrieved_at": "2026-12-30T09:36:22.272933+00:00"
+      }
+    ]
+  },
+  "offline_replay_sha_unchanged": true,
+  "invalid_date_exit": 2,
+  "missing_optional_atmosphere_exit": 5,
+  "windows_powershell": "5.1",
+  "cpython": "3.12.10",
+  "numpy": "2.5.5",
+  "regression": {
+    "source": {
+      "legacy": {
+        "tests": 190,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unit": {
+        "tests": 1819,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "wheel": {
+      "legacy": {
+        "tests": 190,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unit": {
+        "tests": 1819,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "source_fingerprint": "785fdbf64b1e41be7cb106c9e64aad07a71dc2427c92ed1d6d420ff6499ff70a",
+    "dependency_mode": "pinned accepted wheelhouse; controlled regression, not a cold public installation"
+  },
+  "streams": {
+    "stdout_characters": 4000003,
+    "live_logs": true,
+    "utf8": true,
+    "stderr_characters": 4000007,
+    "passed": true
+  },
+  "reference_guard_rejections": [
+    "missing",
+    "duplicate",
+    "choices",
+    "default",
+    "required",
+    "unknown"
+  ],
+  "original_files_unchanged": 4992,
+  "backup_archives_verified": 3,
+  "retained_findings": [
+    "Windows PowerShell displayed ordinary stderr progress as NativeCommandError although Loader exit was zero.",
+    "Get-Command returned multiple Python executables; select the first and verify Python 3.12.",
+    "Quoting every wsl.exe option broke the launch; simple options remain unquoted, complex arguments use Windows quoting.",
+    "Russian-locale Export-Csv used decimal commas; exact guide CSV fragments rerun with invariant round-trip numbers.",
+    "Initial Astral installer TLS failures and aborted full-history GT preflight retained; final recipe uses a SHA256-pinned official uv archive and shallow exact GT commit.",
+    "Separate scientific HTTP attempts failed with IncompleteRead/TLS EOF and remain failures; an explicit retry fetched T96 HRO/OMNI2, then TA15 deliberately shared that current verified HRO snapshot. HRO2 was separately fetched from modified/."
+  ],
+  "limits": [
+    "Field and finite/energy checks in reader examples are execution checks; independent numerical oracles remain the separately recorded scientific acceptance.",
+    "This record does not replace the older 4313-case GT/native acceptance or claim successful access to DTU/author archives.",
+    "The four TA15 cases share explicitly named cache entries; they are not four independent cold HTTP acquisitions."
+  ],
+  "additional_t89": {
+    "passed": true,
+    "source_mode": "local_import_of_current_NASA_OMNI2",
+    "trajectory_rows": 501,
+    "scalar_Kp_example": true
+  },
+  "csv_numeric_format": "InvariantCulture round-trip numbers; dot decimal separator; exact final guide fragments rerun against validated current bundles"
+}
