@@ -35,7 +35,7 @@ def main():
         action = expected[key]
         assert required == ("Да" if action.required else "Нет"), (key, "required")
         if action.choices:
-            assert all(f"`{choice}`" in values for choice in action.choices), (key, "choices")
+            assert set(re.findall(r"`([^`]+)`", values)) == {str(c) for c in action.choices}, (key, "choices")
         if action.default not in {None, argparse.SUPPRESS} and action.dest not in {"help", "version"}:
             assert f"`{str(action.default).lower()}`" in values, (key, "default")
         seen.add(key)

@@ -124,7 +124,7 @@
     },
     {
       "path": "docs/cli-reference.md",
-      "sha256": "49e1e0ccf058444c9c468e707f78d013496081017c445594b5531ea79171700d",
+      "sha256": "68ad90c14225b27b29c8d5544798da6baf8b81a4c10a0a13151e27615c26fbef",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -388,7 +388,7 @@
     },
     {
       "path": "docs/reader/check_cli_reference.py",
-      "sha256": "dd30ed2e3f5017a3c6fbdbab93db33f7d56e38aa1291bff65c74c4dca11c8d05",
+      "sha256": "0a9716d82f4df5b8167f6135f621f6671a5424d18e9908e16ec0817073b04129",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -672,7 +672,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "faf5897b32a8a13ee93e7a40d6afa9060fc0b708c0ecda0c7d89765dfb9e8465"
+      "sha256": "b9369db9fa4da8ec1de5724b68dd50279f7f2b3cff079b54b52455f10b3b393b"
     },
     {
       "path": "provenance.json",
@@ -2536,7 +2536,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "71f2618369a459a7252b6e81a05b65266ee443b21bdf05702f39b236ac93193f"
+      "sha256": "a901b1798059fd92683231fa0151d41b1c492651852a230c7fa530166b3e8764"
     },
     {
       "path": "tests/conftest.py",
@@ -3359,6 +3359,18 @@
       "sha256": "cce91e37bcae95a66beae412fc25c584277bd97edeb824460b9d004a9cf1551f",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "validation/reader-acceptance.json",
+      "sha256": "89840bcd3bc706704a8145b127b3eeeec4765873f18fdba2f66af6f5375f805b",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
         {
           "path": "LICENSE",

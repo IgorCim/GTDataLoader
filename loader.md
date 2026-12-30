@@ -116,9 +116,12 @@ JSON, диагностику и настоящий код завершения. 
     $view = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'inspect' -Arguments @(
         'inspect','--bundle',$r.bundle,'--rows','12'
     )
+    function NumberText([double]$value) {
+        $value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+    }
     $table = @($view.head | ForEach-Object {
-        [pscustomobject]@{UTC=$_.date; Pdyn_nPa=$_.t96[0]; Dst_nT=$_.t96[1];
-                        By_GSM_nT=$_.t96[2]; Bz_GSM_nT=$_.t96[3]}
+        [pscustomobject]@{UTC=$_.date; Pdyn_nPa=(NumberText $_.t96[0]); Dst_nT=(NumberText $_.t96[1]);
+                        By_GSM_nT=(NumberText $_.t96[2]); Bz_GSM_nT=(NumberText $_.t96[3])}
     })
     $table | Export-Csv -LiteralPath "$root\t96-drivers.csv" -NoTypeInformation -Encoding UTF8
     $table | Format-Table -AutoSize
@@ -135,6 +138,7 @@ JSON, диагностику и настоящий код завершения. 
 `manifest.json` (происхождение, единицы, хеши), `validation.json` (проверка).
 CSV открывается обычной таблицей; если Excel показал один столбец, импортируйте
 его с разделителем **запятая**, либо посмотрите `Import-Csv "$root\t96-drivers.csv"`.
+Десятичный знак в CSV — **точка**, независимо от локали PowerShell.
 
 ## 4. Подготовить три пакета для GT
 
@@ -307,6 +311,9 @@ HRO2 не является переключателем +29.78. Оба режи�
         ($v -join '').Trim()
     }
     $summary = @()
+    function NumberText([double]$value) {
+        $value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+    }
     $taRoot = Join-Path $root ('ta15-' + [guid]::NewGuid().ToString('N').Substring(0,8))
     New-Item -ItemType Directory -Path $taRoot -ErrorAction Stop | Out-Null
     foreach ($dataset in @('hro','hro2')) {
@@ -328,8 +335,8 @@ HRO2 не является переключателем +29.78. Оба режи�
                 'inspect','--bundle',$d.bundle,'--rows','12'
             )
             $rows = @($v.head | ForEach-Object {
-                [pscustomobject]@{UTC=$_.date; Pdyn_nPa=$_.t15b[0]; By_GSW_nT=$_.t15b[1];
-                                 Bz_GSW_nT=$_.t15b[2]; B_index=$_.t15b[3]}
+                [pscustomobject]@{UTC=$_.date; Pdyn_nPa=(NumberText $_.t15b[0]); By_GSW_nT=(NumberText $_.t15b[1]);
+                                 Bz_GSW_nT=(NumberText $_.t15b[2]); B_index=(NumberText $_.t15b[3])}
             })
             $rows | Export-Csv -LiteralPath "$taRoot\$name-drivers.csv" -NoTypeInformation -Encoding UTF8
             $output = "$taRoot\simulation-$name"
@@ -440,6 +447,27 @@ URL и отдельная запись. Для каждого источника
 В переменной `$flags` показаны именно аргументы CLI. Выберите один рецепт;
 это не перечень команд, которые обязательно выполнять все подряд.
 
+В базовой установке из шага 2 есть NumPy. **Для `fetch/convert --source celestrak`
+сначала требуется extra `atmosphere` (pymsis)**; без него команда корректно
+откажет с кодом 5. Extra `mat` (SciPy) нужен для JF12 MAT-экспорта, но не для
+канонической генерации и нового числового входа GT.
+
+Для атмосферных входов выполните перед соответствующим рецептом:
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    & $s.python -m pip install "$($s.code)[atmosphere]"
+    if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
+}
+```
+
+Для MAT аналогично используется `"$($s.code)[mat]"`, для обоих дополнений —
+`"$($s.code)[atmosphere,mat]"`. Установка дополнений не меняет выбранный
+продукт NASA и не переключает режим скорости GSW. Зависимости тестирования
+устанавливаются отдельно по [testing.md](testing.md).
+
 | Задача | Аргументы для `$flags` | Дальше |
 | --- | --- | --- |
 | T89 и T96, часовые | `@('fetch','--source','omni','--date','2023-10-15')` | `prepare-gt --model T89` или `T96` |
@@ -453,7 +481,7 @@ URL и отдельная запись. Для каждого источника
 | Юпитер JRM33 | `@('fetch','--source','planetary','--model','jrm33')` | `prepare-gt` |
 | DIFI6 MIO | `@('fetch','--source','difi','--model-version','6')` | `prepare-gt`, потребитель `IonosphericMIO` |
 | CM6 MIO | `@('fetch','--source','cm6','--component','ionosphere')` | `prepare-gt`, потребитель `IonosphericMIO` |
-| Атмосферные входы | `@('fetch','--source','celestrak','--date','2024-10-06')` | `prepare-gt`; для расчёта Loader нужны extras `atmosphere` |
+| Атмосферные входы | `@('fetch','--source','celestrak','--date','2024-10-06')` | Сначала установить `atmosphere`; затем `prepare-gt` |
 
 Например, для Юпитера заменяется только `$flags`:
 
