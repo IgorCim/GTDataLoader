@@ -16,7 +16,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "446ff8866fb7e7d8f338c5fdef9022c657661db2394d08a816d82b43800a320d",
+      "sha256": "a12f50067ea80a3654b37f2b11391f1ab3645194be4f63863276cd7cd578088c",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -124,7 +124,7 @@
     },
     {
       "path": "docs/cli-reference.md",
-      "sha256": "a3bc615e1eee2156b0366d6b43b52a63c5b2b99945d6f495782bea1fe5b4eb0e",
+      "sha256": "49e1e0ccf058444c9c468e707f78d013496081017c445594b5531ea79171700d",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -377,6 +377,18 @@
     {
       "path": "docs/powershell/Invoke-GTDataLoader.ps1",
       "sha256": "f26d714a5a1041472bbd5b227a6064fba6f98efa1daaf03eb0ab914bc62bce40",
+      "status": "confirmed",
+      "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ]
+    },
+    {
+      "path": "docs/reader/check_cli_reference.py",
+      "sha256": "dd30ed2e3f5017a3c6fbdbab93db33f7d56e38aa1291bff65c74c4dca11c8d05",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [

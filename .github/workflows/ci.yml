@@ -19,6 +19,7 @@ jobs:
       - name: Core source tests (scientific regressions require external data)
         run: |
           python -m pip install --no-build-isolation --no-deps -e .
+          python -B -I docs/reader/check_cli_reference.py --project .
           python -B -I scripts/run_release_tests.py --project . --mode source --profile core --output /tmp/core-source
       - name: Build and verify all distributions contain no scientific data
         run: |
