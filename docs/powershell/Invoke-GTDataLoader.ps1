@@ -39,28 +39,39 @@ function Invoke-GTProgram {
     $info.EnvironmentVariables['PYTHONUTF8'] = '1'
     $process = New-Object Diagnostics.Process
     $process.StartInfo = $info
+    $stdoutPath = Join-Path $log 'stdout.txt'
+    $stderrPath = Join-Path $log 'stderr.txt'
+    $stdoutFile = $null
+    $stderrFile = $null
     Write-Host ("RUN {0}; logs: {1}" -f $Label, $log)
     try {
+        # Disable buffering so logs can be opened during a long installation.
+        $stdoutFile = [IO.FileStream]::new($stdoutPath, [IO.FileMode]::CreateNew,
+            [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite, 1, [IO.FileOptions]::Asynchronous)
+        $stderrFile = [IO.FileStream]::new($stderrPath, [IO.FileMode]::CreateNew,
+            [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite, 1, [IO.FileOptions]::Asynchronous)
         if (-not $process.Start()) { throw 'Could not start the requested program' }
         $process.StandardInput.Close()
-        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
-        $stderrTask = $process.StandardError.ReadToEndAsync()
+        $stdoutTask = $process.StandardOutput.BaseStream.CopyToAsync($stdoutFile)
+        $stderrTask = $process.StandardError.BaseStream.CopyToAsync($stderrFile)
         $timer = [Diagnostics.Stopwatch]::StartNew()
         $nextTick = 30
         while (-not $process.WaitForExit(1000)) {
             if ($timer.Elapsed.TotalSeconds -ge $nextTick) {
                 Write-Host ("STILL_RUNNING {0}: {1} seconds" -f $Label, [int]$timer.Elapsed.TotalSeconds)
-                $nextTick += 30
+                $nextTick = [int]$timer.Elapsed.TotalSeconds + 30
             }
         }
-        $stdout = $stdoutTask.GetAwaiter().GetResult()
-        $stderr = $stderrTask.GetAwaiter().GetResult()
+        $stdoutTask.GetAwaiter().GetResult()
+        $stderrTask.GetAwaiter().GetResult()
         $code = $process.ExitCode
     } finally {
         $process.Dispose()
+        if ($stdoutFile) { $stdoutFile.Dispose() }
+        if ($stderrFile) { $stderrFile.Dispose() }
     }
-    [IO.File]::WriteAllText((Join-Path $log 'stdout.txt'), $stdout, $encoding)
-    [IO.File]::WriteAllText((Join-Path $log 'stderr.txt'), $stderr, $encoding)
+    $stdout = [IO.File]::ReadAllText($stdoutPath, $encoding)
+    $stderr = [IO.File]::ReadAllText($stderrPath, $encoding)
     @{ executable=$executablePath; arguments=$Arguments; exit_code=$code } |
         ConvertTo-Json -Depth 6 |
         Set-Content -LiteralPath (Join-Path $log 'process.json') -Encoding UTF8

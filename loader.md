@@ -225,6 +225,11 @@ uv скачивается из [официального выпуска 0.14.0](
 Ожидается `GT_SETUP_PASS 0.4.1+gtdl.2 LOADER_ABSENT`, затем `GT INSTALL PASS`.
 `STILL_RUNNING` означает, что дочерний процесс ещё работает; это не результат
 теста. Полный вывод установки сохраняется в напечатанном каталоге `logs`.
+Файлы `stdout.txt` и `stderr.txt` появляются сразу и обновляются во время
+работы. При медленной загрузке их можно открыть, не дожидаясь конца установки.
+Первая установка с новым Python и всеми зависимостями может занять десятки
+минут; это зависит от соединения. Надпись `GT INSTALL PASS` ставится только
+после настоящего импорта GT и проверки его версии.
 
 <a id="пакеты-в-симуляции"></a>
 ## 6. Рассчитать поле и траекторию
@@ -249,7 +254,7 @@ uv скачивается из [официального выпуска 0.14.0](
         if ($LASTEXITCODE -ne 0) { throw "Не преобразован путь: $path" }
         ($v -join '').Trim()
     }
-    $output = "$root\simulation-t96"
+    $output = Join-Path $root ('sim-t96-' + [guid]::NewGuid().ToString('N').Substring(0,8))
     $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'gt-t96' -Arguments @(
         '--distribution','Ubuntu','--exec',$g.python,'-B','-I',"$($g.code)/docs/reader/run_gt.py",
         '--model','96','--at',$s.at,'--drivers',(LinuxPath $f.drivers),
@@ -302,15 +307,17 @@ HRO2 не является переключателем +29.78. Оба режи�
         ($v -join '').Trim()
     }
     $summary = @()
+    $taRoot = Join-Path $root ('ta15-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+    New-Item -ItemType Directory -Path $taRoot -ErrorAction Stop | Out-Null
     foreach ($dataset in @('hro','hro2')) {
         foreach ($velocity in @('as-provided','restore-aberration')) {
             $name = "$dataset-$velocity"
             $d = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label $name -Arguments @(
                 'derive-ta15','--omni-dataset',$dataset,'--start',$s.start,'--end',$s.end,
                 '--gsw-velocity',$velocity,'--b-index-frame','gsw','--for-gt','--timeout','300',
-                '--cache-dir',"$root\ta15-cache",'--output-dir',"$root\ta15\$name"
+                '--cache-dir',"$root\ta15-cache",'--output-dir',"$taRoot\$name"
             )
-            $d | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath "$root\$name.json" -Encoding UTF8
+            $d | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath "$taRoot\$name.json" -Encoding UTF8
             $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label "gt-$name" -Arguments @(
                 'prepare-gt','--bundle',$d.bundle,'--model','T15B','--output-dir',"$root\ta15-handoff"
             )
@@ -324,8 +331,8 @@ HRO2 не является переключателем +29.78. Оба режи�
                 [pscustomobject]@{UTC=$_.date; Pdyn_nPa=$_.t15b[0]; By_GSW_nT=$_.t15b[1];
                                  Bz_GSW_nT=$_.t15b[2]; B_index=$_.t15b[3]}
             })
-            $rows | Export-Csv -LiteralPath "$root\$name-drivers.csv" -NoTypeInformation -Encoding UTF8
-            $output = "$root\simulation-$name"
+            $rows | Export-Csv -LiteralPath "$taRoot\$name-drivers.csv" -NoTypeInformation -Encoding UTF8
+            $output = "$taRoot\simulation-$name"
             $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label "simulate-$name" -Arguments @(
                 '--distribution','Ubuntu','--exec',$g.python,'-B','-I',"$($g.code)/docs/reader/run_gt.py",
                 '--model','15B','--at',$s.at,'--drivers',(LinuxPath $h.gt_input_file),
@@ -334,23 +341,25 @@ HRO2 не является переключателем +29.78. Оба режи�
             )
             if ($p.ExitCode -ne 0) { throw "GT отказал для $name; $($p.LogDirectory)" }
             $p.StdOut
-            $summary += [pscustomobject]@{case=$name; bundle=$d.bundle; drivers_csv="$root\$name-drivers.csv";
+            $summary += [pscustomobject]@{case=$name; bundle=$d.bundle; drivers_csv="$taRoot\$name-drivers.csv";
                                          gt_input=$h.gt_input_file; simulation=$output}
         }
     }
     $summary | Export-Csv -LiteralPath "$root\ta15-four.csv" -NoTypeInformation -Encoding UTF8
     $summary | Format-Table case,drivers_csv -AutoSize
     'TA15 FOUR CHAINS PASS'
-    Invoke-Item -LiteralPath $root
+    Invoke-Item -LiteralPath $taRoot
 }
 ```
 
-Ожидается `TA15 FOUR CHAINS PASS`, четыре CSV драйверов и четыре каталога
+Ожидается `TA15 FOUR CHAINS PASS`. В открывшейся новой папке `ta15-...` — четыре CSV драйверов и четыре каталога
 `simulation-hro...` / `simulation-hro2...` с числовыми результатами и SVG.
 `ta15-four.csv` — указатель на результаты каждой цепочки. Один годовой файл на
 источник используется повторно через проверенный кэш, а не скачивается четыре
 раза. Это намеренная экономия загрузок, не четыре независимых холодных GET.
 Для отдельной холодной попытки задайте новый `--cache-dir` и новый каталог вывода.
+Повторный запуск блока создаёт другую папку `ta15-...`; прежние полные и
+неполные попытки сохраняются. Шаг 6 аналогично создаёт новый `sim-t96-...`.
 
 ## 8. Offline, локальный импорт и ожидаемый отказ
 
