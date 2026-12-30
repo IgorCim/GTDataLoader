@@ -17,8 +17,10 @@ tar -xzf "$gt_work/uv.tar.gz" --strip-components=1 -C "$gt_work/tools" uv-x86_64
 export UV_PYTHON_INSTALL_DIR="$gt_work/python"
 export UV_CACHE_DIR="$gt_work/uv-cache"
 "$gt_work/tools/uv" venv --managed-python --python 3.12.10 --seed "$gt_work/env"
-git clone --no-checkout https://github.com/IgorCim/GTsimulation.git "$gt_work/source"
-git -C "$gt_work/source" switch -c codex/reader-inputs 095dc71b0561cbe19a7ee436f65eda62fc2baff3
+git init "$gt_work/source"
+git -C "$gt_work/source" remote add origin https://github.com/IgorCim/GTsimulation.git
+git -C "$gt_work/source" fetch --depth 1 origin 095dc71b0561cbe19a7ee436f65eda62fc2baff3
+git -C "$gt_work/source" switch -c codex/reader-inputs FETCH_HEAD
 git -C "$gt_work/source" -c user.name='GTDataLoader reader' -c user.email='reader@example.invalid' \
     am "$loader_repo/integrations/gtsimulation/GTsimulation-external-inputs.patch"
 git -C "$gt_work/source" apply --check "$loader_repo/docs/integrations/GT-t96-hro.patch"

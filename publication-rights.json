@@ -304,7 +304,7 @@
     },
     {
       "path": "docs/gt-integration.md",
-      "sha256": "b7352070c331ee39d06088bb53f710fda5960caac2e05695640669b9e82bc48a",
+      "sha256": "878aa71e0be2dda6c7c33d446d1e0e6b6f43e8449647eee7d6c5911be3803f8a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -376,7 +376,7 @@
     },
     {
       "path": "docs/powershell/Invoke-GTDataLoader.ps1",
-      "sha256": "78a462c1204f5b4799a8d42dab0dd60f91dc9a6c4fcad193aa42ca502f765f2d",
+      "sha256": "f26d714a5a1041472bbd5b227a6064fba6f98efa1daaf03eb0ab914bc62bce40",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -388,7 +388,7 @@
     },
     {
       "path": "docs/reader/run_gt.py",
-      "sha256": "6d77bfd66e55e87167d94820c5ba90bdf0b1cd56837a1684fb4383a6e2f88ecd",
+      "sha256": "1e8b93d6b00f508230a187891f6e33cd4bada0cbd071094f4e5292897808b6f6",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -400,7 +400,7 @@
     },
     {
       "path": "docs/reader/setup_gt.sh",
-      "sha256": "df83a49163c6f4c52fb329c85ed0cffc5e023d225a5e1156f34fd53bdcd36af6",
+      "sha256": "1d10364cf30eabc8c355fe4fca1c443bef48ee83d8a5754f3707e8f3fa764dd9",
       "status": "confirmed",
       "basis": "GPL-3.0-only original project documentation, tutorial examples, or factual test metadata; no scientific source payload included.",
       "evidence": [
@@ -660,7 +660,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "502dee2654c8ba2428316365237521759f431c6b7e63e4d1c806a52b6dbcd577"
+      "sha256": "fb57a9cc64d16d154d4cde0c38c4b22c388f881cb6a5486eafb87f52a3bbdde3"
     },
     {
       "path": "provenance.json",
@@ -3344,7 +3344,7 @@
     },
     {
       "path": "validation/full-scientific.json",
-      "sha256": "a011f5dcebaf2d1db713c37b82c8440cf65102dbcac0f7574124fd38e6e76820",
+      "sha256": "cce91e37bcae95a66beae412fc25c584277bd97edeb824460b9d004a9cf1551f",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [

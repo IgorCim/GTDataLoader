@@ -64,7 +64,7 @@ def main():
         f'<polyline points="{points}" fill="none" stroke="#125a9c" stroke-width="2"/>'
         '<text x="40" y="395" font-size="14">Numeric coordinates and SI units: trajectory.csv</text></svg>',
         encoding="utf-8")
-    print("UTC", args.at, "model", args.model, "drivers", external.parmod[:4])
+    print("UTC", args.at, "model", args.model, "drivers", np.atleast_1d(external.parmod)[:4])
     print("EXTERNAL_GEO_nT", external_nt)
     print("TOTAL_GEO_nT", total_nt)
     print("GT_READER_PASS", args.output, "trajectory_rows=501")

@@ -17,6 +17,9 @@ function Invoke-GTProgram {
     New-Item -ItemType Directory -Path $log -ErrorAction Stop | Out-Null
     $quoted = foreach ($argument in $Arguments) {
         $value = [string]$argument
+        # wsl.exe parses its leading options before the Linux command. Keep
+        # simple tokens unquoted; quote only when Windows argument rules need it.
+        if ($value -and $value -notmatch '[\s"]') { $value; continue }
         $value = [regex]::Replace($value, '(\\*)"', '$1$1\"')
         $value = [regex]::Replace($value, '(\\+)$', '$1$1')
         '"' + $value + '"'
