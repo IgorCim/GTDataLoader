@@ -315,7 +315,7 @@ HRO2 не является переключателем +29.78. Оба режи�
             $d = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label $name -Arguments @(
                 'derive-ta15','--omni-dataset',$dataset,'--start',$s.start,'--end',$s.end,
                 '--gsw-velocity',$velocity,'--b-index-frame','gsw','--for-gt','--timeout','300',
-                '--cache-dir',"$root\ta15-cache",'--output-dir',"$taRoot\$name"
+                '--cache-dir',"$root\cache",'--output-dir',"$taRoot\$name"
             )
             $d | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath "$taRoot\$name.json" -Encoding UTF8
             $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label "gt-$name" -Arguments @(
@@ -357,6 +357,10 @@ HRO2 не является переключателем +29.78. Оба режи�
 `ta15-four.csv` — указатель на результаты каждой цепочки. Один годовой файл на
 источник используется повторно через проверенный кэш, а не скачивается четыре
 раза. Это намеренная экономия загрузок, не четыре независимых холодных GET.
+Здесь явно используется тот же `$root\cache`, что в T96: уже загруженные
+в этом маршруте HRO и IGRF14 могут иметь режим `validated_cache`. HRO2 — другой
+URL и отдельная запись. Для каждого источника ответ сохраняет фактические
+режим, время и SHA256; использование кэша не записывается как новая загрузка.
 Для отдельной холодной попытки задайте новый `--cache-dir` и новый каталог вывода.
 Повторный запуск блока создаёт другую папку `ta15-...`; прежние полные и
 неполные попытки сохраняются. Шаг 6 аналогично создаёт новый `sim-t96-...`.
