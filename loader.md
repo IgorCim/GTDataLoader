@@ -22,36 +22,62 @@
     - [1.2.4. Ионосферные модели](#map-4)
     - [1.2.5. Галактическое поле JF12](#map-5)
 - [Глава 2. Скачать, установить и проверить Loader](#install)
-- [Глава 3. Выбрать модель и получить её данные](#models)
-  - [3.1. T89 — категория активности из Kp](#model-t89)
-  - [3.2. T96 — часовые значения из OMNI2](#model-t96hour)
-  - [3.3. T96 — пятиминутные значения из HRO или HRO2](#model-t96five)
-  - [3.4. T15B — архив Цыганенко и преобразование OMNI](#model-ta)
-    - [Почему прибавляют 29,78 км/с к Vy](#откуда-берётся-поправка)
-    - [Что совпало с архивом Цыганенко](#сравнение-с-архивом-цыганенко)
-  - [3.5. NRLMSIS — индексы атмосферы](#model-atm)
-  - [3.6. IGRF-13 и IGRF-14 — коэффициенты на дату и опора GT](#model-igrf)
-  - [3.7. Земные коэффициенты](#other)
-  - [3.8. Планеты и Ганимед](#planets)
-  - [3.9. Ионосфера](#mio)
-  - [3.10. Галактическое поле JF12](#jf-grid)
-- [Глава 4. Передать данные в GT и запустить симуляцию](#simulation)
-  - [4.1. Подготовить три пакета для GT](#packet)
-  - [4.2. Установить совместимый GT в отдельную Ubuntu-копию](#gt-install)
-  - [4.3. Рассчитать поле и траекторию](#track)
-  - [4.4. TA15-B: все четыре цепочки](#ta-four)
-  - [4.5. Offline, локальный импорт и ожидаемый отказ](#offline)
-  - [4.6. Поле или плотность из пакета главы 3](#model-result)
-    - [T89: OMNI2 → категория активности → внешнее поле T89](#result-t89)
-    - [NRLMSIS: CelesTrak → F10.7 и Ap → плотность на высоте 400 км](#result-nrlmsis)
-    - [DIFI-6: коэффициенты DIFI-6 → ионосферное поле при F10.7 = 140 sfu](#result-difi-6)
-    - [JF12mod: seed и сетка → реализация турбулентности → поле JF12](#result-jf12mod)
-- [Глава 5. Физика, форматы и архитектура проекта](#details)
+  - [2.1. Установить GT для расчётов](#gt-install)
+  - [2.2. Подключить команды примеров в PowerShell](#route-setup)
+- [Глава 3. T89, T96, T15B и атмосфера NRLMSIS](#models)
+  - [3.1. OMNI2 → Kp → T89](#model-t89)
+  - [3.2. OMNI2 → четыре входа T96 → часовой ряд](#model-t96hour)
+  - [3.3. T96 — пятиминутный ряд](#model-t96five)
+    - [3.3.1. HRO + часовой Dst из OMNI2 → T96](#route-hro)
+    - [3.3.2. HRO2 + часовой Dst из OMNI2 → T96](#route-hro2)
+  - [3.4. T15B — рассчитать драйверы или получить готовые](#model-ta)
+    - [3.4.1. HRO без поправки → T15B](#ta-route-1)
+    - [3.4.2. HRO2 с поправкой +29,78 км/с → T15B](#ta-route-2)
+    - [3.4.3. Архив Цыганенко → T15B](#ta-archive)
+  - [3.5. Зачем нужен преобразователь и откуда взялись +29,78 км/с](#ta-physics)
+  - [3.6. CelesTrak → F10.7 и Ap → плотность NRLMSIS](#model-atm)
+- [Глава 4. Коэффициенты магнитного поля Земли](#earth-routes)
+  - [4.1. NOAA / IAGA → снимок IGRF на выбранную дату](#model-igrf)
+    - [4.1.1. NOAA / IAGA → полная опора IGRF-14 для GT](#igrf-ref)
+  - [4.2. Архив моделей DTU](#other)
+    - [4.2.1. CHAOS](#earth-chaos)
+      - [4.2.1.1. CHAOS · core](#earth-chaos-core)
+      - [4.2.1.2. CHAOS · static](#earth-chaos-static)
+    - [4.2.2. CM6](#earth-cm6)
+      - [4.2.2.1. CM6 · core](#earth-cm6-core)
+      - [4.2.2.2. CM6 · static](#earth-cm6-static)
+    - [4.2.3. COV-OBS · internal](#earth-cov-obs-internal)
+    - [4.2.4. LCS · static](#earth-lcs-static)
+    - [4.2.5. SIFM](#earth-sifm)
+      - [4.2.5.1. SIFM · core](#earth-sifm-core)
+      - [4.2.5.2. SIFM · static](#earth-sifm-static)
+- [Глава 5. Коэффициенты магнитного поля планет и Ганимеда](#planets)
+  - [5.1. NASA PDS](#pds)
+    - [5.1.1. Юпитер · jrm09](#planet-jrm09)
+    - [5.1.2. Юпитер · jrm33](#planet-jrm33)
+  - [5.2. Zenodo → Марс · langlais2019](#planet-langlais2019)
+  - [5.3. Архив GT](#planet-archive)
+    - [5.3.1. Сатурн · cassini11](#planet-cassini11)
+    - [5.3.2. Сатурн · cassini11plus](#planet-cassini11plus)
+    - [5.3.3. Уран · q3](#planet-q3)
+    - [5.3.4. Нептун · o8](#planet-o8)
+    - [5.3.5. Меркурий · mbf_a_n](#planet-mbf_a_n)
+    - [5.3.6. Ганимед · magmodel4](#planet-magmodel4)
+- [Глава 6. Ионосферные модели](#mio)
+  - [6.1. Университет Колорадо → DIFI-6](#mio-difi)
+  - [6.2. DTU → CM6 ionosphere → CM6 MIO](#mio-cm6)
+- [Глава 7. JF12 — от параметров генерации до галактического поля](#jf-grid)
+- [Глава 8. Дополнительные практические примеры и проверка результатов](#simulation)
+  - [8.1–8.3. T96 и траектория](#команды-и-форматы)
+  - [8.4. Четыре траектории T15B](#ta-four)
+  - [8.5. Offline и локальный импорт](#offline)
+  - [8.6. Расчёт по готовому паспорту](#model-result)
+- [Глава 9. Физика, форматы и архитектура проекта](#details)
   - [Выбор часа Dst](#правило-выбора-dst)
   - [Устройство проекта и Python API](#архитектура-и-python-api)
-- [Глава 6. Справочник команд и флагов](#flags)
+- [Глава 10. Справочник команд и флагов](#flags)
   - [fetch](#fetch) · [convert](#convert) · [derive-ta15](#derive-ta15) · [generate](#generate) · [inspect](#inspect) · [validate](#validate) · [export](#export) · [prepare-gt](#prepare-gt) · [validate-gt](#validate-gt) · [catalog](#catalog)
-- [Глава 7. Внешние ошибки и что делать](#network-errors)
+- [Глава 11. Внешние ошибки и что делать](#network-errors)
 
 <a id="1-что-потребуется-и-что-получится"></a>
 <a id="environment"></a>
@@ -249,15 +275,63 @@ $sourceRef = 'main'
 `code` — код проекта, `env` — установленная программа, `session.json` — ваши пути
 и время. Это ещё не загруженные научные данные.
 
-<a id="models"></a>
+<a id="gt-install"></a>
 
-## Глава 3. Выбрать модель и получить её данные
+### 2.1. Установить GT для расчётов
 
-Для одной задачи пройдите одну ветку. **Сквозной пример** использует T96 HRO и продолжается в главе 4 до поля и траектории. **Самостоятельный вариант** сохраняет свой пакет. При смене модели передайте дальше путь и название именно этого пакета. Интервалы задаются в UTC, начало включено, конец исключён.
+Убедитесь командой `wsl --list --verbose`, что дистрибутив называется `Ubuntu`.
+В Ubuntu x86_64 нужны `bash`, `curl`, `git`, `tar`, `xz`, `sha256sum`; административных команд здесь нет.
+Скрипт ниже скачает **uv 0.14.0**, отдельный Python **3.12.10**, исходный GT и
+зависимости. Применит два публичных патча **только к новой копии** и установит
+GT с `BUILD_GEANT4_COMPONENTS=OFF`. В этом режиме C++/Fortran-компиляторы и Geant4
+для данного сценария не нужны. Loader в окружение GT не устанавливается.
+Загружается закреплённый исходный commit GT без всей истории репозитория;
+исходные таблицы, входящие в сам GT, при этом не вырезаются.
 
-**Как пройти одну ветку до результата.** Выберите модель в разделах 3.1–3.10. Выполните её блок целиком: путь к паспорту появляется после успешной подготовки. Сохраните этот путь. Для расчёта одного значения используйте [раздел 4.6](#model-result); для полного примера T96 или четырёх траекторий T15B используйте разделы 4.1–4.4. При смене даты согласуйте время драйверов, снимок IGRF и момент симуляции.
+Все действия доступны для чтения в [setup_gt.sh](docs/reader/setup_gt.sh).
+uv скачивается из [официального выпуска 0.14.0](https://github.com/astral-sh/uv/releases/tag/0.14.0)
+с проверкой SHA256 архива. uv и Python остаются внутри нового каталога;
+профили оболочки и системный Python не изменяются.
+[Управляемый Python](https://docs.astral.sh/uv/guides/install-python/) описан у Astral.
+На загрузку и сборку может потребоваться несколько минут.
 
-После установки выполните этот блок один раз в том же PowerShell. Функция возвращает результат команды и сохраняет журналы в вашей рабочей папке.
+<!-- reader:gt-install -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $codeLinux = wsl --distribution Ubuntu --exec wslpath -a -u $s.code
+    if ($LASTEXITCODE -ne 0) { throw 'WSL не преобразовал путь проекта' }
+    $codeLinux = ($codeLinux -join '').Trim()
+    $linuxUserHome = wsl --distribution Ubuntu --exec printenv HOME
+    if ($LASTEXITCODE -ne 0) { throw 'Не определён домашний каталог Ubuntu' }
+    $gtRoot = ($linuxUserHome -join '').Trim() + '/gtdl-reader-gt-' + [guid]::NewGuid().ToString('N').Substring(0,12)
+    $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'gt-install' -Arguments @(
+        '--distribution','Ubuntu','--exec','bash',"$codeLinux/docs/reader/setup_gt.sh",$codeLinux,$gtRoot
+    )
+    if ($p.ExitCode -ne 0) { throw "GT не установлен. Журнал: $($p.LogDirectory)" }
+    $p.StdOut
+    @{python="$gtRoot/env/bin/python"; root=$gtRoot; code=$codeLinux} | ConvertTo-Json |
+        Set-Content -LiteralPath "$root\gt-session.json" -Encoding UTF8
+    'GT INSTALL PASS'
+}
+```
+
+Ожидается `GT_SETUP_PASS 0.4.1+gtdl.2 LOADER_ABSENT`, затем `GT INSTALL PASS`.
+`STILL_RUNNING` означает, что дочерний процесс ещё работает; это не результат
+теста. Полный вывод установки сохраняется в напечатанном каталоге `logs`.
+Файлы `stdout.txt` и `stderr.txt` появляются сразу и обновляются во время
+работы. При медленной загрузке их можно открыть, не дожидаясь конца установки.
+Первая установка с новым Python и всеми зависимостями может занять десятки
+минут; это зависит от соединения. Надпись `GT INSTALL PASS` ставится только
+после настоящего импорта GT и проверки его версии.
+
+<a id="route-setup"></a>
+
+### 2.2. Подключить команды примеров в PowerShell
+
+Выполните следующие блоки один раз после установки, в одном окне PowerShell. В новом окне восстановите переменную $root и повторите 2.2. Затем перейдите прямо к своей модели. Read-ModelSource получает пакет Loader, а Complete-ModelRoute проверяет подготовленный вход и открывает папку с результатом GT.
 
 ```powershell
 $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
@@ -270,66 +344,695 @@ function Read-ModelSource([string[]]$Options) {
 }
 ```
 
+```powershell
+function Invoke-GTResult {
+    param([string]$ExpectedModel, [string]$FilePath)
+    $ErrorActionPreference = 'Stop'
+    $g = Get-Content -LiteralPath "$root\gt-session.json" -Raw | ConvertFrom-Json
+    function WslFile([string]$path) {
+        $full = (Get-Item -LiteralPath $path -ErrorAction Stop).FullName
+        $value = wsl --distribution Ubuntu --exec wslpath -a -u $full
+        if ($LASTEXITCODE -ne 0) { throw "WSL: $full" }
+        ($value -join '').Trim()
+    }
+    if (-not $FilePath) { $FilePath = Read-Host 'Полный путь Windows к gt-input.json' }
+    $file = ($FilePath).Trim().Trim('"')
+    $inputLinux = WslFile $file
+    $id = (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).identity
+    if ($ExpectedModel -and $id.model -ne $ExpectedModel) {
+        throw "Выбран паспорт $($id.model). Для этой команды нужен $ExpectedModel."
+    }
+    "Выбран пакет: $($id.body) / $($id.model) / $($id.component)"
+    $reference = '-'
+    if ($id.family -eq 'drivers' -and $id.model -ne 'NRLMSIS') {
+        $ig = Read-ModelSource @('--source','igrf','--generation','14')
+        $ref = Invoke-ModelStep @('prepare-gt','--bundle',$ig.bundle,'--purpose','earth-reference','--output-dir',"$root/handoff")
+        $reference = WslFile $ref.gt_input_file
+    }
+    $out = Join-Path $root ('result-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+    New-Item -ItemType Directory -Path $out | Out-Null
+    $script = Join-Path $out 'calculate.py'
+    @'
+import csv
+import json
+import math
+import sys
+from datetime import datetime
+from pathlib import Path
+
+source = Path(sys.argv[1])
+packet = json.loads(source.read_text(encoding="utf-8"))
+i, t = packet["identity"], packet["time"]
+model, family = i["model"], i["family"]
+context_date = "2023-10-15T02:35:00Z"
+stamp = t.get("at_utc") or t.get("start_utc") or context_date
+date = datetime.fromisoformat(stamp.removesuffix("Z"))
+units = "nT"
+if family == "gauss":
+    from gtsimulation.magnetic_field.magnetosphere import Gauss
+    body = i["body"]
+    args = {"moon": body} if body == "Ganymede" else {"planet": body}
+    if t["kind"] == "native-year":
+        args["coefficient_epoch"] = t["epoch"]
+    f = Gauss(date, model, i["component"], i["version"], coefficients_file=str(source), **args)
+    point = (1100 * i["radius_km"], 0., 0.)
+    values = [v * 1e9 for v in f.get_field(*point)]
+elif family == "drivers" and model == "NRLMSIS":
+    from gtsimulation.medium.magnetosphere import GTnrlmsis
+    medium = GTnrlmsis(date, version=0, input_file=str(source), geomagnetic_activity=-1)
+    point = (6778137., 0., 0.)
+    medium.calculate_model(*point)
+    values, units = [float(medium.get_density())], "kg/m3"
+elif family == "drivers":
+    from gtsimulation.magnetic_field.magnetosphere import Tsyganenko
+    f = Tsyganenko(date, model.removeprefix("T"), input_file=str(source), reference_file=sys.argv[2])
+    point = (25484800., 1000000., 500000.)
+    values = [v * 1e9 for v in f.get_field(*point)]
+elif family == "mio":
+    from gtsimulation.magnetic_field.magnetosphere import IonosphericMIO
+    f = IonosphericMIO(date, str(source), f107=140., component="total", allow_unverified_applicability=True)
+    point = (6821200., 0., 0.)
+    values = f.calc_field(*(v / 1000 for v in point))
+elif family == "jf12":
+    from gtsimulation.magnetic_field.galaxy import JF12mod
+    point = (2.5e20, 0., 0.)
+    values, units = JF12mod(input_file=str(source)).get_field(*point), "T"
+else:
+    raise ValueError(f"Expected a model packet, got {family}")
+if not all(math.isfinite(v) for v in values):
+    raise ValueError("Non-finite model result")
+names = ["density_kg_m3"] if units == "kg/m3" else [f"B{axis}_{units}" for axis in "xyz"]
+with Path(__file__).with_name("result.csv").open("x", newline="", encoding="utf-8") as stream:
+    writer = csv.writer(stream)
+    writer.writerow(["model", "context_UTC", "x_m", "y_m", "z_m", *names, "packet"])
+    writer.writerow([model, stamp, *point, *values, str(source)])
+'@ | Set-Content -LiteralPath $script -Encoding UTF8
+    $scriptLinux = WslFile $script
+    wsl --distribution Ubuntu --exec $g.python -B -I $scriptLinux $inputLinux $reference
+    if ($LASTEXITCODE -ne 0) { throw "Расчёт остановлен. Папка попытки: $out" }
+    Import-Csv -LiteralPath "$out\result.csv" | Format-List
+    Invoke-Item -LiteralPath $out
+}
+```
+
+```powershell
+function Complete-ModelRoute {
+    param($Bundle, [string[]]$Options = @())
+    $ErrorActionPreference = 'Stop'
+    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$Bundle.bundle,'--output-dir',"$root/handoff") + $Options)
+    $checked = Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
+    $checked.identity | Format-List body,model,component,version
+    "Паспорт: $($packet.gt_input_file)"
+    Invoke-GTResult -FilePath $packet.gt_input_file
+}
+```
+
+В каждом маршруте ниже блок выполняется целиком. При загрузке массива драйверов для магнитосферы функция дополнительно получает IGRF-14 и передаёт GT полную опорную таблицу для геометрии. Время расчёта ряда драйверов — начало его покрытия. Для UTC-снимка берётся эпоха из паспорта. Для CM6/SIFM с родным годом GT получает также coefficient_epoch. Для статических моделей и MIO в примере задан context_date; при работе с MIO выбирайте контекст, соответствующий применимости модели. `--source` задаёт коллекцию исходных файлов, `--model` — модель внутри коллекции. Read-ModelSource сохраняет пакет под $root/data и использует проверяемый кэш $root/cache. Для выбранной модели GT пишет отдельный result.csv. В нём указаны паспорт, координаты в метрах и единицы результата. [Все допустимые параметры команд](#flags).
+
+<a id="models"></a>
+
+## Глава 3. T89, T96, T15B и атмосфера NRLMSIS
+
+<a id="result-t89"></a>
 <a id="t89-категория-kp"></a>
 <a id="model-t89"></a>
 
-### 3.1. T89 — категория активности из Kp
+### 3.1. OMNI2 → Kp → T89
 
-T89 получает одну целочисленную категорию активности `1…7`.
-В исходном OMNI2 Kp хранится кодом в десятых долях; учитываются допустимые
-ступени Kp, а не произвольное дробное число.
-Loader сам вычисляет категорию по формуле `min(7, floor((Kp_code + 3) / 10) + 1)`. Для выполнения в PowerShell предназначен следующий блок команд.
-
-Например, код `0` даёт категорию 1, код `10` — 2, код `30` — 4.
-Поле T89 не рассчитывается Loader: он готовит категорию, которую
-читает ядро модели GT.
-[Реализация](src/gtdataloader/converters/tsyganenko.py)
-
-Выбор только T89 сохраняет часовой путь OMNI2:
+Выберите день UTC флагом --date. Loader читает часовой код Kp и сам получает категорию активности T89 от 1 до 7. Для просмотра оригинала откройте файл в raw пакета. В первых строках inspect поле t89 показывает категорию. Поле GT выводится в нТл. Для допустимого кода Loader вычисляет категорию по правилу `min(7, floor((Kp_code + 3) / 10) + 1)`. Это пояснение расчёта. В PowerShell выполняйте только следующий блок.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','omni','--model','t89','--date','2023-10-15')
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root\handoff") + @('--model','T89'))
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
+    $r = Read-ModelSource @('--source','omni','--model','t89','--omni-dataset','omni2','--date','2023-10-15')
+    $r.source_records | Format-Table path,mode
+    $raw = Join-Path $r.bundle $r.source_records[0].path
+    $start = [datetime]::Parse($r.coverage.requested.start).ToUniversalTime()
+    $pattern = '^\s*' + $start.Year + '\s+0*' + $start.DayOfYear + '\s+0*' + $start.Hour + '\s'
+    $row = Select-String -LiteralPath $raw -Pattern $pattern | Select-Object -First 1
+    if (-not $row) { throw "В исходном OMNI2 отсутствует первая запрошенная строка" }
+    "Код Kp в первой исходной строке: " + ($row.Line.Trim() -split '\s+')[38]
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T89')
 }
 ```
 
-**До физического результата.** Скопируйте напечатанный путь к паспорту. [Завершить расчёт T89 в GT](#result-t89). В result.csv будут столбцы Bx_nT, By_nT, Bz_nT.
-
-Выберите день через --date либо замените его парой --start и --end на часовых границах. Для траектории используйте паспорт T89 в аргументе --drivers примера главы 4 и --model 89.
-
 <a id="model-t96hour"></a>
 
-### 3.2. T96 — часовые значения из OMNI2
+### 3.2. OMNI2 → четыре входа T96 → часовой ряд
 
-Один часовой файл содержит все четыре величины. Этот вариант подходит, если требуется одна строка за час. Для проверки числа строк откройте пакет командой inspect из следующего раздела.
+Все четыре величины приходят из одного часового файла. В inspect массив t96 читается по порядку: давление в нПа, Dst, By GSM и Bz GSM в нТл. Для части дня замените --date парой --start и --end на часовых границах. Конец интервала исключён.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
     $r = Read-ModelSource @('--source','omni','--model','t96','--omni-dataset','omni2','--date','2023-10-15')
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root\handoff") + @('--model','T96'))
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
+    $r.source_records | Format-Table path,mode
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T96')
 }
 ```
 
 <a id="model-t96five"></a>
 
-### 3.3. T96 — пятиминутные значения из HRO или HRO2
+### 3.3. T96 — пятиминутный ряд
 
-**Сквозной пример.** Выберите один пятиминутный набор. Для Dst Loader сам получает часовой OMNI2, поскольку HRO и HRO2 не предоставляют пятиминутный Dst. По правилу, согласованному с физиками проекта, для строк 02:00…02:30 берётся Dst за 02:00, для 02:35…02:55 — за 03:00. В 03:00 метки уже совпадают. Второй набор можно проверить отдельно, заменив hro на hro2. Оба подходят для дальнейшего расчёта.
+HRO и HRO2 поставляют давление и две компоненты поля. Второй файл Loader получает из OMNI2 для часового Dst. На сетке из пяти минут строки 02:00…02:30 получают Dst за 02:00, строки 02:35…02:55 — за 03:00. В 03:00 метки совпадают. [Примеры выбора часа](#правило-выбора-dst).
+
+<a id="route-hro"></a>
+
+#### 3.3.1. HRO + часовой Dst из OMNI2 → T96
+
+Обычный пятиминутный файл NASA. Флаг --omni-dataset выбирает продукт. Пример использует [02:00, 03:00) UTC: 12 строк. GT рассчитывает поле для первой строки пакета.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','omni','--model','t96','--omni-dataset','hro','--start','2023-10-15T02:00','--end','2023-10-15T03:00')
+    $r.source_records | Format-Table path,mode
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T96')
+}
+```
+
+<a id="route-hro2"></a>
+
+#### 3.3.2. HRO2 + часовой Dst из OMNI2 → T96
+
+Файл NASA из каталога modified. Флаг --omni-dataset выбирает продукт. Пример использует [02:00, 03:00) UTC: 12 строк. GT рассчитывает поле для первой строки пакета.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','omni','--model','t96','--omni-dataset','hro2','--start','2023-10-15T02:00','--end','2023-10-15T03:00')
+    $r.source_records | Format-Table path,mode
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T96')
+}
+```
+
+<a id="model-ta"></a>
+
+### 3.4. T15B — рассчитать драйверы или получить готовые
+
+<a id="ta-route-1"></a>
+
+#### 3.4.1. HRO без поправки → T15B
+
+Здесь HRO обрабатывается без поправки к Vy. Для HRO с поправкой оставьте hro и замените только as-provided на restore-aberration. [Следующий пример с +29,78](#ta-route-2) показывает этот режим на HRO2. --gsw-velocity выбирает способ построения GSW, --b-index-frame gsw задаёт систему для B-index, --for-gt требует пригодные для GT окна. Преобразователь получает также IGRF-14 и нужную предысторию.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Invoke-ModelStep @('derive-ta15','--omni-dataset','hro','--gsw-velocity','as-provided',
+        '--start','2023-10-15T02:00','--end','2023-10-15T03:00','--b-index-frame','gsw','--for-gt',
+        '--timeout','300','--cache-dir',"$root/cache",'--output-dir',"$root/data")
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T15B')
+}
+```
+
+<a id="ta-route-2"></a>
+
+#### 3.4.2. HRO2 с поправкой +29,78 км/с → T15B
+
+Здесь HRO2 обрабатывается с поправкой. Для HRO2 без поправки оставьте hro2 и задайте as-provided. [Пример без поправки](#ta-route-1). --gsw-velocity выбирает способ построения GSW, --b-index-frame gsw задаёт систему для B-index, --for-gt требует пригодные для GT окна. Преобразователь получает также IGRF-14 и нужную предысторию.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Invoke-ModelStep @('derive-ta15','--omni-dataset','hro2','--gsw-velocity','restore-aberration',
+        '--start','2023-10-15T02:00','--end','2023-10-15T03:00','--b-index-frame','gsw','--for-gt',
+        '--timeout','300','--cache-dir',"$root/cache",'--output-dir',"$root/data")
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T15B')
+}
+```
+
+<a id="ta-archive"></a>
+
+#### 3.4.3. Архив Цыганенко → T15B
+
+Флаг --source ta15 выбирает готовые авторские драйверы. Пример использует проверенное окно с измерениями. По умолчанию Loader отклоняет строки с признаком интерполяции поставщика. При осознанном выборе таких строк предусмотрен --allow-provider-interpolation.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','ta15','--start','2023-10-15T02:00','--end','2023-10-15T03:00')
+    $r.source_records | Format-Table path,mode
+    (Invoke-ModelStep @('inspect','--bundle',$r.bundle,'--rows','3')).head | ConvertTo-Json -Depth 6
+    Complete-ModelRoute -Bundle $r -Options @('--model','T15B')
+}
+```
+
+<a id="ta-physics"></a>
+
+### 3.5. Зачем нужен преобразователь и откуда взялись +29,78 км/с
+
+Последний год проверенного авторского архива — 2023. Для последующих дат преобразователь строит драйверы из доступных пятиминутных измерений NASA. Авторский файл остаётся самостоятельной веткой 3.4.3.
+
+При расчёте из OMNI выберите hro или hro2, затем as-provided или restore-aberration. Земля движется по орбите: как для движущегося наблюдателя меняется угол падающего дождя, так меняется направление потока относительно Земли. Второй режим прибавляет 29,78 км/с к Vy при построении осей GSW. Давление при смене режима сохраняется. [Происхождение поправки и соглашения о скорости](#откуда-берётся-поправка).
+
+#### Сравнение с архивом Цыганенко
+
+##### Все три результата за 15 октября 2023 года, 02:00 UTC
+
+Сравниваем два режима Loader с одной опубликованной строкой Цыганенко за тот же момент. Наши расчёты используют NASA OMNI HRO2, IGRF14 и B-index в GSW. В последней колонке сохранена точность авторского файла.
+
+| Вход TA15-B | Без поправки к `Vy` | С поправкой `+29,78 км/с` | Как у Цыганенко |
+| --- | ---: | ---: | ---: |
+| `Pdyn`, нПа | 1,176556 | 1,176556 | 1,18 |
+| `By_GSW`, нТл | 0,708010 | 0,605026 | 0,71 |
+| `Bz_GSW`, нТл | 1,442678 | 1,468012 | 1,44 |
+| `B-index` | 0,0008499 | 0,0006951 | 0,0009 |
+
+На этой строке `Pdyn`, `By_GSW` и `Bz_GSW` без поправки совпадают с архивом после округления до указанной там точности. B-index близок к архивному значению. [Исходный файл Цыганенко за 2023 год](https://geo.phys.spbu.ru/~tsyganenko/models/ta15/2023_OMNI_5m_with_TA15_drivers.dat)
+
+<a id="result-nrlmsis"></a>
+<a id="model-atm"></a>
+
+### 3.6. CelesTrak → F10.7 и Ap → плотность NRLMSIS
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    & $s.python -m pip install "$($s.code)[atmosphere]"
+    if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
+}
+```
+
+Выберите UTC-день. --strict-observed-window проверяет наблюдения в окне 81 день, нужном для F10.7a. --dataset auto выбирает подходящий файл CelesTrak; допустимы также all и recent при достаточном покрытии. GT получает F10.7, F10.7a и семь Ap. В result.csv смотрите density_kg_m3 на высоте 400 км.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','celestrak','--date','2024-10-06','--strict-observed-window')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="earth-routes"></a>
+
+## Глава 4. Коэффициенты магнитного поля Земли
+
+Для снимка меняющегося поля --at выбирает эпоху. Статические коэффициенты используются целиком. Результат GT — Bx_nT, By_nT, Bz_nT на оси X в точке на расстоянии 1,1 опорного радиуса Земли от центра.
+
+<a id="model-igrf"></a>
+
+### 4.1. NOAA / IAGA → снимок IGRF на выбранную дату
+
+Укажите поколение 13 или 14 флагом --generation. --at задаёт момент для коэффициентов выбранного поколения.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','igrf','--generation','14')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r -Options @('--at','2023-10-15T02:35:00Z')
+}
+```
+
+<a id="igrf-ref"></a>
+
+#### 4.1.1. NOAA / IAGA → полная опора IGRF-14 для GT
+
+Для геометрии T89, T96 и T15B нужен полный временной ряд. --purpose earth-reference сохраняет его в отдельном пакете. В маршрутах главы 3 функция Invoke-GTResult сама передаёт этот паспорт через reference_file. Чтобы получить опору отдельно:
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','igrf','--generation','14')
+    $ref = Invoke-ModelStep @('prepare-gt','--bundle',$r.bundle,'--purpose','earth-reference','--output-dir',"$root/handoff")
+    Invoke-ModelStep @('validate-gt','--input',$ref.gt_input_file)
+    $ref.gt_input_file
+}
+```
+
+<a id="other"></a>
+
+### 4.2. Архив моделей DTU
+
+<a id="earth-chaos"></a>
+
+#### 4.2.1. CHAOS
+
+<a id="earth-chaos-core"></a>
+
+##### 4.2.1.1. CHAOS · core
+
+--component core выбирает меняющееся во времени поле ядра. --model-version выбирает выпуск 7.18 или 8.5.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','chaos','--model-version','7.18','--component','core')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r -Options @('--at','2015-01-01T00:00:00Z')
+}
+```
+
+<a id="earth-chaos-static"></a>
+
+##### 4.2.1.2. CHAOS · static
+
+--component static выбирает статические коэффициенты. Для них эпоха не требуется. --model-version выбирает выпуск 7.18 или 8.5.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','chaos','--model-version','7.18','--component','static')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="earth-cm6"></a>
+
+#### 4.2.2. CM6
+
+<a id="earth-cm6-core"></a>
+
+##### 4.2.2.1. CM6 · core
+
+--component core выбирает меняющееся во времени поле ядра. --at здесь задаётся десятичным годом в родной шкале модели.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','cm6','--component','core')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r -Options @('--at','2010.25')
+}
+```
+
+<a id="earth-cm6-static"></a>
+
+##### 4.2.2.2. CM6 · static
+
+--component static выбирает статические коэффициенты. Для них эпоха не требуется.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','cm6','--component','static')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="earth-cov-obs-internal"></a>
+
+#### 4.2.3. COV-OBS · internal
+
+--component internal выбирает внутреннее поле COV-OBS.x2.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','cov-obs','--component','internal')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r -Options @('--at','2015-01-01T00:00:00Z')
+}
+```
+
+<a id="earth-lcs-static"></a>
+
+#### 4.2.4. LCS · static
+
+--component static выбирает статические коэффициенты. Для них эпоха не требуется.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','lcs','--component','static')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="earth-sifm"></a>
+
+#### 4.2.5. SIFM
+
+<a id="earth-sifm-core"></a>
+
+##### 4.2.5.1. SIFM · core
+
+--component core выбирает меняющееся во времени поле ядра. --at здесь задаётся десятичным годом в родной шкале модели.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','sifm','--component','core')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r -Options @('--at','2014.0')
+}
+```
+
+<a id="earth-sifm-static"></a>
+
+##### 4.2.5.2. SIFM · static
+
+--component static выбирает статические коэффициенты. Для них эпоха не требуется.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','sifm','--component','static')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planets"></a>
+
+## Глава 5. Коэффициенты магнитного поля планет и Ганимеда
+
+Во всех примерах --source planetary выбирает коллекцию, а --model определяет файл, тело и набор коэффициентов. GT читает их из паспорта и рассчитывает три компоненты в нТл на оси X на расстоянии 1,1 опорного радиуса выбранного тела. Столбец x_m в CSV даёт фактическое расстояние в метрах.
+
+<a id="pds"></a>
+
+### 5.1. NASA PDS
+
+<a id="planet-jrm09"></a>
+
+#### 5.1.1. Юпитер · jrm09
+
+Выберите jrm09 флагом --model. Исходник получает Loader из NASA PDS.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','jrm09')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-jrm33"></a>
+
+#### 5.1.2. Юпитер · jrm33
+
+Выберите jrm33 флагом --model. Исходник получает Loader из NASA PDS.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','jrm33')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-langlais2019"></a>
+
+### 5.2. Zenodo → Марс · langlais2019
+
+Выберите langlais2019 флагом --model. Исходник получает Loader из авторского выпуска на Zenodo.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','langlais2019')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-archive"></a>
+
+### 5.3. Архив GT
+
+<a id="planet-cassini11"></a>
+
+#### 5.3.1. Сатурн · cassini11
+
+Выберите cassini11 флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','cassini11')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-cassini11plus"></a>
+
+#### 5.3.2. Сатурн · cassini11plus
+
+Выберите cassini11plus флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','cassini11plus')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-q3"></a>
+
+#### 5.3.3. Уран · q3
+
+Выберите q3 флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','q3')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-o8"></a>
+
+#### 5.3.4. Нептун · o8
+
+Выберите o8 флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','o8')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-mbf_a_n"></a>
+
+#### 5.3.5. Меркурий · mbf_a_n
+
+Выберите mbf_a_n флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','mbf_a_n')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="planet-magmodel4"></a>
+
+#### 5.3.6. Ганимед · magmodel4
+
+Выберите magmodel4 флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','planetary','--model','magmodel4')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="mio"></a>
+
+## Глава 6. Ионосферные модели
+
+<a id="result-difi-6"></a>
+<a id="mio-difi"></a>
+
+### 6.1. Университет Колорадо → DIFI-6
+
+Флаг --model-version 6 выбирает выпуск DIFI-6. GT рассчитывает суммарное поле в GEO (6821,2, 0, 0) км при заданном F10.7 = 140 sfu. Результат — три компоненты в нТл. [Компоненты primary/induced и условия применимости](docs/gt-integration.md#ионосферный-mio).
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','difi','--model-version','6')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="mio-cm6"></a>
+
+### 6.2. DTU → CM6 ionosphere → CM6 MIO
+
+Флаг --component ionosphere выбирает ионосферную часть CM6. GT рассчитывает суммарное поле в GEO (6821,2, 0, 0) км при заданном F10.7 = 140 sfu. Результат — три компоненты в нТл. [Компоненты primary/induced и условия применимости](docs/gt-integration.md#ионосферный-mio).
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $r = Read-ModelSource @('--source','cm6','--component','ionosphere')
+    $r.source_records | Format-Table path,mode
+    Complete-ModelRoute -Bundle $r
+}
+```
+
+<a id="result-jf12mod"></a>
+<a id="jf-grid"></a>
+
+## Глава 7. JF12 — от параметров генерации до галактического поля
+
+Задайте алгоритм и seed для воспроизводимости. --grid — число узлов на сторону куба, --box-size — размер области; --l-min и --l-max задают нижний и верхний масштабы в тех же единицах, --spectral-index — наклон спектра. --dry-run оценивает расходы до генерации. Команда export сохраняет копию в числовом формате; prepare-gt подготавливает вход для JF12mod. В конце откроется result.csv с тремя компонентами в теслах.
+
+<!-- reader:jf12 -->
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
+    $argsJF = @('generate','--model','jf12','--algorithm','gt-randomstate-v1','--seed','7',
+        '--grid','16','--box-size','10','--l-min','2','--l-max','4',
+        '--spectral-index','1.6666666666666667','--output-dir',"$root\jf12")
+    $plan = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-plan' -Arguments ($argsJF + @('--dry-run'))
+    $plan | ConvertTo-Json -Depth 10
+    $grid = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-generate' -Arguments $argsJF
+    $copy = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-export' -Arguments @(
+        'export','--bundle',$grid.bundle,'--target','canonical','--output-dir',"$root\jf12-export"
+    )
+    $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-gt' -Arguments @(
+        'prepare-gt','--bundle',$grid.bundle,'--output-dir',"$root\jf12-handoff"
+    )
+    Invoke-GTResult -ExpectedModel JF12mod -FilePath $h.gt_input_file
+    "Паспорт: $($h.gt_input_file)"
+    'JF12 PLAN GENERATE EXPORT AND HANDOFF PASS'
+    Invoke-Item -LiteralPath $grid.bundle
+}
+```
+
+<a id="simulation"></a>
+
+## Глава 8. Дополнительные практические примеры и проверка результатов
+
+Здесь можно повторить расширенную проверку с траекторией протона. Для одного значения поля или плотности достаточно маршрута своей модели в главах 3–7.
 
 <a id="команды-и-форматы"></a>
 <a id="как-устроены-файлы-и-как-посмотреть-числа"></a>
 <a id="как-увидеть-dst-и-все-четыре-числа-отдельными-столбцами"></a>
 <a id="скачать-t96-и-физически-посмотреть-пакет"></a>
-#### Загрузить T96 HRO и открыть все четыре числа
+### 8.1. Загрузить T96 HRO и открыть все четыре числа
 
 Выбираем **HRO, пятиминутный OMNI**. Loader загрузит два годовых файла:
 HRO — давление и GSM-поле; **OMNI2 — часовой Dst**. Подробно это объяснено
@@ -381,257 +1084,9 @@ CSV открывается обычной таблицей; если Excel по�
 его с разделителем **запятая**, либо посмотрите `Import-Csv "$root\t96-drivers.csv"`.
 Десятичный знак в CSV — **точка**, независимо от локали PowerShell.
 
-<a id="model-ta"></a>
-
-### 3.4. T15B — архив Цыганенко и преобразование OMNI
-
-В проверенном авторском архиве последний год — 2023. Для более поздней даты выберите derive-ta15 и проверьте наличие пятиминутных измерений NASA за нужный интервал и предысторию. Готовую архивную строку за 2023 год можно получить так:
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','ta15','--start','2023-10-15T02:00','--end','2023-10-15T03:00')
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root\handoff") + @('--model','T15B'))
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-При расчёте из OMNI выберите hro или hro2, затем as-provided или restore-aberration. Земля движется по орбите: как для движущегося наблюдателя меняется угол падающего дождя, так меняется направление потока относительно Земли. Второй режим прибавляет 29,78 км/с к Vy при построении осей GSW. Давление при смене режима сохраняется. [Происхождение поправки и соглашения о скорости](#откуда-берётся-поправка).
-
-#### Сравнение с архивом Цыганенко
-
-##### Все три результата за 15 октября 2023 года, 02:00 UTC
-
-Сравниваем два режима Loader с одной опубликованной строкой Цыганенко за тот же момент. Наши расчёты используют NASA OMNI HRO2, IGRF14 и B-index в GSW. В последней колонке сохранена точность авторского файла.
-
-| Вход TA15-B | Без поправки к `Vy` | С поправкой `+29,78 км/с` | Как у Цыганенко |
-| --- | ---: | ---: | ---: |
-| `Pdyn`, нПа | 1,176556 | 1,176556 | 1,18 |
-| `By_GSW`, нТл | 0,708010 | 0,605026 | 0,71 |
-| `Bz_GSW`, нТл | 1,442678 | 1,468012 | 1,44 |
-| `B-index` | 0,0008499 | 0,0006951 | 0,0009 |
-
-На этой строке `Pdyn`, `By_GSW` и `Bz_GSW` без поправки совпадают с архивом после округления до указанной там точности. B-index близок к архивному значению. [Исходный файл Цыганенко за 2023 год](https://geo.phys.spbu.ru/~tsyganenko/models/ta15/2023_OMNI_5m_with_TA15_drivers.dat)
-
-**Продолжение до GT для всех четырёх сочетаний** — [команды преобразования и симуляции](#ta-four). В них --for-gt подготавливает пакет Loader, после чего prepare-gt создаёт файл для симулятора.
-
-<a id="model-atm"></a>
-
-### 3.5. NRLMSIS — индексы атмосферы
-
-Для CelesTrak установите дополнение `atmosphere` (pymsis); без него команда корректно
-откажет с кодом 5. Extra `mat` (SciPy) нужен для JF12 MAT-экспорта, но не для
-канонической генерации и нового числового входа GT.
-
-Для атмосферных входов выполните перед соответствующим рецептом:
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
-    & $s.python -m pip install "$($s.code)[atmosphere]"
-    if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
-}
-```
-
-Для MAT аналогично используется `"$($s.code)[mat]"`, для обоих дополнений —
-`"$($s.code)[atmosphere,mat]"`. Установка дополнений не меняет выбранный
-продукт NASA и не переключает режим скорости GSW. Инструкции по проверкам приведены в [testing.md](testing.md).
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','celestrak','--date','2024-10-06','--strict-observed-window')
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root\handoff"))
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-**До физического результата.** Скопируйте напечатанный путь к паспорту. [Завершить расчёт NRLMSIS в GT](#result-nrlmsis). В result.csv будут столбцы density_kg_m3.
-
-Loader готовит **входные индексы**, а не таблицу плотности атмосферы.
-Плотность в заданной точке рассчитывает `GTnrlmsis`/pymsis у потребителя.
-Источник этого пути — CelesTrak Space Weather CSV, не OMNI HRO/HRO2.
-
-| Вход | Смысл в текущей подготовке |
-| --- | --- |
-| `f107`, sfu | Наблюдённый F10.7 предыдущего UTC-дня |
-| `f107a`, sfu | Опубликованное центрированное 81-дневное среднее для текущего дня |
-| `ap[0]` | Дневной Ap |
-| `ap[1…4]` | Трёхчасовой Ap текущего интервала и интервалы 3, 6, 9 часов назад |
-| `ap[5]` | Среднее восьми трёхчасовых значений с лагами 12…33 часа |
-| `ap[6]` | Среднее восьми значений с лагами 36…57 часов |
-
-Нужна история до 57 часов. С `--strict-observed-window` Loader
-дополнительно требует все 81 наблюдаемые суточные величины за
-текущий день ±40 дней и проверяет арифметику среднего с допуском
-0,11 sfu, учитывающим округление поставщика. Значение CENTER81 без
-этой проверки можно сохранить как непроверенное окно, но
-`prepare-gt` для атмосферы требует полную наблюдаемую проверку.
-
-Параметр --dataset принимает auto, all или recent. Для исторической даты выбирайте набор, покрывающий и дату, и предысторию.
-
-<a id="model-igrf"></a>
-
-### 3.6. IGRF-13 и IGRF-14 — коэффициенты на дату и опора GT
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','igrf','--generation','14')
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep (@('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root\handoff") + @('--at','2023-10-15T02:35:00Z'))
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-Для поколения 13 замените 14 на 13. Для опоры из полной таблицы поколения 14 замените --at и дату на --purpose earth-reference. [Интервалы действия таблиц](#igrf-13-и-14).
-
-<a id="other"></a>
-
-### 3.7. Земные коэффициенты — выбор компонента и эпохи
-
-Выберите одну строку. В примере LCS-1 ниже замените массив аргументов Read-ModelSource. Для меняющихся коэффициентов добавьте пару --at и эпоху **в массив аргументов prepare-gt**. После проверки откройте [расчёт поля в GT](#model-result) с напечатанным паспортом.
-
-| Выбор | Аргументы получения | Дополнительные аргументы prepare-gt |
-| --- | --- | --- |
-| CHAOS core | '--source','chaos','--model-version','7.18','--component','core' | '--at','2015-01-01T00:00:00Z' |
-| CHAOS static | Та же команда, компонент 'static' | Без --at |
-| CM6 core | '--source','cm6','--component','core' | '--at','2010.25' |
-| CM6 static | '--source','cm6','--component','static' | Без --at |
-| COV-OBS.x2 | '--source','cov-obs','--component','internal' | '--at','2015-01-01T00:00:00Z' |
-| LCS-1 | '--source','lcs','--component','static' | Без --at |
-| SIFM core | '--source','sifm','--component','core' | '--at','2014.0' |
-| SIFM static | '--source','sifm','--component','static' | Без --at |
-
-Для выпуска CHAOS 8.5 замените 7.18 на 8.5. Для CM6 core и SIFM core число после --at задаёт год по шкале автора.
-
-**Другие примеры запросов.** В следующей таблице аргументы приведены с именем команды fetch. Пример под таблицей показывает, куда подставить её аргументы. Для статических коэффициентов можно сразу готовить файл GT. Для меняющегося поля укажите эпоху внутри интервала модели. Например, для CM6 core нужен десятичный год, а для CHAOS core допускается UTC.
-
-| Задача | Аргументы для `$flags` | Дальше |
-| --- | --- | --- |
-| T89 и T96, часовые | `@('fetch','--source','omni','--date','2023-10-15')` | `prepare-gt --model T89` или `T96` |
-| T96 HRO2 | `@('fetch','--source','omni','--model','t96','--omni-dataset','hro2','--date','2023-10-15')` | `prepare-gt --model T96` |
-| IGRF13 | `@('fetch','--source','igrf','--generation','13')` | `prepare-gt --at <UTC>` |
-| CHAOS core | `@('fetch','--source','chaos','--model-version','7.18','--component','core')` | `prepare-gt --at <UTC>` |
-| CM6 static | `@('fetch','--source','cm6','--component','static')` | `prepare-gt` |
-| COV-OBS internal | `@('fetch','--source','cov-obs','--component','internal')` | `prepare-gt --at <UTC>` |
-| LCS static | `@('fetch','--source','lcs','--component','static')` | `prepare-gt` |
-| SIFM core | `@('fetch','--source','sifm','--component','core')` | `prepare-gt --at <UTC>` |
-| Юпитер JRM33 | `@('fetch','--source','planetary','--model','jrm33')` | `prepare-gt` |
-| DIFI6 MIO | `@('fetch','--source','difi','--model-version','6')` | `prepare-gt`, потребитель `IonosphericMIO` |
-| CM6 MIO | `@('fetch','--source','cm6','--component','ionosphere')` | `prepare-gt`, потребитель `IonosphericMIO` |
-| Атмосферные входы | `@('fetch','--source','celestrak','--date','2024-10-06')` | Сначала установить `atmosphere`; затем `prepare-gt` |
-
-**Продолжение для статической модели** (пример — LCS-1). Для CHAOS замените версию на 7.18 или 8.5, компонент на core или static. Для изменяющегося компонента добавьте к prepare-gt пару --at и эпоху. Поддерживаемые компоненты и шкалы времени перечислены в [описании земных моделей](#chaos-и-остальные-земные-модели).
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','lcs','--component','static')
-    $packet = Invoke-ModelStep @('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root/handoff")
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-<a id="planets"></a>
-
-### 3.8. Планетные модели и Ганимед
-
-**Любая модель из схемы 1.2.3** подходит для продолжения. Замените jrm33 на имя нужной модели. Скачивание может занять время. Если получен сетевой отказ, откройте главу 7.
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
-    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
-    $flags = @('fetch','--source','planetary','--model','jrm33')
-    $r = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'other-model' -Arguments (
-        $flags + @('--timeout','300','--cache-dir',"$root\other-cache",'--output-dir',"$root\other-data")
-    )
-    $r | ConvertTo-Json -Depth 30
-    Invoke-Item -LiteralPath $r.bundle
-    $packet = Invoke-ModelStep @('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root/handoff")
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-<a id="mio"></a>
-
-### 3.9. Ионосфера — DIFI-6 или CM6 MIO
-
-**Любая из двух веток** продолжается одной командой prepare-gt. Для CM6 замените весь массив аргументов первой строки на @('--source','cm6','--component','ionosphere'). Передайте полученный паспорт классу IonosphericMIO по [примеру GT](docs/gt-integration.md).
-
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','difi','--model-version','6')
-    $packet = Invoke-ModelStep @('prepare-gt','--bundle',$r.bundle,'--output-dir',"$root/handoff")
-    Invoke-ModelStep @('validate-gt','--input',$packet.gt_input_file)
-    "Паспорт для 4.6: $($packet.gt_input_file)"
-}
-```
-
-**До физического результата.** Скопируйте напечатанный путь к паспорту. [Завершить расчёт DIFI-6 в GT](#result-difi-6). В result.csv будут столбцы Bx_nT, By_nT, Bz_nT.
-
-Внешние сайты могут быть недоступны. Отказ получения DTU или архива автора
-не следует записывать как успешную загрузку или заменять скрытым старым файлом.
-Для уже имеющихся законно полученных исходников предусмотрен `convert`.
-
-<a id="jf-grid"></a>
-
-### 3.10. JF12 — сгенерировать и передать поле
-
-Измените seed, чтобы получить другую реализацию. Оставьте параметры одинаковыми в оценке памяти и в самой генерации. Пример записывает числовую сетку и передаёт её в пакет GT.
-
-<!-- reader:jf12 -->
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
-    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
-    $argsJF = @('generate','--model','jf12','--algorithm','gt-randomstate-v1','--seed','7',
-        '--grid','16','--box-size','10','--l-min','2','--l-max','4',
-        '--spectral-index','1.6666666666666667','--output-dir',"$root\jf12")
-    $plan = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-plan' -Arguments ($argsJF + @('--dry-run'))
-    $plan | ConvertTo-Json -Depth 10
-    $grid = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-generate' -Arguments $argsJF
-    $copy = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-export' -Arguments @(
-        'export','--bundle',$grid.bundle,'--target','canonical','--output-dir',"$root\jf12-export"
-    )
-    $h = Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Label 'jf12-gt' -Arguments @(
-        'prepare-gt','--bundle',$grid.bundle,'--output-dir',"$root\jf12-handoff"
-    )
-    "Паспорт для 4.6: $($h.gt_input_file)"
-    'JF12 PLAN GENERATE EXPORT AND HANDOFF PASS'
-    Invoke-Item -LiteralPath $grid.bundle
-}
-```
-
-**До физического результата.** Скопируйте напечатанный путь к паспорту. [Завершить расчёт JF12mod в GT](#result-jf12mod). В result.csv будут столбцы Bx_T, By_T, Bz_T.
-
-`--dry-run` только оценивает ресурсы. Реальная сетка 512³ в этой версии
-отклоняется до выделения памяти; увеличение бюджета не снимает проверенный
-предел 128. Потребитель GT — `JF12mod(input_file=...)`, не `Tsyganenko`.
-
-<a id="воспроизводимость-и-границы-проверок"></a>
-
-<a id="simulation"></a>
-
-## Глава 4. Передать данные в GT и запустить симуляцию
-
-Для сквозного примера T96 нужны файлы из раздела 3.3. Для отдельной атмосферы, коэффициентов, ионосферы или JF12 возьмите паспорт своей модели из главы 3 и выполните 4.2 и 4.6. Установка GT по 4.2 нужна один раз. Версия GT 0.4.1+gtdl.2 умеет читать подготовленные внешние файлы. Ниже она устанавливается отдельно от вашей рабочей копии GT.
-
 <a id="packet"></a>
 
-### 4.1. Подготовить три пакета для GT
+### 8.2. Подготовить три пакета для GT
 
 Для внешнего T96 нужен пакет драйверов. Дополнительно скачиваем IGRF14:
 **опора** нужна GT для геометрии магнитосферной модели, а **снимок** — для
@@ -677,63 +1132,11 @@ Loader готовит **входные индексы**, а не таблицу 
 целостность и соответствие протоколу, но ещё не запускает симуляцию.
 
 <a id="5-установить-совместимый-gt-в-отдельную-ubuntu-копию"></a>
-<a id="gt-install"></a>
-
-### 4.2. Установить совместимый GT в отдельную Ubuntu-копию
-
-Убедитесь командой `wsl --list --verbose`, что дистрибутив называется `Ubuntu`.
-В Ubuntu x86_64 нужны `bash`, `curl`, `git`, `tar`, `xz`, `sha256sum`; административных команд здесь нет.
-Скрипт ниже скачает **uv 0.14.0**, отдельный Python **3.12.10**, исходный GT и
-зависимости. Применит два публичных патча **только к новой копии** и установит
-GT с `BUILD_GEANT4_COMPONENTS=OFF`. В этом режиме C++/Fortran-компиляторы и Geant4
-для данного сценария не нужны. Loader в окружение GT не устанавливается.
-Загружается закреплённый исходный commit GT без всей истории репозитория;
-исходные таблицы, входящие в сам GT, при этом не вырезаются.
-
-Все действия доступны для чтения в [setup_gt.sh](docs/reader/setup_gt.sh).
-uv скачивается из [официального выпуска 0.14.0](https://github.com/astral-sh/uv/releases/tag/0.14.0)
-с проверкой SHA256 архива. uv и Python остаются внутри нового каталога;
-профили оболочки и системный Python не изменяются.
-[Управляемый Python](https://docs.astral.sh/uv/guides/install-python/) описан у Astral.
-На загрузку и сборку может потребоваться несколько минут.
-
-<!-- reader:gt-install -->
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
-    . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
-    $codeLinux = wsl --distribution Ubuntu --exec wslpath -a -u $s.code
-    if ($LASTEXITCODE -ne 0) { throw 'WSL не преобразовал путь проекта' }
-    $codeLinux = ($codeLinux -join '').Trim()
-    $linuxUserHome = wsl --distribution Ubuntu --exec printenv HOME
-    if ($LASTEXITCODE -ne 0) { throw 'Не определён домашний каталог Ubuntu' }
-    $gtRoot = ($linuxUserHome -join '').Trim() + '/gtdl-reader-gt-' + [guid]::NewGuid().ToString('N').Substring(0,12)
-    $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'gt-install' -Arguments @(
-        '--distribution','Ubuntu','--exec','bash',"$codeLinux/docs/reader/setup_gt.sh",$codeLinux,$gtRoot
-    )
-    if ($p.ExitCode -ne 0) { throw "GT не установлен. Журнал: $($p.LogDirectory)" }
-    $p.StdOut
-    @{python="$gtRoot/env/bin/python"; root=$gtRoot; code=$codeLinux} | ConvertTo-Json |
-        Set-Content -LiteralPath "$root\gt-session.json" -Encoding UTF8
-    'GT INSTALL PASS'
-}
-```
-
-Ожидается `GT_SETUP_PASS 0.4.1+gtdl.2 LOADER_ABSENT`, затем `GT INSTALL PASS`.
-`STILL_RUNNING` означает, что дочерний процесс ещё работает; это не результат
-теста. Полный вывод установки сохраняется в напечатанном каталоге `logs`.
-Файлы `stdout.txt` и `stderr.txt` появляются сразу и обновляются во время
-работы. При медленной загрузке их можно открыть, не дожидаясь конца установки.
-Первая установка с новым Python и всеми зависимостями может занять десятки
-минут; это зависит от соединения. Надпись `GT INSTALL PASS` ставится только
-после настоящего импорта GT и проверки его версии.
-
 <a id="пакеты-в-симуляции"></a>
 
 <a id="track"></a>
 
-### 4.3. Рассчитать поле и траекторию
+### 8.3. Рассчитать поле и траекторию
 
 Готовый [run_gt.py](docs/reader/run_gt.py) — открытый пример использования GT,
 не дополнительная модель. Он получает пути к трём паспортам и время, вызывает
@@ -782,7 +1185,7 @@ uv скачивается из [официального выпуска 0.14.0](
 
 <a id="ta-four"></a>
 
-### 4.4. TA15-B: все четыре цепочки
+### 8.4. TA15-B: все четыре цепочки
 
 Здесь два независимых выбора:
 
@@ -795,7 +1198,7 @@ HRO2 не является переключателем +29.78. Оба режи�
 для обоих источников. [Когда выбирать поправку и почему](#как-выбрать-режим-скорости).
 Для передачи GT используется `--b-index-frame gsw --for-gt`.
 В этом примере все четыре цепочки доходят до поля и траектории; файл автора
-Цыганенко не используется как источник. IGRF-опора из раздела 4.1 используется повторно.
+Цыганенко не используется как источник. IGRF-опора из раздела 8.2 используется повторно.
 
 <!-- reader:ta15-four -->
 ```powershell
@@ -872,9 +1275,10 @@ URL и отдельная запись. Для каждого источника
 Повторный запуск блока создаёт другую папку `ta15-...`; прежние полные и
 неполные попытки сохраняются. Шаг 6 аналогично создаёт новый `sim-t96-...`.
 
+<a id="воспроизводимость-и-границы-проверок"></a>
 <a id="offline"></a>
 
-### 4.5. Offline, локальный импорт и ожидаемый отказ
+### 8.5. Offline, локальный импорт и ожидаемый отказ
 
 В этом блоке проверяем ещё три обычных действия: повторение без сети,
 импорт уже скачанных исходников и отказ на невозможную дату.
@@ -916,176 +1320,17 @@ URL и отдельная запись. Для каждого источника
 
 <a id="model-result"></a>
 
-### 4.6. Рассчитать поле или плотность из пакета главы 3
+### 8.6. Рассчитать по ранее сохранённому паспорту
 
-После установки GT по разделу 4.2 выберите **один** законченный пример главы 3 и скопируйте напечатанный путь к его `gt-input.json`. Блок ниже спросит этот путь, покажет название модели и вычислит одно значение плотности или три компоненты поля. Повторите блок с другим паспортом, чтобы сравнить модели. При отказе загрузки в главе 3 повторите соответствующий пример целиком после восстановления доступа. Для перехода сюда нужен паспорт именно успешной попытки.
-
-| Откуда взять паспорт | Что вычислит GT и где |
-| --- | --- |
-| 3.1 T89, 3.2 часовой T96, 3.3 T96 HRO или HRO2, 3.4 архивный T15B или один из четырёх производных T15B | Внешнее поле в точке GEO (25 484 800, 1 000 000, 500 000) м. Нужна полная опора IGRF-14 из 4.1. Для T96 из 3.3 путь после 4.1 показывает команда PowerShell `(Get-Content "$root\gt-files.json" -Raw | ConvertFrom-Json).drivers`. Для четырёх производных T15B готовый расчёт с траекторией уже приведён в 4.4. |
-| 3.5 NRLMSIS | Плотность в кг/м³ на оси X GEO на высоте 400 км над радиусом 6378,137 км. В примере версия 0 и штормовой режим с семью Ap. Для дневного режима измените geomagnetic_activity на 1. |
-| 3.6 IGRF-13/14 и 3.7 земные коэффициенты | Поле в нТл на положительной оси X на расстоянии 1,1 опорного радиуса от центра Земли. Выберите паспорт снимка. Отдельная полная опора IGRF-14 используется в магнитосферной ветке. |
-| 3.8 любая из девяти моделей планет и Ганимеда | Поле в нТл на расстоянии 1,1 радиуса выбранного тела по его оси X. Название тела, модель, компонент и радиус читаются из паспорта. |
-| 3.9 DIFI-6 или CM6 MIO | Суммарное ионосферное поле в GEO (6821,2, 0, 0) км при заданном F10.7 = 140 sfu. Доступны также primary и induced. Пример разрешает расчёт без проверки тихих условий и ограничения по квазидипольной широте. |
-| 3.10 JF12 | Поле JF12 в теслах в галактической точке (2,5 × 10²⁰, 0, 0) м с турбулентной сеткой выбранного seed. |
-
-Время для ряда драйверов по умолчанию — первая строка пакета. Для снимка с UTC используется точная дата снимка. Для статических моделей, MIO и снимков с родной шкалой года пример задаёт контекст 15 октября 2023 года. У CM6/SIFM родной год передаётся отдельно из паспорта. Для другой научной задачи задайте свой UTC-контекст в строке context_date. Для MIO выберите дату в пределах применимости конкретного продукта.
-
-**Общий блок для PowerShell.** Выполните его один раз в том же окне, где задан $root. Он определит команду Invoke-GTResult. Сразу после блока выберите свою модель и выполните её строку запуска. Если GT ещё не установлен, сначала пройдите [4.2](#gt-install).
-
-```powershell
-function Invoke-GTResult {
-    param([string]$ExpectedModel)
-    $ErrorActionPreference = 'Stop'
-    $g = Get-Content -LiteralPath "$root\gt-session.json" -Raw | ConvertFrom-Json
-    function WslFile([string]$path) {
-        $full = (Get-Item -LiteralPath $path -ErrorAction Stop).FullName
-        $value = wsl --distribution Ubuntu --exec wslpath -a -u $full
-        if ($LASTEXITCODE -ne 0) { throw "WSL: $full" }
-        ($value -join '').Trim()
-    }
-    $file = (Read-Host 'Полный путь Windows к gt-input.json').Trim().Trim('"')
-    $inputLinux = WslFile $file
-    $id = (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).identity
-    if ($ExpectedModel -and $id.model -ne $ExpectedModel) {
-        throw "Выбран паспорт $($id.model). Для этой команды нужен $ExpectedModel."
-    }
-    "Выбран пакет: $($id.body) / $($id.model) / $($id.component)"
-    $reference = '-'
-    if ($id.family -eq 'drivers' -and $id.model -ne 'NRLMSIS') {
-        $files = Get-Content -LiteralPath "$root\gt-files.json" -Raw | ConvertFrom-Json
-        $reference = WslFile $files.reference
-    }
-    $out = Join-Path $root ('result-' + [guid]::NewGuid().ToString('N').Substring(0,8))
-    New-Item -ItemType Directory -Path $out | Out-Null
-    $script = Join-Path $out 'calculate.py'
-    @'
-import csv
-import json
-import math
-import sys
-from datetime import datetime
-from pathlib import Path
-
-source = Path(sys.argv[1])
-packet = json.loads(source.read_text(encoding="utf-8"))
-i, t = packet["identity"], packet["time"]
-model, family = i["model"], i["family"]
-context_date = "2023-10-15T02:35:00Z"
-stamp = t.get("at_utc") or t.get("start_utc") or context_date
-date = datetime.fromisoformat(stamp.removesuffix("Z"))
-units = "nT"
-if family == "gauss":
-    from gtsimulation.magnetic_field.magnetosphere import Gauss
-    body = i["body"]
-    args = {"moon": body} if body == "Ganymede" else {"planet": body}
-    if t["kind"] == "native-year":
-        args["coefficient_epoch"] = t["epoch"]
-    f = Gauss(date, model, i["component"], i["version"], coefficients_file=str(source), **args)
-    point = (1100 * i["radius_km"], 0., 0.)
-    values = [v * 1e9 for v in f.get_field(*point)]
-elif family == "drivers" and model == "NRLMSIS":
-    from gtsimulation.medium.magnetosphere import GTnrlmsis
-    medium = GTnrlmsis(date, version=0, input_file=str(source), geomagnetic_activity=-1)
-    point = (6778137., 0., 0.)
-    medium.calculate_model(*point)
-    values, units = [float(medium.get_density())], "kg/m3"
-elif family == "drivers":
-    from gtsimulation.magnetic_field.magnetosphere import Tsyganenko
-    f = Tsyganenko(date, model.removeprefix("T"), input_file=str(source), reference_file=sys.argv[2])
-    point = (25484800., 1000000., 500000.)
-    values = [v * 1e9 for v in f.get_field(*point)]
-elif family == "mio":
-    from gtsimulation.magnetic_field.magnetosphere import IonosphericMIO
-    f = IonosphericMIO(date, str(source), f107=140., component="total", allow_unverified_applicability=True)
-    point = (6821200., 0., 0.)
-    values = f.calc_field(*(v / 1000 for v in point))
-elif family == "jf12":
-    from gtsimulation.magnetic_field.galaxy import JF12mod
-    point = (2.5e20, 0., 0.)
-    values, units = JF12mod(input_file=str(source)).get_field(*point), "T"
-else:
-    raise ValueError(f"Expected a model packet, got {family}")
-if not all(math.isfinite(v) for v in values):
-    raise ValueError("Non-finite model result")
-names = ["density_kg_m3"] if units == "kg/m3" else [f"B{axis}_{units}" for axis in "xyz"]
-with Path(__file__).with_name("result.csv").open("x", newline="", encoding="utf-8") as stream:
-    writer = csv.writer(stream)
-    writer.writerow(["model", "context_UTC", "x_m", "y_m", "z_m", *names, "packet"])
-    writer.writerow([model, stamp, *point, *values, str(source)])
-'@ | Set-Content -LiteralPath $script -Encoding UTF8
-    $scriptLinux = WslFile $script
-    wsl --distribution Ubuntu --exec $g.python -B -I $scriptLinux $inputLinux $reference
-    if ($LASTEXITCODE -ne 0) { throw "Расчёт остановлен. Папка попытки: $out" }
-    Import-Csv -LiteralPath "$out\result.csv" | Format-List
-    Invoke-Item -LiteralPath $out
-}
-```
-
-В открывшейся папке лежат использованный пример на Python и `result.csv`. Сверьте имя модели, координаты в метрах, единицы в заголовках и путь к исходному паспорту. Для JF12 дата в колонке context_UTC обозначает контекст примера, генерацию реализации определяют параметры сетки и seed.
-
-
-**Для любой модели из таблицы 4.6** выполните следующую команду и вставьте путь к паспорту. Если выбираете один из четырёх маршрутов ниже, выполните вместо неё только строку своего маршрута.
+После раздела 2.2 выполните команду и вставьте полный путь к gt-input.json. Для JF12 столбцы поля даны в теслах, для атмосферы плотность в кг/м³, для остальных полей — в нТл.
 
 ```powershell
 Invoke-GTResult
 ```
 
-<a id="result-t89"></a>
-
-#### 4.6.1. OMNI2 → категория активности → внешнее поле T89
-
-1. Выполните [подготовку T89 в главе 3](#model-t89) или возьмите путь к уже проверенному пакету этой модели.
-2. В окне PowerShell с определённой выше функцией выполните команду и вставьте путь к своему gt-input.json.
-
-```powershell
-Invoke-GTResult -ExpectedModel 'T89'
-```
-
-3. В открывшейся папке откройте result.csv. Проверьте model = T89 и столбцы Bx_nT, By_nT, Bz_nT. В колонке packet записан путь к использованному паспорту.
-
-<a id="result-nrlmsis"></a>
-
-#### 4.6.2. CelesTrak → F10.7 и Ap → плотность на высоте 400 км
-
-1. Выполните [подготовку NRLMSIS в главе 3](#model-atm) или возьмите путь к уже проверенному пакету этой модели.
-2. В окне PowerShell с определённой выше функцией выполните команду и вставьте путь к своему gt-input.json.
-
-```powershell
-Invoke-GTResult -ExpectedModel 'NRLMSIS'
-```
-
-3. В открывшейся папке откройте result.csv. Проверьте model = NRLMSIS и столбцы density_kg_m3. В колонке packet записан путь к использованному паспорту.
-
-<a id="result-difi-6"></a>
-
-#### 4.6.3. коэффициенты DIFI-6 → ионосферное поле при F10.7 = 140 sfu
-
-1. Выполните [подготовку DIFI-6 в главе 3](#mio) или возьмите путь к уже проверенному пакету этой модели.
-2. В окне PowerShell с определённой выше функцией выполните команду и вставьте путь к своему gt-input.json.
-
-```powershell
-Invoke-GTResult -ExpectedModel 'DIFI-6'
-```
-
-3. В открывшейся папке откройте result.csv. Проверьте model = DIFI-6 и столбцы Bx_nT, By_nT, Bz_nT. В колонке packet записан путь к использованному паспорту.
-
-<a id="result-jf12mod"></a>
-
-#### 4.6.4. seed и сетка → реализация турбулентности → поле JF12
-
-1. Выполните [подготовку JF12mod в главе 3](#jf-grid) или возьмите путь к уже проверенному пакету этой модели.
-2. В окне PowerShell с определённой выше функцией выполните команду и вставьте путь к своему gt-input.json.
-
-```powershell
-Invoke-GTResult -ExpectedModel 'JF12mod'
-```
-
-3. В открывшейся папке откройте result.csv. Проверьте model = JF12mod и столбцы Bx_T, By_T, Bz_T. В колонке packet записан путь к использованному паспорту.
-
 <a id="details"></a>
 
-## Глава 5. Физика, форматы и архитектура проекта
+## Глава 9. Физика, форматы и архитектура проекта
 
 Обычный вызов: `python -m gtdataloader КОМАНДА ФЛАГ ЗНАЧЕНИЕ ...`.
 У логических флагов (`--offline`, `--for-gt`, `--json`) отдельного значения нет.
@@ -1957,7 +2202,7 @@ Offline-повтор не делает источник «свежим». Для
 На снимке пользователя режим был validated_cache, программа вернула строки
 T89/T96: это использование проверенного кэша, а не доказательство нового GET.
 Реальный результат оценивают по коду завершения и ok в JSON.
-Помощник из шага 3 читает потоки раздельно и сохраняет оба. Подавлять все
+Помощник из раздела 2.2 читает потоки раздельно и сохраняет оба. Подавлять все
 ошибки `$ErrorActionPreference = 'SilentlyContinue'` для этого не нужно.
 
 #### Где отказ ожидается
@@ -2106,7 +2351,7 @@ hro|hro2` получает OMNI и IGRF14, вычисляет входы и с `
 
 <a id="flags"></a>
 
-## Глава 6. Справочник команд и флагов
+## Глава 10. Справочник команд и флагов
 
 [Допустимые сочетания источника, модели и компонента](docs/cli-reference.md#сочетания-источника-и-модели).
 
@@ -2427,7 +2672,7 @@ Windows Python с `-I` передавайте также `-X utf8`; `Invoke-GTDa
 контракта. [Проверки совместимости и ожидаемые отказы](testing.md).
 <a id="network-errors"></a>
 
-## Глава 7. Внешние ошибки и что делать
+## Глава 11. Внешние ошибки и что делать
 
 Здесь собраны случаи, которые разработчик наблюдал при проверках. Доступность зависит от сайта, сети и настроек компьютера. У другой ошибки может быть своя причина.
 
