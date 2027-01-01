@@ -331,10 +331,24 @@ uv скачивается из [официального выпуска 0.14.0](
 
 ### 2.2. Подключить команды примеров в PowerShell
 
-Скопируйте весь блок ниже в окно PowerShell, где завершилась установка. Дождитесь строки ROUTES READY, затем откройте нужную модель в главе 3. В новом окне восстановите переменную $root и повторите 2.2. Затем перейдите прямо к своей модели. Read-ModelSource получает пакет Loader, а Complete-ModelRoute проверяет подготовленный вход и открывает папку с результатом GT.
+Скопируйте весь блок ниже в окно PowerShell, где завершилась установка. Дождитесь строки ROUTES READY, затем откройте нужную модель в главе 3. В новом окне блок сам спросит путь из строки INSTALL PASS. Вставьте только путь к папке установки, без номера коммита. Затем перейдите прямо к своей модели. Read-ModelSource получает пакет Loader, а Complete-ModelRoute проверяет подготовленный вход и открывает папку с результатом GT.
 
 ```powershell
+. {
+$ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($root)) {
+    $root = (Read-Host 'Вставьте путь к папке установки из строки INSTALL PASS').Trim().Trim('"')
+}
+if ([string]::IsNullOrWhiteSpace($root)) { throw 'Путь к папке установки не введён.' }
+foreach ($name in @('session.json','gt-session.json')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root $name) -PathType Leaf)) {
+        throw "В выбранной папке отсутствует $name. Проверьте путь из INSTALL PASS: $root"
+    }
+}
 $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+if (-not $s.python -or -not (Test-Path -LiteralPath $s.python -PathType Leaf)) {
+    throw "Python установки из session.json не найден: $root"
+}
 . "$($s.code)\docs\powershell\Invoke-GTDataLoader.ps1"
 function Invoke-ModelStep([string[]]$Options) {
     Invoke-GTDataLoader -Python $s.python -LogDirectory "$root\logs" -Arguments $Options
@@ -442,10 +456,7 @@ function Complete-ModelRoute {
     Invoke-GTResult -FilePath $packet.gt_input_file
 }
 Get-Command Invoke-GTDataLoader, Invoke-ModelStep, Read-ModelSource, Invoke-GTResult, Complete-ModelRoute -CommandType Function -ErrorAction Stop | Format-Table Name
-if ((Test-Path -LiteralPath $s.python -PathType Leaf) -and (Test-Path -LiteralPath "$root\gt-session.json" -PathType Leaf)) {
-    'ROUTES READY'
-} else {
-    throw 'Проверьте $root: нужен путь к папке, напечатанной после INSTALL PASS.'
+'ROUTES READY'
 }
 ```
 
