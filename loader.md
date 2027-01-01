@@ -331,7 +331,7 @@ uv скачивается из [официального выпуска 0.14.0](
 
 ### 2.2. Подключить команды примеров в PowerShell
 
-Выполните следующие блоки один раз после установки, в одном окне PowerShell. В новом окне восстановите переменную $root и повторите 2.2. Затем перейдите прямо к своей модели. Read-ModelSource получает пакет Loader, а Complete-ModelRoute проверяет подготовленный вход и открывает папку с результатом GT.
+Скопируйте весь блок ниже в окно PowerShell, где завершилась установка. Дождитесь строки ROUTES READY, затем откройте нужную модель в главе 3. В новом окне восстановите переменную $root и повторите 2.2. Затем перейдите прямо к своей модели. Read-ModelSource получает пакет Loader, а Complete-ModelRoute проверяет подготовленный вход и открывает папку с результатом GT.
 
 ```powershell
 $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
@@ -342,9 +342,7 @@ function Invoke-ModelStep([string[]]$Options) {
 function Read-ModelSource([string[]]$Options) {
     Invoke-ModelStep (@('fetch') + $Options + @('--timeout','300','--cache-dir',"$root\cache",'--output-dir',"$root\data"))
 }
-```
 
-```powershell
 function Invoke-GTResult {
     param([string]$ExpectedModel, [string]$FilePath)
     $ErrorActionPreference = 'Stop'
@@ -433,9 +431,7 @@ with Path(__file__).with_name("result.csv").open("x", newline="", encoding="utf-
     Import-Csv -LiteralPath "$out\result.csv" | Format-List
     Invoke-Item -LiteralPath $out
 }
-```
 
-```powershell
 function Complete-ModelRoute {
     param($Bundle, [string[]]$Options = @())
     $ErrorActionPreference = 'Stop'
@@ -444,6 +440,12 @@ function Complete-ModelRoute {
     $checked.identity | Format-List body,model,component,version
     "Паспорт: $($packet.gt_input_file)"
     Invoke-GTResult -FilePath $packet.gt_input_file
+}
+Get-Command Invoke-GTDataLoader, Invoke-ModelStep, Read-ModelSource, Invoke-GTResult, Complete-ModelRoute -CommandType Function -ErrorAction Stop | Format-Table Name
+if ((Test-Path -LiteralPath $s.python -PathType Leaf) -and (Test-Path -LiteralPath "$root\gt-session.json" -PathType Leaf)) {
+    'ROUTES READY'
+} else {
+    throw 'Проверьте $root: нужен путь к папке, напечатанной после INSTALL PASS.'
 }
 ```
 
