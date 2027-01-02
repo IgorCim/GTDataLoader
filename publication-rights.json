@@ -2560,7 +2560,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "a901b1798059fd92683231fa0151d41b1c492651852a230c7fa530166b3e8764"
+      "sha256": "b882436ff5bd328a9da1fdb84b4bc2c0361bba34d2d30e623621c4513ae4f346"
     },
     {
       "path": "tests/conftest.py",
@@ -2576,7 +2576,7 @@
     },
     {
       "path": "tests/core-profile.json",
-      "sha256": "28ce5e1086b0d48d66ba4b2f0032604ae3eeb05b6f5a12e5bbd5ad02b5d47602",
+      "sha256": "070756c1a331d6fedb3708eae003258571ec690cb63cc38780ba848bd1383c17",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -3008,7 +3008,7 @@
     },
     {
       "path": "tests/suite-counts.json",
-      "sha256": "cb9883e1f575112203ad71f2f388d3a88d418697b3daf35d50ceddf31c088b42",
+      "sha256": "e6371af86149efa927dbbbd1b3695fe8ccb523a5f5b9721047d0cbba82c7f49a",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
