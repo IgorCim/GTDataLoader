@@ -2584,7 +2584,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "2525a9913344c612bb00f9c2b8d328fada1999ea13d6fa5575e1df8eb96e704c"
+      "sha256": "b70e7a149c2b374879f2a74631bc5b081ccc2900fddb21dae09f9f1bbf8b1b09"
     },
     {
       "path": "tests/conftest.py",
