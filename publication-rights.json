@@ -88,7 +88,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e67ea0570383a0e7018402de02016c0aa8bdc9af8fc999de8e054b6e41f9af37",
+      "sha256": "fa05434b108c91df5214b655f2d06398d02552756ab55af9ca60b930693c5bb0",
       "status": "confirmed",
       "basis": "GPL-3.0-only project code/documentation/tests or factual provenance metadata; no scientific payload included. BGS/GT third-party notices retained.",
       "evidence": [
@@ -109,6 +109,18 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ]
+    },
+    {
+      "path": "architecture.md",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "ce99026eac85105725ea10a96b6ae28c11b79fcc2b70dc5a3d2927036d5865b0"
     },
     {
       "path": "docs/architecture.md",
@@ -696,7 +708,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "dc410a433391aecbe0545948de20995a238b8df291984a4fe85000ee85440ca4"
+      "sha256": "1b3176ec3e007b5588bbb282cd2911ccd84c26e3a2cfe7cc9070c2fc36559de7"
     },
     {
       "path": "provenance.json",
@@ -2551,6 +2563,18 @@
       ]
     },
     {
+      "path": "testing-logs.md",
+      "status": "confirmed",
+      "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+        }
+      ],
+      "sha256": "1db28000cb147fbc9d3a0187a6e4d0f53480c057e7e09f2dd191b9d6af11b2ad"
+    },
+    {
       "path": "testing.md",
       "status": "confirmed",
       "basis": "GTDataLoader project code, documentation or verification source under GPL-3.0-only; scientific inputs remain external.",
@@ -2560,7 +2584,7 @@
           "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
         }
       ],
-      "sha256": "679be439c1705b6a976840826bd4dcfc3d7951d1786fb0cdc89d485f635fe540"
+      "sha256": "2525a9913344c612bb00f9c2b8d328fada1999ea13d6fa5575e1df8eb96e704c"
     },
     {
       "path": "tests/conftest.py",
