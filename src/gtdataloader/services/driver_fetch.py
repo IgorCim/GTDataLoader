@@ -76,6 +76,8 @@ def run_atmosphere(selected, start, end):
                     sys.executable,
                     "-B",
                     "-I",
+                    "-X",
+                    "utf8",
                     "-c",
                     _WORKER,
                     str(source),
@@ -84,7 +86,8 @@ def run_atmosphere(selected, start, end):
                     str(target),
                 ],
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=120,
             )
         except (OSError, subprocess.SubprocessError) as exc:

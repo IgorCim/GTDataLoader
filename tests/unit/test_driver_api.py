@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from gtdataloader import api
-from gtdataloader.errors import BundleError, DriverDataError, RequestError
+from gtdataloader.errors import BundleError, DriverDataError, EnvironmentFailure, RequestError
 from gtdataloader.requests import FetchRequest, normalize
 from gtdataloader.services import driver_fetch
 from gtdataloader.storage.http import HTTPResult
@@ -252,6 +252,20 @@ def test_convert_arbitrary_named_file_and_export_new_bundle(tmp_path):
     assert result["bundle"] != original["bundle"] and result["mode"] == "offline_replay"
     assert all(Path(p["gt_input_file"]).is_file() for p in result["products"])
     assert api.validate(original["bundle"]) == before
+
+
+def test_worker_reports_localized_error_with_non_utf8_diagnostics(monkeypatch):
+    monkeypatch.setattr(
+        driver_fetch,
+        "_WORKER",
+        "import os, sys\n"
+        "print('Ошибка DLL', file=sys.stderr, flush=True)\n"
+        "os.write(2, b'Native diagnostic: \\xcf\\xee\\xeb\\xe8\\xf2\\xe8\\xea\\xe0\\n')\n"
+        "sys.exit(1)\n",
+    )
+    with pytest.raises(EnvironmentFailure, match="Ошибка DLL") as error:
+        driver_fetch.run_atmosphere("", datetime(2024, 10, 6), datetime(2024, 10, 7))
+    assert "Native diagnostic:" in str(error.value)
 
 
 def fake_atmosphere(monkeypatch, *, full=False, bad=None):

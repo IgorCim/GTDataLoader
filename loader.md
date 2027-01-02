@@ -535,25 +535,43 @@ HRO и HRO2 поставляют давление и две компоненты
 
 ### 3.6. CelesTrak → F10.7 и Ap → плотность NRLMSIS
 
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
-    & $s.python -m pip install "$($s.code)[atmosphere]"
-    if ($LASTEXITCODE -ne 0) { throw 'Дополнение atmosphere не установлено' }
-}
-```
+Выполните следующий блок в том же Windows PowerShell после шагов 2.1 и 2.2. Для обработки CSV Loader использует `pymsis`, который уже установлен вместе с GT в Ubuntu (WSL). Это позволяет выполнить расчёт и на компьютере, где Windows блокирует DLL `pymsis`. Команда запускает Loader из папки с исходным кодом. Дополнительная установка для этого шага не нужна.
 
-Выберите UTC-день. --strict-observed-window проверяет наблюдения в окне 81 день, нужном для F10.7a. --dataset auto выбирает подходящий файл CelesTrak; допустимы также all и recent при достаточном покрытии. GT получает F10.7, F10.7a и семь Ap. В result.csv смотрите density_kg_m3 на высоте 400 км.
+Задайте дату в UTC. Флаг `--strict-observed-window` требует наблюдения на всём окне, нужном для F10.7a. По умолчанию Loader сам выбирает файл CelesTrak. Если у вас уже есть полный исходный CSV, укажите его путь в `$weatherCsv`. Тогда Loader проверит и преобразует этот файл без нового запроса к CelesTrak.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $r = Read-ModelSource @('--source','celestrak','--date','2024-10-06','--strict-observed-window')
+    $date = '2024-10-06'
+    $weatherCsv = ''
+    $g = Get-Content -LiteralPath "$root\gt-session.json" -Raw | ConvertFrom-Json
+    $rootLinux = wsl --distribution Ubuntu --exec wslpath -a -u $root
+    if ($LASTEXITCODE -ne 0) { throw "WSL не преобразовал путь: $root" }
+    $rootLinux = ($rootLinux -join '').Trim()
+    $options = @('fetch','--timeout','300','--cache-dir',"$rootLinux/cache")
+    if ($weatherCsv) {
+        $raw = (Get-Item -LiteralPath $weatherCsv).FullName
+        $rawLinux = wsl --distribution Ubuntu --exec wslpath -a -u $raw
+        if ($LASTEXITCODE -ne 0) { throw "WSL не преобразовал путь: $raw" }
+        $options = @('convert','--input',($rawLinux -join '').Trim())
+    }
+    $runLoader = 'import sys; sys.path.insert(0, sys.argv.pop(1)); from gtdataloader.cli import main; raise SystemExit(main())'
+    $p = Invoke-GTProgram -Executable wsl.exe -LogDirectory "$root\logs" -Label 'atmosphere-drivers' -Arguments (
+        @('--distribution','Ubuntu','--exec',$g.python,'-B','-I','-X','utf8','-c',$runLoader,"$($g.code)/src") + $options +
+        @('--source','celestrak','--date',$date,'--strict-observed-window','--output-dir',"$rootLinux/data",'--json')
+    )
+    if ($p.ExitCode -ne 0) { throw "Входы NRLMSIS не подготовлены. Журнал: $($p.LogDirectory)" }
+    $reply = $p.StdOut | ConvertFrom-Json
+    if ($reply.ok -ne $true) { throw "Loader не подтвердил результат. Журнал: $($p.LogDirectory)" }
+    $r = $reply.result
     $r.source_records | Format-Table path,mode
-    Complete-ModelRoute -Bundle $r
+    $bundleWindows = wsl --distribution Ubuntu --exec wslpath -a -w $r.bundle
+    if ($LASTEXITCODE -ne 0) { throw "WSL не преобразовал путь: $($r.bundle)" }
+    Complete-ModelRoute -Bundle @{ bundle = ($bundleWindows -join '').Trim() }
 }
 ```
+
+Для сетевой загрузки можно добавить к `$options` пару `'--dataset','all'` или `'--dataset','recent'`, если выбранный файл покрывает нужный период. GT получает F10.7, F10.7a и семь Ap. В `result.csv` смотрите `density_kg_m3` на высоте 400 км.
 
 <a id="earth-routes"></a>
 
@@ -852,6 +870,8 @@ HRO и HRO2 поставляют давление и две компоненты
 #### 5.3.5. Меркурий · mbf_a_n
 
 Выберите mbf_a_n флагом --model. Loader получает исходник из закреплённой копии в архиве GT.
+
+Если запрос к `raw.githubusercontent.com` завершился с кодом 3 и `WinError 10054`, повторите этот блок после восстановления соединения. Если у вас уже есть исходный `MBF_a_n_core.shc.txt` из закреплённой копии, первый шаг можно выполнить командой `Invoke-ModelStep @('convert','--source','planetary','--model','mbf_a_n','--input',$raw,'--output-dir',"$root/data")`, где `$raw` — полный путь к файлу. Loader проверит размер и SHA256, а дальнейшие шаги совпадают.
 
 ```powershell
 & {
@@ -2603,4 +2623,6 @@ Windows Python с `-I` передавайте также `-X utf8`; `Invoke-GTDa
 | **DTU**. Для www.spacecenter.dk в прямой проверке DNS не вернул адрес. | Проверить разрешение имени и доступность файла из другой сети, затем повторить загрузку. Если есть ранее полученный полный исходник, его можно явно передать в convert. В отчёте такой запуск будет локальным импортом. Срок восстановления сайта неизвестен. |
 | **Архив Цыганенко**. Имя geo.phys.spbu.ru разрешилось, соединение с портом 443 завершилось по тайм-ауту. На телефоне через мобильную сеть файл также не открылся. | Для точного архивного набора повторить запрос позже или импортировать сохранённый авторский файл. Если задача допускает самостоятельный расчёт T15B, использовать ветку NASA из 3.4 и указать выбранный метод. |
 | **NASA OMNI**. Соединение TLS оборвалось до получения полного файла. | В одном проверенном случае повторная загрузка OMNI2 с пустым кэшем по прямому Wi-Fi при выключенном VPN прошла. Если сеть позволяет, повторить тот же запрос по прямому соединению и проверить режим network и размер. Это проверка маршрута, причина конкретного обрыва может отличаться. |
+| **Меркурий, mbf_a_n**. Во время запроса к raw.githubusercontent.com соединение сбросилось с WinError 10054. | Повторить [§5.3.5](#planet-mbf_a_n). При наличии сохранённого оригинала можно импортировать его через convert. |
+| **NRLMSIS, Windows**. ImportError при загрузке DLL pymsis. Старый Loader мог показать вместо этой причины UnicodeDecodeError и NoneType. | Выполнить [§3.6](#model-atm) с обработкой CSV в Ubuntu (WSL). При наличии сохранённого файла можно указать его в том же примере. |
 | **Windows PowerShell 5.1**. Красным показано Preparing source: omni и NativeCommandError, затем появились строки T89/T96. | В старом примере PowerShell так отображал сообщение о ходе загрузки из stderr. Исправлено в помощнике Invoke-GTDataLoader из этого руководства: он раздельно сохраняет вывод и диагностику, проверяет код завершения и ответ программы. При коде 0 и ok=true открыть пакет. При ненулевом коде открыть stderr.txt и JSON этой попытки. |
