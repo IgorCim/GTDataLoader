@@ -335,7 +335,7 @@ uv скачивается из [официального выпуска 0.14.0](
 
 ```powershell
 if (-not $root) { $root = (Read-Host 'Путь к папке из INSTALL PASS').Trim().Trim('"') }
-& {
+if (& {
     $ErrorActionPreference = 'Stop'
     $code = Join-Path $root 'code'
     $setup = Join-Path $code 'docs\powershell\Enable-ModelRoutes.ps1'
@@ -343,22 +343,29 @@ if (-not $root) { $root = (Read-Host 'Путь к папке из INSTALL PASS')
         throw "Проверьте папку из INSTALL PASS: $root"
     }
     if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) {
-        git -C $code pull --ff-only
+        git -C $code pull --ff-only | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'Обновление с GitHub не завершено. Настройка профиля остановлена.' }
     }
     if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "В выбранной копии проекта отсутствует $setup" }
-    & $setup -SessionRoot $root
+    & $setup -SessionRoot $root | Out-Host
+    return $true
+}) {
+    . "$root\code\docs\powershell\ModelRoutes.ps1"
+    Get-Command Read-ModelSource, Complete-ModelRoute -CommandType Function -ErrorAction Stop
+    "ROUTES READY: $root"
 }
 ```
 
-Ожидаемый результат — `PROFILE READY` и путь к изменённому профилю. **Откройте новое обычное окно Windows PowerShell 5.1** и выполните:
+Когда появятся имена обеих функций и строка `ROUTES READY` с вашей папкой, переходите к [первому расчёту T89](#model-t89) **в этом же окне**. Строка `PROFILE READY` выше показывает, куда записана настройка для будущих запусков.
+
+Если вы продолжаете работу в другой день, откройте обычный Windows PowerShell 5.1. Проверить, какая установка подключилась, можно так:
 
 ```powershell
 Get-Command Read-ModelSource, Complete-ModelRoute -CommandType Function -ErrorAction Stop
 $root
 ```
 
-Должны появиться оба имени и сохранённая папка. Теперь переходите к [первому расчёту](#model-t89). В окне, открытом с параметром -NoProfile, Windows пропускает загрузку профиля.
+Должны появиться оба имени и сохранённая папка. В окне, открытом с параметром `-NoProfile`, Windows пропускает загрузку профиля.
 
 Для установки по старой инструкции блок сам обновит папку code, если файл подключения отсутствует. Чтобы выбрать другую установку, запустите ту же команду подключения с новым -SessionRoot. Для отключения откройте файл, указанный после PROFILE READY, и удалите строку с меткой GTDataLoader-ModelRoutes.
 
