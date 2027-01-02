@@ -2194,9 +2194,16 @@ T89/T96: это использование проверенного кэша, а
 
 #### Пример Python API для T96
 
-Этот код выполняется в окружении Loader; GT не импортируется.
-Он скачивает/повторно использует данные, выбирает одну фактическую
-строку и создаёт проверенный вход GT.
+Пример получает данные, выбирает строку T96 для указанного времени и подготавливает паспорт для GT. Для этого шага достаточно Python с установленным Loader.
+
+После [шага 2.2](#route-setup) выполните эти две строки в Windows PowerShell, чтобы запустить Python из окружения Loader.
+
+```powershell
+$s = Get-Content -LiteralPath "$root\session.json" -Raw | ConvertFrom-Json
+& $s.python -B -I
+```
+
+Когда появится приглашение Python `>>>`, вставьте следующий блок целиком.
 
 ```python
 from pathlib import Path
@@ -2215,6 +2222,8 @@ handoff = api.prepare_gt(result["bundle"], root / "gt", model="T96")
 assert api.validate_gt_input(handoff["gt_input_file"])["passed"]
 print(handoff["gt_input_file"])
 ```
+
+Чтобы вернуться в PowerShell, введите `exit()` в приглашении Python.
 
 Основные типы запросов: `FetchRequest`, `T96HRORequest`,
 `IGRFRequest`, `CHAOSRequest`, `EarthModelRequest`,
